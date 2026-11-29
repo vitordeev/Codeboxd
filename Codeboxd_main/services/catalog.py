@@ -27,6 +27,7 @@ _public_result_cache: OrderedDict = OrderedDict()
 _public_result_pending: dict = {}
 _public_pending: dict = {}
 _connection_clients: dict = {}
+PROVIDER_REQUEST_DEADLINE_SECONDS = 12
 
 
 class _NoCookies(DefaultCookiePolicy):
@@ -243,7 +244,9 @@ async def _fetch_response(url: str, *, cache: bool = False, **kwargs) -> dict:
         async with _catalog_client() as client:
             for attempt in range(3):
                 try:
-                    response = await client.get(url, **kwargs)
+                    response = await asyncio.wait_for(
+                        client.get(url, **kwargs), timeout=PROVIDER_REQUEST_DEADLINE_SECONDS
+                    )
                     response.raise_for_status()
                     value = response.json()
                     if not isinstance(value, dict): raise ValueError('Expected object')
@@ -263,6 +266,12 @@ async def _fetch_response(url: str, *, cache: bool = False, **kwargs) -> dict:
                         delay=0.5*(2**attempt)
                     if delay > 5: raise  # Do not retry before the provider permits it.
                     await asyncio.sleep(delay)
+    except TimeoutError as exc:
+        provider = {'api.themoviedb.org': 'TMDB', 'api.jikan.moe': 'Jikan',
+                    'openlibrary.org': 'Open Library', 'kitsu.app': 'Kitsu'}.get(urlsplit(url).hostname, 'Catálogo')
+        logger.warning('catalog_failure provider=%s path=%s status=timeout reason=TotalDeadline',
+                       provider, urlsplit(url).path)
+        raise APIError(f'{provider}: tempo total de resposta esgotado.', 408) from exc
     except (httpx.HTTPError, ValueError) as exc:
         provider = {'api.themoviedb.org': 'TMDB', 'api.jikan.moe': 'Jikan',
                     'openlibrary.org': 'Open Library', 'kitsu.app': 'Kitsu'}.get(urlsplit(url).hostname, 'Catálogo')
@@ -486,11 +495,27 @@ async def trailers(item: dict, limit: int = 3) -> list[dict[str, str]]:
 
 
 def book_item(item: dict) -> dict:
-    return media('openlibrary', 'book', str(item['key']).split('/')[-1], item.get('title'),
-        year=item.get('first_publish_year'),
-        search_titles=[edition.get('title', '') for edition in (item.get('editions') or {}).get('docs', [])],
-        cover_url=f"https://covers.openlibrary.org/b/id/{item['cover_i']}-M.jpg" if item.get('cover_i') else '',
-        details={'Autores': ', '.join(item.get('author_name', [])),
+    raw_key = str(item.get('key') or '').rstrip('/')
+    identifier = raw_key.rsplit('/', 1)[-1]
+    if not re.fullmatch(r'OL\d+W', identifier):
+        raise APIError('Open Library: identificador de obra inválido.')
+    title = str(item.get('title') or '').strip()
+    if not title:
+        raise APIError('Open Library: obra sem título na resposta.')
+    editions = item.get('editions') if isinstance(item.get('editions'), dict) else {}
+    edition_docs = editions.get('docs') if isinstance(editions.get('docs'), list) else []
+    search_titles = [str(edition.get('title') or '') for edition in edition_docs
+                     if isinstance(edition, dict) and edition.get('title')]
+    authors = item.get('author_name') or []
+    if isinstance(authors, str):
+        authors = [authors]
+    if not isinstance(authors, list):
+        authors = []
+    cover_id = item.get('cover_i')
+    cover_url = f"https://covers.openlibrary.org/b/id/{cover_id}-M.jpg" if cover_id else ''
+    return media('openlibrary', 'book', identifier, title,
+        year=item.get('first_publish_year'), search_titles=search_titles, cover_url=cover_url,
+        details={'Autores': ', '.join(str(author) for author in authors if author),
                  'Páginas': str(item.get('number_of_pages_median') or 'Não informado')})
 
 
@@ -550,7 +575,20 @@ async def search_one(query: str, kind: str, page: int = 1) -> list[dict]:
     payload = await fetch('https://openlibrary.org/search.json',params={
         **({'title':query} if query else {'q':'fiction'}), 'lang':'pt',
         'page':page,'limit':12,'fields':'key,title,author_name,first_publish_year,cover_i,number_of_pages_median,editions,editions.title'},cache=True)
-    return [book_item(item) for item in payload.get('docs',[])]
+    docs = payload.get('docs')
+    if not isinstance(docs, list) or any(not isinstance(doc, dict) for doc in docs):
+        raise APIError('Open Library: resposta de pesquisa em formato inválido.')
+    results = []
+    for doc in docs:
+        try:
+            results.append(book_item(doc))
+        except APIError:
+            # Ignore individual malformed records but report a malformed page
+            # when the provider returned documents and none can be mapped.
+            continue
+    if docs and not results:
+        raise APIError('Open Library: nenhum documento retornado pôde ser interpretado.')
+    return results
 
 
 async def search(query: str, kind: str = 'all', page: int = 1) -> tuple[list[dict], list[str]]:

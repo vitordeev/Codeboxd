@@ -52,7 +52,8 @@ def confirm(label, action, disabled=False):
 
 
 def avatar(url, name):
-    return rx.cond(url != '', rx.el.img(src=url, alt=name, class_name='avatar'),
+    return rx.cond((url != '') & ~S.failed_avatar_urls.contains(url),
+                   CoverImage.create(src=url, alt=name, class_name='avatar', on_error=S.avatar_failed(url)),
                    rx.el.span(rx.icon('user-round', size=22), class_name='avatar avatar-fallback'))
 
 
@@ -100,6 +101,13 @@ def cover_image(m):
             CoverImage.create(src=m['cover'], alt=m['title'], loading='lazy', decoding='async',
                       width='100%', height='100%', on_error=S.cover_failed(m['cover']), class_name='media-cover')),
         class_name='cover-frame')
+
+
+def image_with_fallback(url, alt, class_name, icon='clapperboard'):
+    return rx.cond((url != '') & ~S.failed_covers.contains(url),
+        CoverImage.create(src=url, alt=alt, loading='lazy', decoding='async',
+            on_error=S.cover_failed(url), class_name=class_name),
+        rx.el.div(rx.icon(icon, size=28), class_name=class_name+' cover-empty', role='img', aria_label=alt))
 
 
 def media_card(m, search=False):
@@ -280,8 +288,7 @@ def media_page():
             rx.cond(S.media_details_loading,rx.el.p('Carregando informações complementares…',role='status')),
             rx.cond(S.media_details_error!='',rx.el.p(S.media_details_error,role='alert')),
             rx.el.section(
-                rx.cond(S.selected['cover']!='',rx.el.img(src=S.selected['cover'],alt='Capa de '+S.selected['title'],class_name='media-detail-poster'),
-                    rx.el.div(rx.icon('clapperboard',size=48),class_name='media-detail-poster cover-empty')),
+                image_with_fallback(S.selected['cover'],'Capa de '+S.selected['title'],'media-detail-poster'),
                 rx.cond(S.selected['backdrop']!='',rx.el.img(src=S.selected['backdrop'],alt='',aria_hidden=True,class_name='media-detail-backdrop'),rx.fragment()),
                 rx.el.div(rx.el.p(S.selected['kind']+'  ·  '+S.selected['year'],class_name='eyebrow'),
                     rx.el.h2(S.selected['title'],class_name='media-detail-title'),
@@ -394,8 +401,8 @@ def interaction(i, reportable=False):
         rx.fragment(),
     ), rx.fragment())
     return rx.el.article(
-        rx.el.a(rx.cond(i['cover']!='',rx.el.img(src=i['cover'],alt=i['title'],loading='lazy'),
-            rx.icon('book-open',size=28)),href='/obra/'+i['id'],class_name='activity-cover'),
+        rx.el.a(image_with_fallback(i['cover'],i['title'],'activity-cover-image','book-open'),
+            href='/obra/'+i['id'],class_name='activity-cover'),
         rx.el.div(rx.el.a(i['title'],href='/obra/'+i['id'],class_name='font-semibold'),
             rx.el.p(i['kind']+' · '+i['status']+' · '+i['rating'],class_name='activity-meta'),
             spoiler(i['review'],i['spoiler']),report_action,class_name='min-w-0'),class_name='activity-card')
@@ -436,13 +443,24 @@ def profile_page():
             rx.el.p(rx.selected_files('profile_banner_upload')[0],class_name='text-sm text-gray-400')),
         button('Enviar banner',S.upload_profile_banner(rx.upload_files(upload_id='profile_banner_upload'))),
         class_name='profile-banner-editor'),rx.fragment())
+    avatar_uploader=rx.cond(S.owns_profile,rx.el.div(
+        rx.upload(rx.el.div(rx.icon('image-up',size=18),rx.el.span('Escolher foto de perfil'),
+            class_name='profile-upload-prompt'),id='profile_avatar_upload',accept={'image/png':['.png'],'image/jpeg':['.jpg','.jpeg'],
+                'image/webp':['.webp'],'image/gif':['.gif']},max_files=1,max_size=5*1024*1024,
+            class_name='profile-upload-dropzone'),
+        rx.cond(S.profile_avatar_filename!='',rx.el.p('Selecionada: '+S.profile_avatar_filename,class_name='text-sm text-gray-400')),
+        button('Remover seleção',S.remove_staged_profile_avatar,disabled=S.profile_avatar_filename==''),
+        button(rx.cond(S.profile_avatar_remove_requested,'Manter foto atual','Remover foto atual'),
+            S.request_profile_avatar_removal,disabled=S.profile['avatar_url']==''),
+        button('Preparar foto',S.stage_profile_avatar(rx.upload_files(upload_id='profile_avatar_upload'))),
+        class_name='profile-banner-editor'),rx.fragment())
     profile_form=rx.el.form(field('Nome de usuário','username',S.profile['username'],required=True,pattern='[a-z0-9_]{3,30}',max_length=30),
         field('Nome de exibição','display_name',S.profile['display_name'],required=True,max_length=80),
-        textarea('Bio','bio',S.profile['bio'],max_length=1000),field('Foto (URL HTTPS)','avatar_url',S.profile['avatar_url'],type='url'),
+        textarea('Bio','bio',S.profile['bio'],max_length=1000),avatar_uploader,
         submit('Salvar perfil'),on_submit=S.save_profile,key=S.profile['username'],class_name='editor-form')
     return rx.fragment(shell('Perfil','Histórias, conexões e experiências.',
-        rx.el.section(rx.el.div(rx.cond(S.profile['banner_url']!='',rx.el.img(src=S.profile['banner_url'],
-                alt='Banner de '+S.profile['display_name'],class_name='profile-banner-image')),
+        rx.el.section(rx.el.div(rx.cond(S.profile['banner_url']!='',image_with_fallback(
+                S.profile['banner_url'],'Banner de '+S.profile['display_name'],'profile-banner-image','image'),rx.fragment()),
                 class_name='profile-banner'),
             rx.el.div(avatar(S.profile['avatar_url'],S.profile['display_name']),
                 rx.el.div(rx.el.h2(S.profile['display_name'],class_name='text-2xl font-bold'),
@@ -484,14 +502,12 @@ def post_media_picker():
             button(rx.cond(S.post_media_searching,'Pesquisando...','Pesquisar obra'),S.search_post_media),
             class_name='post-media-search'),
         rx.cond((S.post_media_selected['id']!='') | (S.post_media_selected['key']!=''),rx.el.div(
-            rx.cond(S.post_media_selected['cover']!='',rx.el.img(src=S.post_media_selected['cover'],
-                alt=S.post_media_selected['title'],class_name='post-media-selected-cover')),
+            image_with_fallback(S.post_media_selected['cover'],S.post_media_selected['title'],'post-media-selected-cover'),
             rx.el.strong(S.post_media_selected['title']),
             button('Remover obra',S.clear_post_media),class_name='post-media-selected'),rx.fragment()),
         rx.cond(S.post_media_results.length()>0,rx.el.div(rx.foreach(S.post_media_results,
             lambda item:rx.el.button(
-                rx.cond(item['cover']!='',rx.el.img(src=item['cover'],alt='',class_name='post-media-result-cover'),
-                    rx.icon('clapperboard',size=22)),
+                image_with_fallback(item['cover'],item['title'],'post-media-result-cover'),
                 rx.el.span(item['title'],class_name='font-semibold'),
                 rx.el.span(item['kind']+' · '+item['year'],class_name='text-xs text-gray-400'),
                 on_click=S.select_post_media(item['key']),type='button',class_name='post-media-result')),
@@ -522,8 +538,9 @@ def post_image_picker():
               rx.cond(S.post_existing_image_url!='',rx.el.div(
                   rx.cond(S.post_image_remove_requested,
                       rx.el.p('A imagem será removida ao salvar. O texto e os comentários serão preservados.',role='status'),
-                      rx.el.img(src=S.post_existing_image_url,
-                          alt='Imagem atual da publicacao',class_name='post-image-preview')),
+                      CoverImage.create(src=S.post_existing_image_url,
+                          alt='Imagem atual da publicacao',on_error=S.cover_failed(S.post_existing_image_url),
+                          class_name='post-image-preview')),
                   rx.cond(S.post_existing_image_provider=='cloudinary',
                       rx.el.button(rx.cond(S.post_image_remove_requested,'Manter imagem','Remover imagem atual'),
                           type='button',on_click=S.remove_existing_post_image,
@@ -540,9 +557,11 @@ def post(p):
                     rx.el.p(p['published_at'],class_name='text-xs text-gray-500')),
                 class_name='flex min-w-0 items-center gap-3 post-author'),
             rx.cond((p['media_id']!='0') & (p['media_id']!=''),rx.el.a(
-                rx.cond(p['media_cover']!='',rx.el.img(src=p['media_cover'],alt=p['media_title'],loading='lazy',
-                    style={'width':'36px','height':'48px','objectFit':'cover','borderRadius':'6px','flexShrink':'0'},
-                    class_name='post-work-thumbnail'),
+                rx.cond((p['media_cover']!='') & ~S.failed_covers.contains(p['media_cover']),
+                    CoverImage.create(src=p['media_cover'],alt=p['media_title'],loading='lazy',
+                        on_error=S.cover_failed(p['media_cover']),
+                        style={'width':'36px','height':'48px','objectFit':'cover','borderRadius':'6px','flexShrink':'0'},
+                        class_name='post-work-thumbnail'),
                     rx.el.span(rx.icon('book-open',size=18),class_name='post-work-placeholder',
                         style={'width':'36px','height':'48px','display':'flex','alignItems':'center',
                             'justifyContent':'center','flexShrink':'0'})),
@@ -553,8 +572,10 @@ def post(p):
                 class_name='ml-auto flex min-w-0 max-w-[55%] items-center gap-2 rounded-lg border border-white/10 px-2 py-1'),
                 rx.fragment()),
             class_name='flex flex-wrap items-center justify-between gap-3'),
-        rx.cond(p['image_url']!='',rx.el.img(src=p['image_url'],alt='Imagem anexada a publicacao',
-            loading='lazy',class_name='post-personal-image')),
+        rx.cond((p['image_url']!='') & ~S.failed_covers.contains(p['image_url']),
+            CoverImage.create(src=p['image_url'],alt='Imagem anexada a publicação',loading='lazy',
+                on_error=S.cover_failed(p['image_url']),class_name='post-personal-image'),
+            rx.cond(p['image_url']!='',rx.el.div(rx.icon('image-off',size=28),class_name='post-personal-image cover-empty'))),
         spoiler(p['body'],p['spoiler']),
         rx.el.div(rx.el.button(rx.icon('heart',size=25,fill=rx.cond(S.liked_posts.contains(p['id']),'currentColor','none')),
             on_click=S.like(p['id']),disabled=S.liking_posts.contains(p['id']),
@@ -689,7 +710,7 @@ def list_media_search():
         rx.cond(S.list_media_error!='',rx.el.p(S.list_media_error,role='alert'),rx.fragment()),
         rx.cond(S.list_media_searching,rx.el.p('Buscando no catálogo…',role='status'),rx.fragment()),
         rx.el.div(rx.foreach(S.list_media_results,lambda item:rx.el.div(
-            rx.cond(item['cover']!='',rx.el.img(src=item['cover'],alt='',class_name='post-media-result-cover'),rx.icon('clapperboard',size=22)),
+            image_with_fallback(item['cover'],item['title'],'post-media-result-cover'),
             rx.el.div(rx.el.strong(item['title']),rx.el.p(item['kind']+' · '+item['year'],class_name='text-sm text-gray-400'),class_name='min-w-0 flex-1'),
             button('Adicionar',S.add_list_result(item['key']),disabled=S.list_item_saving),
             class_name='flex items-center gap-3 rounded-xl border border-white/10 p-3')),class_name='space-y-2'),

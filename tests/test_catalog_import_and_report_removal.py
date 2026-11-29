@@ -20,6 +20,8 @@ class CatalogPaginationTests(IsolatedAsyncioTestCase):
         path = AdminState.get_full_name().split(".")
         self.state = rx.State(_reflex_internal_init=True).get_substate(path)
         self.state.session_token = "admin-token"
+        self.state.admin_identity_loaded = True
+        self.state._admin_identity_token = "admin-token"
         self.state.catalog_type = "series"
 
     async def test_catalog_returns_existing_counts_with_35_per_page(self):
@@ -85,7 +87,7 @@ class CatalogPaginationTests(IsolatedAsyncioTestCase):
 
         self.assertEqual(sum(item["id"] == "" for item in self.state.catalog_items), 1)
         self.assertEqual(self.state.catalog_items[0]["title"], "External anime")
-        self.assertIn("fonte externa falhou", self.state.catalog_external_notice)
+        self.assertIn("falha ao consultar a fonte externa", self.state.catalog_external_notice)
 
     async def test_combined_first_page_is_capped_at_35(self):
         saved = [{
@@ -116,6 +118,8 @@ class ReportTargetRemovalTests(IsolatedAsyncioTestCase):
         path = AdminState.get_full_name().split(".")
         self.state = rx.State(_reflex_internal_init=True).get_substate(path)
         self.state.session_token = "admin-token"
+        self.state.admin_identity_loaded = True
+        self.state._admin_identity_token = "admin-token"
         self.state.reports = [{"id": "41", "target_type": "post", "target_id": "12", "status": "pending"}]
 
     async def test_confirmed_removal_sends_reason_and_refreshes_reports(self):

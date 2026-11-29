@@ -1,4 +1,5 @@
 import unittest
+import asyncio
 from datetime import datetime, timezone, timedelta
 from email.utils import format_datetime
 from unittest.mock import AsyncMock, patch
@@ -9,6 +10,22 @@ from Codeboxd_main.services import api
 
 
 class RateLimitTests(unittest.IsolatedAsyncioTestCase):
+    async def test_xano_request_has_total_deadline_beyond_http_idle_timeout(self):
+        client = AsyncMock()
+        async def hang(*args, **kwargs):
+            await asyncio.sleep(1)
+        client.request.side_effect = hang
+        context = AsyncMock()
+        context.__aenter__.return_value = client
+        with patch.object(api.httpx, 'AsyncClient', return_value=context), \
+             patch.object(api, 'base_url', return_value='https://example.invalid'), \
+             patch.object(api, 'API_REQUEST_DEADLINE_SECONDS', 0.01):
+            with self.assertRaises(api.APIError) as error:
+                await api.request('GET', '/admin/catalog')
+        self.assertEqual(error.exception.status, 408)
+        self.assertIn('tempo limite', str(error.exception))
+        client.request.assert_awaited_once()
+
     async def test_reset_email_get_is_never_retried(self):
         client = AsyncMock()
         client.request.return_value = httpx.Response(429, headers={'Retry-After': '1'})

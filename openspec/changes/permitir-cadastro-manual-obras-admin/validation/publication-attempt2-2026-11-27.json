@@ -1,0 +1,38 @@
+{
+  "layer": "xano_contract_preflight",
+  "remote_writes": 1,
+  "records_included": false,
+  "environment_included": false,
+  "target": {
+    "workspace": 147717,
+    "branch": "v1",
+    "live": true
+  },
+  "passed": true,
+  "candidate_sha256": "ea85cbb2e72df594f8223b9272302ac8355de88fc8da7af0d8ab6b16e6c225e5",
+  "baseline_sha256": "5806f1ded294bddf01568bb34f38547b678d35d7f648cd76475e9b8395ce0888",
+  "operations": [
+    {
+      "type": "table",
+      "name": "media",
+      "action": "update"
+    },
+    {
+      "type": "query",
+      "name": "admin/catalog POST",
+      "action": "update"
+    }
+  ],
+  "operation_details_path": "C:\\Users\\victo\\Codeboxd-main\\.local\\manual-catalog-deployment-2026-11-27-attempt3\\preview-response.json",
+  "warnings": 0,
+  "preview_has_records": false,
+  "preview_has_env": false,
+  "preview_http_status": 200,
+  "published": true,
+  "changed_contracts": 2,
+  "unrelated_contracts_changed": false,
+  "contracts_added": 0,
+  "contracts_removed": 0,
+  "schema_optional_fields_confirmed": true,
+  "manual_endpoint_confirmed": true
+}

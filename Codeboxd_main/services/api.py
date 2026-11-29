@@ -14,6 +14,7 @@ from dotenv import load_dotenv
 load_dotenv()
 
 _connection_clients: dict = {}
+API_REQUEST_DEADLINE_SECONDS = 20
 
 
 class _NoCookies(DefaultCookiePolicy):
@@ -92,19 +93,22 @@ async def request(method: str, path: str, *, group: str = 'social', token: str =
     if token:
         headers['Authorization'] = f'Bearer {token}'
     try:
-        async with _api_client() as client:
-            for attempt in range(3):
-                response = await client.request(method, base_url(group) + path,
-                                                headers=headers, json=data, params=params)
-                # This legacy GET sends email and is not a safe read.
-                safe_read = (method.upper() in ('GET', 'HEAD')
-                             and not (group == 'auth' and path == '/reset/request-reset-link'))
-                if response.status_code != 429 or not safe_read or attempt == 2:
-                    break
-                delay = retry_after_seconds(response.headers.get('Retry-After', ''))
-                if delay > 3:
-                    break
-                await asyncio.sleep(delay)
+        async with asyncio.timeout(API_REQUEST_DEADLINE_SECONDS):
+            async with _api_client() as client:
+                for attempt in range(3):
+                    response = await client.request(method, base_url(group) + path,
+                                                    headers=headers, json=data, params=params)
+                    # This legacy GET sends email and is not a safe read.
+                    safe_read = (method.upper() in ('GET', 'HEAD')
+                                 and not (group == 'auth' and path == '/reset/request-reset-link'))
+                    if response.status_code != 429 or not safe_read or attempt == 2:
+                        break
+                    delay = retry_after_seconds(response.headers.get('Retry-After', ''))
+                    if delay > 3:
+                        break
+                    await asyncio.sleep(delay)
+    except TimeoutError as exc:
+        raise APIError('O serviço excedeu o tempo limite. Tente novamente.', 408) from exc
     except httpx.RequestError as exc:
         raise APIError('Não foi possível conectar. Tente novamente em instantes.') from exc
     if response.is_error:

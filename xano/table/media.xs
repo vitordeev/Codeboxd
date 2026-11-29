@@ -4,8 +4,8 @@ table media {
     int id
     timestamp created_at?=now
     text identity_key
-    text external_source
-    text external_id
+    text external_source?
+    text external_id?
     enum media_type { values = ["movie", "series", "anime", "book"] }
     text title filters=trim|min:1|max:500
     text description?

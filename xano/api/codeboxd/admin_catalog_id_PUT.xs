@@ -38,8 +38,17 @@ query "admin/catalog/{id}" verb=PUT {
     db.get media {
       field_name = "id"
       field_value = $input.id
-      output = ["id", "identity_key", "external_source", "external_id", "media_type"]
+      output = ["id", "identity_key", "external_source", "external_id", "media_type", "cover_url"]
     } as $existing
+
+    api.lambda {
+      code = "if (!$var.existing || !$var.existing.identity_key.startsWith('manual:') || !$input.cover_url || $input.cover_url === $var.existing.cover_url) return true; try { const u = new URL($input.cover_url); const p = new RegExp('^/' + $env.CLOUDINARY_CLOUD_NAME + '/image/upload/v[1-9][0-9]*/codeboxd/manual-covers/u' + $auth.id + '/[a-f0-9]{32}\\.(png|jpg|jpeg|gif|webp)$'); return u.protocol === 'https:' && u.hostname === 'res.cloudinary.com' && !u.username && !u.password && !u.search && !u.hash && p.test(u.pathname); } catch { return false; }"
+    } as $valid_manual_cover
+
+    precondition ($valid_manual_cover) {
+      error_type = "inputerror"
+      error = "Nova capa manual deve pertencer ao Cloudinary configurado."
+    }
 
     precondition ($existing != null) {
       error_type = "notfound"

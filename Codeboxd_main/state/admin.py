@@ -1,11 +1,20 @@
 """State for the protected administration dashboard."""
 from datetime import datetime
+import asyncio
 import json
+import logging
+import uuid
+from pathlib import Path
 import reflex as rx
 
 from .session import SessionState
 from ..services.api import APIError, request
 from ..services import catalog
+from ..services.cloudinary_uploads import upload_manual_cover
+
+logger = logging.getLogger(__name__)
+ADMIN_CATALOG_LOAD_DEADLINE_SECONDS = 55
+ADMIN_CATALOG_ENRICHMENT_DEADLINE_SECONDS = 25
 
 
 class AdminState(SessionState):
@@ -47,12 +56,23 @@ class AdminState(SessionState):
     catalog_items: list[dict[str, str]] = []
     catalog_external_notice: str = ''
     catalog_create_loading: bool = False
+    catalog_create_source: str = 'tmdb'
+    catalog_create_cover_filename: str = ''
+    catalog_edit_manual: bool = False
+    catalog_edit_cover_filename: str = ''
+    _catalog_cover_path: str = ''
+    _catalog_cover_mime: str = ''
+    _catalog_cover_mode: str = ''
+    _catalog_cover_uploaded_url: str = ''
     catalog_edit_id: str = ''
     catalog_edit_title: str = ''
     catalog_edit_description: str = ''
     catalog_edit_cover: str = ''
     catalog_edit_year: str = ''
     catalog_edit_loading: bool = False
+    catalog_delete_id: str = ''
+    catalog_delete_title: str = ''
+    catalog_delete_loading: bool = False
     reports_loading: bool = False
     reports_error: str = ''
     reports_notice: str = ''
@@ -79,6 +99,8 @@ class AdminState(SessionState):
     admin_display_name: str = ''
     admin_username: str = ''
     admin_avatar_url: str = ''
+    admin_avatar_failed: bool = False
+    failed_catalog_covers: list[str] = []
     _admin_identity_token: str = ''
 
     @rx.var
@@ -90,6 +112,15 @@ class AdminState(SessionState):
     @rx.var
     def admin_role_label(self) -> str:
         return 'Administrador' if self.user_role == 'admin' else self.user_role
+
+    @rx.event
+    def admin_avatar_load_failed(self):
+        self.admin_avatar_failed = True
+
+    @rx.event
+    def catalog_cover_load_failed(self, url: str):
+        if url and url not in self.failed_catalog_covers:
+            self.failed_catalog_covers = [*self.failed_catalog_covers, url]
 
     @rx.event
     async def toggle_admin_identity(self):
@@ -109,7 +140,7 @@ class AdminState(SessionState):
             if event is not None:
                 yield event
 
-    async def _load_admin_identity(self, force: bool = False):
+    async def _load_admin_identity(self, force: bool = False, session_validated: bool = False):
         token = self._token()
         if not token:
             self.admin_identity_open = False
@@ -127,7 +158,7 @@ class AdminState(SessionState):
         self.admin_identity_error = ''
         yield
         try:
-            if not await self._validate_session():
+            if not session_validated and not await self._validate_session():
                 self.admin_identity_open = False
                 if not self._token():
                     yield rx.redirect('/admin/login')
@@ -136,15 +167,18 @@ class AdminState(SessionState):
                 self.admin_identity_open = False
                 yield rx.redirect('/')
                 return
-            result = await request('GET', '/admin/me', group='social', token=token)
+            # Match the public profile page's endpoint, nested response shape,
+            # and URL handling so both surfaces display the same saved avatar.
+            result = await request('GET', f'/profiles/{self.user_id}', group='social', token=token)
             if self._token() != token:
                 return
-            if (not isinstance(result, dict) or result.get('role') != 'admin'
-                    or str(result.get('id') or '') != str(self.user_id)):
-                raise APIError('Invalid administrator identity response.')
-            self.admin_display_name = str(result.get('display_name') or '').strip()[:80]
-            self.admin_username = str(result.get('username') or self.user_name).strip()[:30]
-            self.admin_avatar_url = catalog.safe_url(result.get('avatar_url'))
+            profile = result.get('profile') if isinstance(result, dict) else None
+            if not isinstance(profile, dict) or str(profile.get('user_id') or '') != str(self.user_id):
+                raise APIError('O perfil retornado não corresponde à sessão atual.')
+            self.admin_display_name = str(profile.get('display_name') or '').strip()[:80]
+            self.admin_username = str(profile.get('username') or self.user_name).strip()[:30]
+            self.admin_avatar_url = str(profile.get('avatar_url') or '').strip()
+            self.admin_avatar_failed = False
             self.admin_identity_loaded = True
             self._admin_identity_token = token
         except APIError as exc:
@@ -178,7 +212,7 @@ class AdminState(SessionState):
             getattr(self, name) == value for name, value in fields.items()
         )
 
-    async def _require_admin(self, section: str = 'users'):
+    async def _require_admin(self, section: str = 'users', load_identity: bool = True):
         if not self._token():
             return rx.redirect('/admin/login')
         if not await self._validate_session():
@@ -194,6 +228,10 @@ class AdminState(SessionState):
             return False
         if not self.is_admin:
             return rx.redirect('/')
+        if load_identity:
+            async for event in self._load_admin_identity(session_validated=True):
+                if event is not None:
+                    return event
         return True
 
     def _user_params(self) -> dict[str, str | int]:
@@ -376,6 +414,12 @@ class AdminState(SessionState):
             for item in result['items']
         ]
         items = list(stored_items)
+        # Publish Xano rows before optional provider enrichment so a slow
+        # supplement cannot hide records that have already been fetched.
+        self.catalog_items = list(stored_items)
+        self.catalog_total = result['total']
+        self.catalog_page = result['page']
+        self.catalog_next_page = result.get('next_page') or 0
         self.catalog_external_notice = ''
         kind = self.catalog_type
         if kind in ('series', 'anime', 'book') and result['page'] == 1 and len(items) < 35:
@@ -386,41 +430,50 @@ class AdminState(SessionState):
             }
             pages = 2 if kind == 'series' else 3
             try:
-                for provider_page in range(1, pages + 1):
-                    candidates = await catalog.search_one(self.catalog_query, kind, provider_page)
-                    if not candidates:
-                        break
-                    for candidate in candidates:
-                        if not isinstance(candidate, dict) or candidate.get('media_type') != kind:
-                            continue
-                        source = str(candidate.get('external_source') or '').strip()
-                        external_id = str(candidate.get('external_id') or '').strip()
-                        identity_key = str(candidate.get('identity_key') or f'{source}:{kind}:{external_id}')
-                        title = str(candidate.get('title') or '').strip()
-                        external_identity = (source, kind, external_id)
-                        if (not source or not external_id or not title or identity_key in known
-                                or external_identity in known_external):
-                            continue
-                        known.add(identity_key)
-                        known_external.add(external_identity)
-                        items.append({
-                            'id': '',
-                            'identity_key': identity_key,
-                            'external_source': source,
-                            'external_id': external_id,
-                            'media_type': kind,
-                            'title': title,
-                            'description': str(candidate.get('description') or ''),
-                            'cover_url': catalog.safe_url(candidate.get('cover_url')) or '',
-                            'year': str(candidate.get('year') or ''),
-                        })
+                async with asyncio.timeout(ADMIN_CATALOG_ENRICHMENT_DEADLINE_SECONDS):
+                    for provider_page in range(1, pages + 1):
+                        candidates = await catalog.search_one(self.catalog_query, kind, provider_page)
+                        if not candidates:
+                            break
+                        for candidate in candidates:
+                            if not isinstance(candidate, dict) or candidate.get('media_type') != kind:
+                                continue
+                            source = str(candidate.get('external_source') or '').strip()
+                            external_id = str(candidate.get('external_id') or '').strip()
+                            identity_key = str(candidate.get('identity_key') or f'{source}:{kind}:{external_id}')
+                            title = str(candidate.get('title') or '').strip()
+                            external_identity = (source, kind, external_id)
+                            if (not source or not external_id or not title or identity_key in known
+                                    or external_identity in known_external):
+                                continue
+                            known.add(identity_key)
+                            known_external.add(external_identity)
+                            items.append({
+                                'id': '',
+                                'identity_key': identity_key,
+                                'external_source': source,
+                                'external_id': external_id,
+                                'media_type': kind,
+                                'title': title,
+                                'description': str(candidate.get('description') or ''),
+                                'cover_url': catalog.safe_url(candidate.get('cover_url')) or '',
+                                'year': str(candidate.get('year') or ''),
+                            })
+                            if len(items) >= 35:
+                                break
                         if len(items) >= 35:
                             break
-                    if len(items) >= 35:
-                        break
-            except Exception:
+            except APIError as exc:
+                provider_name = {'series': 'TMDB', 'anime': 'Kitsu', 'book': 'Open Library'}.get(kind, 'Fonte externa')
                 self.catalog_external_notice = (
-                    'A fonte externa falhou; exibindo os registros cadastrados e os resultados já recebidos.'
+                    f'{provider_name}: {exc} Os registros cadastrados e resultados já recebidos continuam disponíveis.'
+                )
+            except Exception as exc:
+                provider_name = {'series': 'TMDB', 'anime': 'Kitsu', 'book': 'Open Library'}.get(kind, 'Fonte externa')
+                logger.warning('admin_catalog_enrichment_failed provider=%s error_type=%s',
+                               provider_name, type(exc).__name__)
+                self.catalog_external_notice = (
+                    f'{provider_name}: falha ao consultar a fonte externa. Os registros cadastrados continuam disponíveis.'
                 )
         self.catalog_items = items
         self.catalog_total = result['total']
@@ -435,13 +488,18 @@ class AdminState(SessionState):
         self.catalog_notice = ''
         self.catalog_loading = True
         yield
+        admin_authorized = False
         try:
-            allowed = await self._require_admin('catalog')
-            if allowed is not True:
-                if allowed is not False:
-                    yield allowed
-                return
-            await self._fetch_catalog()
+            async with asyncio.timeout(ADMIN_CATALOG_LOAD_DEADLINE_SECONDS):
+                allowed = await self._require_admin('catalog', load_identity=False)
+                if allowed is not True:
+                    if allowed is not False:
+                        yield allowed
+                    return
+                admin_authorized = True
+                await self._fetch_catalog()
+        except TimeoutError:
+            self.catalog_error = 'A listagem excedeu o tempo limite. Verifique a conexão e tente novamente.'
         except APIError as exc:
             self.catalog_error = str(exc)
             if exc.status == 401:
@@ -449,8 +507,17 @@ class AdminState(SessionState):
                 yield rx.redirect('/admin/login')
             elif exc.status == 403:
                 yield rx.redirect('/')
+        except Exception as exc:
+            logger.error('admin_catalog_load_failed error_type=%s', type(exc).__name__)
+            self.catalog_error = 'Não foi possível carregar as obras. Tente novamente.'
         finally:
             self.catalog_loading = False
+        # The profile/avatar is optional for the catalog. Fetch it only after
+        # publishing the loaded items and clearing the catalog spinner.
+        if admin_authorized and self._token() and not self.admin_identity_loaded:
+            async for event in self._load_admin_identity(session_validated=True):
+                if event is not None:
+                    yield event
 
     @rx.event
     async def load_catalog_movies(self):
@@ -480,6 +547,7 @@ class AdminState(SessionState):
         self.catalog_items = []
         self.catalog_total = 0
         self.catalog_next_page = 0
+        self.catalog_create_source = 'openlibrary' if media_type == 'book' else ('jikan' if media_type == 'anime' else 'tmdb')
         self.close_catalog_editor()
         async for event in self._load_catalog(media_type):
             yield event
@@ -503,6 +571,10 @@ class AdminState(SessionState):
             yield event
 
     @rx.event
+    def set_catalog_create_source(self, value: str):
+        self.catalog_create_source = value[:40].strip().lower()
+
+    @rx.event
     async def change_catalog_page(self, page: int):
         if self.catalog_loading or page < 1 or page == self.catalog_page:
             return
@@ -516,6 +588,9 @@ class AdminState(SessionState):
         self.catalog_edit_title = str(item.get('title') or '')
         self.catalog_edit_description = str(item.get('description') or '')
         self.catalog_edit_cover = str(item.get('cover_url') or '')
+        self.catalog_edit_manual = not bool(str(item.get('external_source') or '').strip())
+        self.catalog_edit_cover_filename = ''
+        self._discard_catalog_cover()
         self.catalog_edit_year = str(item.get('year') or '')
         self.catalog_error = ''
 
@@ -526,6 +601,129 @@ class AdminState(SessionState):
         self.catalog_edit_description = ''
         self.catalog_edit_cover = ''
         self.catalog_edit_year = ''
+        self.catalog_edit_manual = False
+        self.catalog_edit_cover_filename = ''
+        self._discard_catalog_cover()
+
+    def _discard_catalog_cover(self):
+        if self._catalog_cover_path:
+            Path(self._catalog_cover_path).unlink(missing_ok=True)
+        self._catalog_cover_path = ''
+        self._catalog_cover_mime = ''
+        self._catalog_cover_mode = ''
+        self._catalog_cover_uploaded_url = ''
+        self.catalog_create_cover_filename = ''
+        self.catalog_edit_cover_filename = ''
+
+    @rx.event
+    async def stage_catalog_cover(self, files: list[rx.UploadFile], mode: str):
+        if mode not in ('create', 'edit'):
+            self.catalog_error = 'A operação de capa é inválida.'
+            return
+        if mode == 'edit' and not self.catalog_edit_manual:
+            self.catalog_error = 'Capas de obras externas continuam vindo do provedor.'
+            return
+        if len(files) != 1:
+            self.catalog_error = 'Selecione uma imagem para a capa.'
+            return
+        content = await files[0].read()
+        formats = ((b'\x89PNG\r\n\x1a\n', 'png', 'image/png'), (b'\xff\xd8\xff', 'jpg', 'image/jpeg'),
+                   (b'GIF87a', 'gif', 'image/gif'), (b'GIF89a', 'gif', 'image/gif'), (b'RIFF', 'webp', 'image/webp'))
+        match = next(((ext, mime) for signature, ext, mime in formats if content.startswith(signature)), None)
+        if match and match[0] == 'webp' and content[8:12] != b'WEBP':
+            match = None
+        if not match or not 0 < len(content) <= 5 * 1024 * 1024:
+            self.catalog_error = 'Envie uma imagem PNG, JPG, WEBP ou GIF válida de até 5 MB.'
+            return
+        self._discard_catalog_cover()
+        extension, mime = match
+        relative = f'catalog/staged-cover-{uuid.uuid4().hex}.{extension}'
+        path = rx.get_upload_dir() / relative
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(content)
+        self._catalog_cover_path = str(path)
+        self._catalog_cover_mime = mime
+        self._catalog_cover_mode = mode
+        if mode == 'create':
+            self.catalog_create_cover_filename = path.name
+        else:
+            self.catalog_edit_cover_filename = path.name
+        self.catalog_error = ''
+        return rx.clear_selected_files('catalog_cover_create_upload' if mode == 'create' else 'catalog_cover_edit_upload')
+
+    @rx.event
+    def clear_staged_catalog_cover(self):
+        self._discard_catalog_cover()
+        self.catalog_edit_cover_filename = ''
+        self.catalog_error = 'Seleção de capa removida.'
+
+    async def _catalog_cover_cloudinary_url(self, *, mode: str, token: str) -> str:
+        if not self._catalog_cover_path:
+            return ''
+        if self._catalog_cover_mode != mode:
+            raise APIError('A seleção da capa pertence a outra operação. Selecione a imagem novamente.')
+        if self._catalog_cover_uploaded_url:
+            return self._catalog_cover_uploaded_url
+        content = Path(self._catalog_cover_path).read_bytes()
+        uploaded = await upload_manual_cover(admin_id=self.user_id, content=content, mime=self._catalog_cover_mime)
+        if self._token() != token:
+            raise APIError('A sessão mudou durante o envio. A capa anterior foi preservada.')
+        self._catalog_cover_uploaded_url = uploaded.secure_url
+        return uploaded.secure_url
+
+    @rx.event
+    def open_catalog_delete(self, item: dict):
+        if not item.get('id'):
+            self.catalog_error = 'Cadastre a obra antes de excluí-la.'
+            return
+        self.catalog_delete_id = str(item.get('id'))
+        self.catalog_delete_title = str(item.get('title') or 'esta obra')[:500]
+        self.catalog_error = ''
+        self.catalog_notice = ''
+
+    @rx.event
+    def close_catalog_delete(self):
+        if not self.catalog_delete_loading:
+            self.catalog_delete_id = ''
+            self.catalog_delete_title = ''
+
+    @rx.event
+    async def confirm_catalog_delete(self):
+        if self.catalog_delete_loading or not self.catalog_delete_id:
+            return
+        token = self._token()
+        record_id = self.catalog_delete_id
+        title = self.catalog_delete_title
+        self.catalog_delete_loading = True
+        self.catalog_error = ''
+        self.catalog_notice = ''
+        yield
+        try:
+            allowed = await self._require_admin('catalog')
+            if allowed is not True:
+                if allowed is not False and (token == self._token() or not self._token()):
+                    yield allowed
+                return
+            if token != self._token() or record_id != self.catalog_delete_id:
+                return
+            await request('DELETE', f'/admin/catalog/{record_id}', group='social', token=token)
+            if token != self._token() or record_id != self.catalog_delete_id:
+                return
+            self.catalog_delete_id = ''
+            self.catalog_delete_title = ''
+            self.catalog_notice = f'“{title}” foi excluída.'
+            await self._fetch_catalog()
+        except APIError as exc:
+            if token != self._token():
+                return
+            self.catalog_error = str(exc)
+            if exc.status == 401:
+                self._clear_session()
+                yield rx.redirect('/admin/login')
+            elif exc.status == 403:
+                yield rx.redirect('/')
+        finally:
+            self.catalog_delete_loading = False
 
     @rx.event
     def set_catalog_edit_title(self, value: str):
@@ -571,10 +769,15 @@ class AdminState(SessionState):
                 return
             if not self._action_is_current(token, fields):
                 return
+            cover_url = fields['catalog_edit_cover'].strip() or None
+            if self.catalog_edit_manual and self._catalog_cover_path:
+                cover_url = await self._catalog_cover_cloudinary_url(mode='edit', token=token)
+                if not self._action_is_current(token, fields):
+                    return
             await request(
                 'PUT', f'/admin/catalog/{fields["catalog_edit_id"]}', group='social', token=token,
                 data={'title': title, 'description': fields['catalog_edit_description'].strip() or None,
-                      'cover_url': fields['catalog_edit_cover'].strip() or None,
+                      'cover_url': cover_url,
                       'year': int(year) if year else None},
             )
             if not self._action_is_current(token, fields):
@@ -603,13 +806,14 @@ class AdminState(SessionState):
         external_id = str(form.get('external_id', '')).strip()
         title = str(form.get('title', '')).strip()
         year_value = str(form.get('year', '')).strip()
-        if not title or not external_id:
+        manual = source == 'manual'
+        if not title or (not manual and not external_id):
             self.catalog_error = 'Informe o identificador externo e o título.'
             return
         if year_value and (not year_value.isdecimal() or int(year_value) < 1800 or int(year_value) > 2200):
             self.catalog_error = 'Informe um ano entre 1800 e 2200.'
             return
-        source_ok = ((self.catalog_type in ('movie', 'series') and source == 'tmdb')
+        source_ok = manual or ((self.catalog_type in ('movie', 'series') and source == 'tmdb')
                      or (self.catalog_type == 'book' and source == 'openlibrary')
                      or (self.catalog_type == 'anime' and source in ('jikan', 'kitsu')))
         if not source_ok:
@@ -625,18 +829,24 @@ class AdminState(SessionState):
                 if allowed is not False:
                     yield allowed
                 return
+            cover_url = str(form.get('cover_url', '')).strip() or None
+            if manual and self._catalog_cover_path:
+                cover_url = await self._catalog_cover_cloudinary_url(mode='create', token=self._token())
+            payload = {'external_source': source, 'media_type': self.catalog_type, 'title': title,
+                       'description': str(form.get('description', '')).strip() or None,
+                       'cover_url': cover_url,
+                       'year': int(year_value) if year_value else None}
+            if not manual:
+                payload['external_id'] = external_id
             result = await request(
                 'POST', '/admin/catalog', group='social', token=self._token(),
-                data={'external_source': source, 'external_id': external_id,
-                      'media_type': self.catalog_type, 'title': title,
-                      'description': str(form.get('description', '')).strip() or None,
-                      'cover_url': str(form.get('cover_url', '')).strip() or None,
-                      'year': int(year_value) if year_value else None},
+                data=payload,
             )
             if not isinstance(result, dict) or not isinstance(result.get('item'), dict):
                 raise APIError('O serviço não retornou a obra cadastrada.')
             item = result['item']
             if result.get('created') is True:
+                self._discard_catalog_cover()
                 self.catalog_query = title[:120]
                 self.catalog_page = 1
                 self.catalog_notice = 'Obra cadastrada no catálogo.'
@@ -910,6 +1120,10 @@ class AdminState(SessionState):
             if not self.is_admin:
                 yield rx.redirect('/')
                 return
+            async for event in self._load_admin_identity(session_validated=True):
+                if event is not None:
+                    yield event
+                    return
             result = await request('GET', '/admin/dashboard', group='social', token=self._token())
             if not isinstance(result, dict):
                 raise APIError('O serviço retornou dados inesperados para o dashboard.')

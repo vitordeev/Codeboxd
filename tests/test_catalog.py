@@ -94,6 +94,37 @@ class CatalogTests(unittest.IsolatedAsyncioTestCase):
                     self.assertTrue(result[0]['external_id'])
                     self.assertTrue(result[0]['identity_key'])
 
+    async def test_openlibrary_search_uses_documented_query_and_maps_docs(self):
+        payload = {'numFound': 1, 'docs': [{
+            'key': '/works/OL123W', 'title': 'Livro de teste', 'author_name': ['Autora'],
+            'first_publish_year': 2019, 'cover_i': 77, 'number_of_pages_median': 240,
+            'editions': {'docs': [{'title': 'Edicao brasileira'}]},
+        }]}
+        with patch.object(catalog, 'fetch', new=AsyncMock(return_value=payload)) as fetch:
+            items = await catalog.search_one('Livro de teste', 'book', page=2)
+
+        self.assertEqual(fetch.await_args.args[0], 'https://openlibrary.org/search.json')
+        self.assertEqual(fetch.await_args.kwargs['params']['title'], 'Livro de teste')
+        self.assertEqual(fetch.await_args.kwargs['params']['lang'], 'pt')
+        self.assertEqual(fetch.await_args.kwargs['params']['page'], 2)
+        self.assertEqual(fetch.await_args.kwargs['params']['limit'], 12)
+        self.assertIn('editions.title', fetch.await_args.kwargs['params']['fields'])
+        self.assertEqual(items[0]['external_id'], 'OL123W')
+        self.assertEqual(items[0]['title'], 'Livro de teste')
+        self.assertEqual(items[0]['details']['Autores'], 'Autora')
+
+    async def test_openlibrary_rejects_unexpected_search_document_shape(self):
+        for payload in ({'numFound': 1}, {'docs': {}}, {'docs': [None]},
+                        {'docs': [{'key': '/authors/OL1A', 'title': 'Not a work'}]}):
+            with self.subTest(payload=payload), \
+                 patch.object(catalog, 'fetch', new=AsyncMock(return_value=payload)):
+                with self.assertRaises(APIError):
+                    await catalog.search_one('Livro', 'book')
+
+    async def test_openlibrary_accepts_valid_empty_search_result(self):
+        with patch.object(catalog, 'fetch', new=AsyncMock(return_value={'numFound': 0, 'docs': []})):
+            self.assertEqual(await catalog.search_one('Nada', 'book'), [])
+
     async def test_anime_search_uses_kitsu_and_page_offsets(self):
         payload={'data':[{'id':'91','type':'anime','attributes':{'canonicalTitle':'Anime de teste'}}]}
         with patch.object(catalog,'fetch',new=AsyncMock(return_value=payload)) as fetch:
