@@ -1831,7 +1831,11 @@ class SocialState(SessionState):
         generation=self._feed_generation; owner=self.user_id
         def current():
             return stamp==self._route_stamp() and generation==self._feed_generation and owner==self.user_id
-        data=rows(await self._call('GET','/feed',params={'per_page':20}))
+        feed_response=await self._call('GET','/feed',params={'per_page':20})
+        if (isinstance(feed_response,dict) and set(feed_response)=={'public_rows'}
+                and isinstance(feed_response['public_rows'],list)):
+            feed_response=feed_response['public_rows']
+        data=rows(feed_response)
         if not current(): return
         warnings=[]
         try:
