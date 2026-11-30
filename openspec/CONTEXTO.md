@@ -67,14 +67,20 @@ Ferramentas/scripts de implantação dessas entregas possuem destinos datados ou
 da change então ativa: adaptar em nova change antes de reutilizar, sem sobrescrever
 os relatórios arquivados. O scanner permanente de commits não depende dessas pastas.
 
-## Estado atual das changes — 18/11/2026
+## Estado atual das changes — 30/11/2026
 
-As tres changes funcionais ativas somam **28/63 tarefas concluidas e 35 abertas** apos o cancelamento de UI/UX. Fonte: `openspec list --json` e checklists atuais; nao representa percentual de conclusao do produto. Consulte [README.md ? Estado atual](README.md#estado-atual-18112026).
+Baseline verificado em `docs/reconciliar-status-openspec`, base
+`origin/develop` `0a5cdc4`, com `openspec list --json` e os checklists atuais:
+**63/101 tarefas concluídas, 38 abertas**, incluindo esta reconciliação concluída.
+Excluindo `reconciliar-status-openspec`, há **58/96 tarefas concluídas e 38
+abertas**. Há duas changes completas, seis em andamento e uma sem tarefas.
+Essa contagem é de planejamento OpenSpec e não representa percentual de conclusão
+do produto. Consulte o quadro completo em
+[README.md — Estado atual](README.md#estado-atual-30112026).
 
-
-Xano: change validar-integracoes-xano-atual concluída em 6/6. O run cbshared_e695fd5320e4 confirmou persistência/autoria/privacidade via API, limpeza das listas customizadas e desativação auditada; ver tasks.md e recibos. Não houve validação de navegador nesta change backend.
-
-Auditoria e plano anterior: [registro de 17/11](changes/archive/2026-11-17-finalizar-projeto-2026-11-17/relatorio.md). A busca Xano local e o resultado de 675 testes sao historicos; UI/UX foi cancelada em 18/11, implementacao revertida e tarefas abertas. Consulte `changes/archive/2026-11-18-modernizar-ui-ux-codeboxd/cancelamento-2026-11-18.md`.
+As validações remotas, de navegador e de implantação permanecem registradas
+separadamente das tarefas locais. Nenhum contrato Xano, credencial, dado ou
+checklist funcional foi alterado por esta reconciliação.
 
 ## Produto e arquitetura
 

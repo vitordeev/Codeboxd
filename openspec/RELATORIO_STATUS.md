@@ -1,4 +1,4 @@
-# Estado do Codeboxd — atualização 17/11/2026
+# Estado do Codeboxd — atualização 30/11/2026
 
 ## Resumo vigente
 
@@ -12,11 +12,14 @@ Fechamento posterior de 17/11: [e-mail concluído, 5/5](changes/archive/2026-11-
 
 Continuação de 17/11: [Cloudinary local 6/17](changes/hospedar-imagens-publicacoes-cloudinary/implementacao-2026-11-17.md), suíte 718/718, compile e prévia Xano de 13 documentos aprovados. Flag false; aceite remoto, navegador e limpeza supervisionada ainda abertos.
 
-As quatro changes funcionais vigentes somam **35/87 tarefas concluídas e 52
-abertas**, segundo `openspec list --json` e os checklists atuais. Os critérios
-remotos e de navegador permanecem abertos quando não há evidência própria. O
-quadro único, com contagens, bloqueios e links, está em
-[README.md — Estado atual](README.md#estado-atual-17112026).
+Baseline vigente em 30/11/2026: branch `docs/reconciliar-status-openspec`,
+baseada em `origin/develop` `0a5cdc4`. O `openspec list --json` e os checklists
+confirmam **63/101 tarefas concluídas e 38 abertas**, incluindo a reconciliação
+documental concluída. Excluindo esta change, são **58/96 concluídas e 38 abertas**,
+com seis changes em andamento, duas completas e uma sem tarefas.
+Os critérios remotos e de navegador permanecem abertos quando não há evidência
+própria. O quadro único está em
+[README.md — Estado atual](README.md#estado-atual-30112026).
 
 **Bloqueios principais:** recuperação da conta controlada após HTTP 403;
 comparação real do tempo de entrega com remetente individual verificado; preparação e execução
