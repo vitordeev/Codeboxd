@@ -49,7 +49,7 @@ class SessionRevocationTests(unittest.TestCase):
                 allowed = 'allow_reset: true' if 'reset/update_password' in source else 'allow_reset: false'
                 self.assertIn(allowed, stack.split('}', 2)[0], path.name)
         # Keep the inventory assertion current as authenticated admin/media routes are added.
-        self.assertEqual(count, 52)
+        self.assertEqual(count, 53)
 
     def test_guard_insertion_preserves_existing_authorization(self):
         before = 'query "x/{id}" verb=DELETE {\n auth = "user"\n stack {\n precondition ($user.role == "admin") { error_type = "accessdenied" }\n }\n}'

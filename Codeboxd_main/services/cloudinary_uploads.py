@@ -228,7 +228,7 @@ async def verify_post_image(image: CloudinaryImage, *, owner_id: int,
         raise APIError('A imagem verificada não corresponde à reserva. A operação continua pendente.') from None
 
 
-async def _lookup_resource(config, public_id):
+async def _lookup_resource(config, public_id, *, allow_missing=False):
     try:
         async with httpx.AsyncClient(timeout=httpx.Timeout(15, connect=5), follow_redirects=False) as client:
             response = await client.get(
@@ -236,6 +236,8 @@ async def _lookup_resource(config, public_id):
                 + quote(public_id, safe=''), auth=(config.api_key, config.api_secret))
     except httpx.RequestError:
         raise APIError('Não foi possível verificar a imagem. A operação continua pendente.') from None
+    if response.status_code == 404 and allow_missing:
+        return None
     if response.status_code == 429:
         raw_wait = response.headers.get('retry-after', '')
         wait = min(int(raw_wait), 3600) if raw_wait.isdigit() else 30
@@ -251,13 +253,15 @@ async def _lookup_resource(config, public_id):
         raise APIError('O provedor retornou dados incompletos. A operação continua pendente.') from None
 
 
-async def recover_post_image(*, owner_id: int, public_id: str) -> CloudinaryImage:
+async def recover_post_image(*, owner_id: int, public_id: str) -> CloudinaryImage | None:
     """Reconcile one known reserved identity using an authenticated GET, never upload."""
     config = provider_config()
     if (type(owner_id) is not int or owner_id <= 0 or not isinstance(public_id, str)
             or not re.fullmatch(rf'codeboxd/posts/u{owner_id}/[a-f0-9]{{32}}', public_id)):
         raise APIError('A imagem não pertence a esta reserva.')
-    resource = await _lookup_resource(config, public_id)
+    resource = await _lookup_resource(config, public_id, allow_missing=True)
+    if resource is None:
+        return None
     try:
         version = resource.get('version')
         if type(version) is not int or version <= 0:
@@ -284,7 +288,13 @@ async def destroy_cleanup_candidate(candidate: dict) -> str:
             or not re.fullmatch(rf'codeboxd/posts/u{owner_id}/[a-f0-9]{{32}}', public_id)):
         raise APIError('A identidade do candidato não corresponde ao Cloudinary configurado.')
 
-    resource = await _lookup_resource(config, public_id)
+    # Reconciliation candidates may come from an interrupted upload whose
+    # provider metadata was never committed to the journal. The reserved,
+    # owner-scoped public_id is still authoritative; a 404 means the orphan
+    # is already absent and must not trigger a destroy write.
+    resource = await _lookup_resource(config, public_id, allow_missing=True)
+    if resource is None:
+        return 'absent'
     expected = {
         'public_id': public_id,
         'asset_id': candidate.get('asset_id'),
@@ -296,16 +306,19 @@ async def destroy_cleanup_candidate(candidate: dict) -> str:
         'resource_type': 'image',
         'type': 'upload',
     }
-    if any(type(resource.get(key)) is not type(value) or resource.get(key) != value
+    if any(value is not None and (type(resource.get(key)) is not type(value) or resource.get(key) != value)
            for key, value in expected.items()):
         raise APIError('O asset no Cloudinary mudou desde a prévia aprovada.')
     try:
-        verified = _read_image({**resource, 'signature': hashlib.sha256(
-            (f'public_id={public_id}&version={resource["version"]}' + config.api_secret).encode()
-        ).hexdigest()}, config, public_id)
+        version = resource.get('version')
+        if type(version) is not int or version <= 0:
+            raise ValueError('Invalid version')
+        signature = hashlib.sha256(
+            (f'public_id={public_id}&version={version}' + config.api_secret).encode()).hexdigest()
+        verified = _read_image({**resource, 'signature': signature}, config, public_id)
     except (ValueError, TypeError, KeyError):
         raise APIError('Os metadados do asset não passaram na verificação.') from None
-    if verified.asset_id != candidate.get('asset_id'):
+    if candidate.get('asset_id') is not None and verified.asset_id != candidate['asset_id']:
         raise APIError('O asset no Cloudinary mudou desde a prévia aprovada.')
 
     timestamp = str(int(time.time()))

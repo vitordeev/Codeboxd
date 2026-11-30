@@ -6,7 +6,7 @@ from .api import APIError, request
 
 
 STATES = frozenset(('reserved', 'verified', 'attached', 'reconciliation_required',
-                    'cleanup_pending', 'deleted'))
+                    'cleanup_pending', 'cleanup_claimed', 'deleted'))
 
 
 @dataclass(frozen=True)
@@ -72,12 +72,12 @@ async def reserve_image(*, token, owner_id, operation_key, operation='create', p
     return reservation
 
 
-async def read_reservation(*, token, owner_id, reservation_id):
+async def read_reservation(*, token, owner_id, reservation_id, operation_key=None):
     _session(token, owner_id)
     if type(reservation_id) is not int or reservation_id <= 0:
         raise APIError('A reserva de imagem é inválida.')
     body = await request('GET', f'/post-image-uploads/{reservation_id}', token=token)
-    result = ImageReservation.parse(body, owner_id=owner_id)
+    result = ImageReservation.parse(body, owner_id=owner_id, operation_key=operation_key)
     if result.id != reservation_id:
         raise APIError('A reserva retornada não corresponde à operação.')
     return result

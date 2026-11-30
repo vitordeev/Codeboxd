@@ -40,26 +40,40 @@ async def execute_cleanup(*, preview: dict, approval_reference: str, expected_cl
         claim = {
             'user_id': candidate['owner_id'],
             'post_id': candidate['post_id'],
+            'cleanup_kind': candidate['cleanup_kind'],
+            'source_state': candidate['state'],
             'cloud': candidate['cloud'],
             'public_id': candidate['public_id'],
             'asset_id': candidate['asset_id'],
             'version': candidate['version'],
+            'format': candidate['format'],
+            'bytes': candidate['bytes'],
+            'width': candidate['width'],
+            'height': candidate['height'],
             'approval_sha256': digest,
         }
+        if candidate['cleanup_kind'] == 'reconciliation':
+            claim['updated_at'] = int(datetime.fromisoformat(
+                candidate['updated_at'].replace('Z', '+00:00')).timestamp() * 1000)
         claim_path = f"/admin/post-image-cleanup/{candidate['record_id']}/claim"
         try:
             claimed = await request('POST', claim_path, token=token, data=claim)
+            claimed_post_id = claimed.get('post_id') if isinstance(claimed, dict) else None
+            if claimed_post_id is None:
+                claimed_post_id = 0
             if (not isinstance(claimed, dict) or claimed.get('contract_version') != 1
-                    or claimed.get('state') != 'reconciliation_required'
+                    or claimed.get('state') != 'cleanup_claimed'
                     or claimed.get('approval_sha256') != digest
+                    or claimed.get('cleanup_kind') != candidate['cleanup_kind']
+                    or claimed.get('source_state') != candidate['state']
                     or any(claimed.get(key) != value for key, value in {
                         'id': candidate['record_id'], 'user_id': candidate['owner_id'],
-                        'post_id': candidate['post_id'], 'cloud': candidate['cloud'],
+                        'cloud': candidate['cloud'],
                         'public_id': candidate['public_id'], 'asset_id': candidate['asset_id'],
                         'version': candidate['version'], 'format': candidate['format'],
                         'bytes': candidate['bytes'], 'width': candidate['width'],
                         'height': candidate['height'],
-                    }.items())):
+                    }.items()) or claimed_post_id != candidate['post_id']):
                 raise ValueError('cleanup_claim_contract_invalid')
         except Exception:
             # Claim may have reached Xano; never destroy after an ambiguous claim.
@@ -77,7 +91,7 @@ async def execute_cleanup(*, preview: dict, approval_reference: str, expected_cl
             state = result.get('state') if isinstance(result, dict) else None
             if (not isinstance(result, dict) or result.get('contract_version') != 1
                     or result.get('id') != candidate['record_id']
-                    or state != ('deleted' if outcome == 'deleted' else 'reconciliation_required')):
+                    or state != ('deleted' if outcome in ('deleted', 'absent') else 'reconciliation_required')):
                 state = 'result_uncertain'
         except Exception:
             state = 'result_uncertain'

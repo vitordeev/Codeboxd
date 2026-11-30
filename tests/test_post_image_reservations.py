@@ -89,6 +89,19 @@ class ReservationTests(unittest.IsolatedAsyncioTestCase):
             with self.assertRaises(APIError):
                 await read_reservation(token='session', owner_id=7, reservation_id=12)
 
+    async def test_read_can_bind_fresh_session_to_expected_operation_key(self):
+        with patch('Codeboxd_main.services.post_image_reservations.request',
+                   new=AsyncMock(return_value=reservation(state='reconciliation_required'))) as api:
+            result = await read_reservation(token='fresh-session', owner_id=7,
+                reservation_id=12, operation_key=KEY)
+        self.assertEqual(result.state, 'reconciliation_required')
+        self.assertEqual(api.await_args.args, ('GET', '/post-image-uploads/12'))
+        with patch('Codeboxd_main.services.post_image_reservations.request',
+                   new=AsyncMock(return_value=reservation(operation_key='c'*32))):
+            with self.assertRaises(APIError):
+                await read_reservation(token='fresh-session', owner_id=7,
+                    reservation_id=12, operation_key=KEY)
+
 
 class ResourceVerificationTests(unittest.IsolatedAsyncioTestCase):
     async def verify(self, handler, **changes):
@@ -182,6 +195,18 @@ class ResourceVerificationTests(unittest.IsolatedAsyncioTestCase):
              patch('Codeboxd_main.services.cloudinary_uploads.httpx.AsyncClient',return_value=client):
             result=await recover_post_image(owner_id=7,public_id=PUBLIC_ID)
         self.assertEqual(result,image())
+        self.assertEqual(calls,['GET'])
+
+    async def test_missing_reconciliation_resource_returns_absent_without_write(self):
+        calls=[]
+        def handler(request):
+            calls.append(request.method)
+            return httpx.Response(404)
+        client=httpx.AsyncClient(transport=httpx.MockTransport(handler))
+        with patch.dict(os.environ,ENV,clear=True), \
+             patch('Codeboxd_main.services.cloudinary_uploads.httpx.AsyncClient',return_value=client):
+            result=await recover_post_image(owner_id=7,public_id=PUBLIC_ID)
+        self.assertIsNone(result)
         self.assertEqual(calls,['GET'])
 
 

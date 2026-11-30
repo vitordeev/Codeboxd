@@ -5,7 +5,7 @@ query "admin/post-image-cleanup/{id}/result" verb=POST {
   input {
     int id filters=min:1
     text approval_sha256 filters=trim|min:64|max:64
-    enum result { values = ["deleted", "uncertain"] }
+    enum result { values = ["deleted", "absent", "uncertain"] }
   }
 
   stack {
@@ -47,7 +47,7 @@ query "admin/post-image-cleanup/{id}/result" verb=POST {
           lock = true
         } as $asset
 
-        precondition ($asset != null && $asset.state == "reconciliation_required" && $asset.last_error_code == ("cleanup_started:" ~ $input.approval_sha256)) {
+        precondition ($asset != null && $asset.state == "cleanup_claimed" && $asset.last_error_code == ("cleanup_started:" ~ $input.approval_sha256)) {
           error_type = "inputerror"
           error = "O resultado não corresponde a uma limpeza reivindicada."
         }
@@ -58,6 +58,10 @@ query "admin/post-image-cleanup/{id}/result" verb=POST {
           if ($input.result == "deleted") {
             var.update $next_state { value = "deleted" }
             var.update $next_code { value = "cleanup_ok:" ~ $input.approval_sha256 }
+          }
+          if ($input.result == "absent") {
+            var.update $next_state { value = "deleted" }
+            var.update $next_code { value = "cleanup_absent:" ~ $input.approval_sha256 }
           }
         }
 

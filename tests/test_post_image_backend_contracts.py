@@ -65,7 +65,8 @@ class BackendImageContractTests(unittest.TestCase):
         code = self.codes('function/PostImages/verify_resource.xs')[0]
         self.assertTrue(self.evaluate(code, {'user_id': 7, 'reservation': self.record()}))
         for changes in ({'user_id': 8}, {'public_id': 'codeboxd/posts/u8/'+'b'*32},
-                        {'state': 'deleted'}, {'state': 'cleanup_pending'}, {'cloud': 'evil/host'}):
+                        {'state': 'deleted'}, {'state': 'cleanup_pending'},
+                        {'state': 'cleanup_claimed'}, {'cloud': 'evil/host'}):
             self.assertFalse(self.evaluate(code, {'user_id': 7, 'reservation': self.record(**changes)}))
 
     def test_backend_builds_canonical_url_from_authenticated_provider_result(self):
@@ -149,12 +150,16 @@ class BackendImageContractTests(unittest.TestCase):
         self.assertIn('$actor.account_status == "active" && $actor.role == "admin"', source)
         self.assertIn('db.transaction', source)
         self.assertIn('lock = true', source)
-        self.assertIn('$asset.state == "cleanup_pending"', source)
-        self.assertIn('$asset.retain_until <= now', source)
+        self.assertIn('$asset.state == $input.source_state', source)
+        self.assertIn('$input.source_state == "cleanup_pending"', source)
+        self.assertIn('$input.source_state == "reconciliation_required"', source)
+        self.assertIn('state: "cleanup_claimed"', source)
+        self.assertIn('enum cleanup_kind { values = ["detached", "reconciliation"] }', source)
+        self.assertIn('int updated_at? filters=min:1', source)
+        self.assertIn('$input.updated_at == $asset.updated_at', source)
         self.assertIn('$asset.asset_id == $input.asset_id && $asset.version == $input.version', source)
         self.assertIn('$db.post.image_asset_record_id == $asset.id', source)
         self.assertIn('precondition ($references == 0)', source)
-        self.assertIn('state: "reconciliation_required"', source)
         self.assertIn('"cleanup_started:" ~ $input.approval_sha256', source)
         self.assertNotIn('api.request', source)
 
@@ -164,7 +169,8 @@ class BackendImageContractTests(unittest.TestCase):
         self.assertIn('Security/require_current_session', source)
         self.assertIn('db.transaction', source)
         self.assertIn('lock = true', source)
-        self.assertIn('$asset.state == "reconciliation_required"', source)
+        self.assertIn('$asset.state == "cleanup_claimed"', source)
+        self.assertIn('values = ["deleted", "absent", "uncertain"]', source)
         self.assertIn('"cleanup_started:" ~ $input.approval_sha256', source)
         self.assertIn('if ($input.result == "deleted")', source)
         self.assertIn('state: $next_state', source)
@@ -173,6 +179,17 @@ class BackendImageContractTests(unittest.TestCase):
         self.assertIn('response = {contract_version: 1', source)
         self.assertNotIn('last_error_code: $result_record.last_error_code', source)
         self.assertNotIn('api.request', source)
+
+    def test_reconciliation_candidates_are_stale_admin_read_only_and_reference_checked(self):
+        source = self.source('api/codeboxd/admin_post_image_reconciliation_candidates_GET.xs')
+        self.assertIn('$actor.account_status == "active" && $actor.role == "admin"', source)
+        self.assertIn('state == "reconciliation_required"', source)
+        self.assertIn('state == "cleanup_claimed"', source)
+        self.assertIn('add_secs_to_timestamp:-86400', source)
+        self.assertIn('$db.post.image_asset_record_id == $asset.id', source)
+        self.assertIn('if ($references == 0)', source)
+        self.assertNotIn('db.edit ', source)
+        self.assertNotIn('db.del ', source)
 
     def test_replace_and_remove_require_revision_inside_the_locked_transaction(self):
         source=self.source('function/PostImages/update_post.xs')
