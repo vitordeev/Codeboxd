@@ -16,8 +16,24 @@ class HomologationPreparationTests(unittest.TestCase):
                 target.write_bytes((ROOT / relative).read_bytes())
             output = project / '.local/prepared'
             report = build_bundle(project, output)
-            self.assertEqual(report['counts'], {'table': 13, 'function': 3, 'api_group': 2, 'query': 14})
-            self.assertEqual(report['document_count'], 32)
+            self.assertEqual(report['counts'], {'table': 13, 'function': 3, 'api_group': 2, 'query': 12})
+            self.assertEqual(report['document_count'], 30)
+            excluded = {
+                'xano/api/codeboxd/admin_catalog_POST.xs': 'requires_cloudinary_environment',
+                'xano/api/codeboxd/admin_catalog_id_PUT.xs': 'requires_cloudinary_environment',
+            }
+            self.assertEqual(report['excluded_contracts'], excluded)
+            actual_sources = {entry['source'] for entry in report['documents']}
+            self.assertEqual(
+                {name for name in actual_sources if '/admin_catalog' in name},
+                {'xano/api/codeboxd/admin_catalog_GET.xs'},
+            )
+            for name in excluded:
+                with self.subTest(excluded=name):
+                    self.assertNotIn(name, actual_sources)
+                    self.assertFalse((output / name).exists())
+                    with self.assertRaisesRegex(PreparationRejected, 'external_transport_or_env_not_allowed'):
+                        sanitize_contract((ROOT / name).read_text(encoding='utf-8-sig'))
             self.assertFalse(report['published'])
             self.assertFalse(report['records_included'])
             text = (output / 'contracts.xs').read_text(encoding='utf-8')

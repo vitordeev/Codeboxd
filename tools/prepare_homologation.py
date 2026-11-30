@@ -11,7 +11,11 @@ ROOT = Path(__file__).resolve().parents[1]
 TABLES = ('user', 'profile', 'media', 'post', 'comment', 'post_like', 'report', 'event_log',
           'user_follow', 'user_list', 'user_list_item', 'user_media_interaction', 'user_media_list_status')
 FUNCTIONS = ('security/require_current_session', 'Lists/ensure_default_list', 'quick_start/log_event')
-ADMIN = ('admin_catalog_GET', 'admin_catalog_POST', 'admin_catalog_id_PUT',
+EXCLUDED_CONTRACTS = {
+    'xano/api/codeboxd/admin_catalog_POST.xs': 'requires_cloudinary_environment',
+    'xano/api/codeboxd/admin_catalog_id_PUT.xs': 'requires_cloudinary_environment',
+}
+ADMIN = ('admin_catalog_GET',
          'admin_dashboard_GET', 'admin_users_GET', 'admin_users_id_status_PUT',
          'admin_reports_GET', 'admin_reports_id_PUT')
 FILES = tuple([*(f'xano/table/{name}.xs' for name in TABLES),
@@ -106,7 +110,8 @@ def build_bundle(root, destination):
     report = {'mode': 'local_contract_preparation', 'published': False, 'records_included': False,
               'environment_included': False, 'mail_routes_included': False,
               'document_count': len(manifest), 'counts': dict(Counter(row['type'] for row in manifest)),
-              'bundle_sha256': sha(combined.encode()), 'documents': manifest}
+              'bundle_sha256': sha(combined.encode()), 'documents': manifest,
+              'excluded_contracts': EXCLUDED_CONTRACTS.copy()}
     (destination / 'manifest.json').write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8')
     return report
 
