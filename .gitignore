@@ -1,6 +1,4 @@
-.web
-.states
-﻿# Local configuration and credentials
+# Local configuration and credentials
 .env
 .env.*
 !.env.example
@@ -29,24 +27,23 @@ __pycache__/
 uploaded_files/
 assets/external/
 node_modules/
-*.log
 
-# Editor and OS temporary files
-.DS_Store
-Thumbs.db
-*.tmp
-
-# Build and test output
-/build/
-/dist/
-/coverage/
-/htmlcov/
+# Netlify, build and test outputs
+.netlify/
+build/
+dist/
+coverage/
+htmlcov/
 .coverage*
 .tox/
 .nox/
 npm-debug.log*
 
-# Local editor and merge artifacts
+# Editor and OS temporary files
+.DS_Store
+Thumbs.db
+*.tmp
+*.log
 .idea/
 .vscode/*.local.json
 *.code-workspace

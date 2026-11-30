@@ -20,6 +20,7 @@ from ..services import catalog
 from ..services.api import APIError, base_url, request, rows
 from ..services.uploads import upload_file
 from ..services.post_image_flow import prepare_image
+from ..services.cloudinary_uploads import upload_profile_image
 
 
 class PublicListGroup(TypedDict):
@@ -167,6 +168,7 @@ class SocialState(SessionState):
     search_active: bool = False
     has_more_results: bool = True
     failed_covers: list[str] = []
+    failed_avatar_urls: list[str] = []
     search_page: int = 1
     search_results: list[dict[str,str]] = []
     featured_items: list[dict[str,str]] = []
@@ -213,6 +215,11 @@ class SocialState(SessionState):
     _library_retry_at: float = 0.0
     people: list[dict[str,str]] = []
     profile: dict[str,str] = {'user_id':'','username':'','display_name':'','bio':'','avatar_url':'','banner_url':''}
+    profile_avatar_filename: str = ''
+    profile_avatar_mime: str = ''
+    _profile_avatar_path: str = ''
+    _profile_avatar_uploaded_url: str = ''
+    profile_avatar_remove_requested: bool = False
     profile_stats: str = ''
     profile_activity_loading: bool = False
     profile_people_loading: bool = False
@@ -997,6 +1004,11 @@ class SocialState(SessionState):
             self.failed_covers = [*self.failed_covers, url]
 
     @rx.event
+    def avatar_failed(self, url: str):
+        if url and url not in self.failed_avatar_urls:
+            self.failed_avatar_urls = [*self.failed_avatar_urls, url]
+
+    @rx.event
     async def browse_category(self, kind: str):
         if kind not in catalog.TYPES and kind != 'all': return
         async for event in self.search({'query': '', 'kind': kind}):
@@ -1674,13 +1686,67 @@ class SocialState(SessionState):
         if not await self._require_user(): return rx.redirect('/login')
         username=str(form.get('username','')).strip().lower()
         if not re.fullmatch(r'[a-z0-9_]{3,30}',username): self.notice='Nome de usuário inválido.'; return
-        avatar=str(form.get('avatar_url','')).strip()
-        if avatar and not catalog.safe_url(avatar): self.notice='Use uma URL HTTPS para a foto.'; return
+        avatar='' if self.profile_avatar_remove_requested else str(self.profile.get('avatar_url','')).strip()
+        owner=self.user_id; token=self._token()
         try:
+            if self._profile_avatar_path:
+                if not self._profile_avatar_uploaded_url:
+                    content=Path(self._profile_avatar_path).read_bytes()
+                    uploaded=await upload_profile_image(owner_id=owner,content=content,mime=self.profile_avatar_mime)
+                    if self._token()!=token or self.user_id!=owner:
+                        self.notice='A sessão mudou durante o envio. A foto anterior foi preservada.'
+                        return
+                    self._profile_avatar_uploaded_url=uploaded.secure_url
+                avatar=self._profile_avatar_uploaded_url
             result=await self._call('PUT','/profile',dict(username=username,display_name=str(form.get('display_name','')).strip(),
                 bio=str(form.get('bio','')).strip(),avatar_url=avatar,banner_url=self.profile.get('banner_url','')))
+            if self._token()!=token or self.user_id!=owner: return
             self.profile={k:str(v or '') for k,v in result.items()}; self.user_name=username; self.notice='Perfil atualizado.'
+            self._discard_profile_avatar()
+            self.profile_avatar_remove_requested=False
         except APIError as exc: self._failure(exc)
+
+    @rx.event
+    async def stage_profile_avatar(self, files: list[rx.UploadFile]):
+        if not await self._require_user(): return rx.redirect('/login')
+        if not self.owns_profile:
+            self.notice='Somente o dono do perfil pode trocar a foto.'; return
+        if len(files)!=1:
+            self.notice='Selecione uma imagem para a foto de perfil.'; return
+        content=await files[0].read()
+        match=next(((ext,mime) for signature,ext,mime in ((b'\x89PNG\r\n\x1a\n','png','image/png'),
+            (b'\xff\xd8\xff','jpg','image/jpeg'),(b'GIF87a','gif','image/gif'),
+            (b'GIF89a','gif','image/gif'),(b'RIFF','webp','image/webp')) if content.startswith(signature)),None)
+        if match and match[0]=='webp' and content[8:12]!=b'WEBP': match=None
+        if not match or not 0<len(content)<=5*1024*1024:
+            self.notice='Envie uma imagem PNG, JPG, WEBP ou GIF válida de até 5 MB.'; return
+        self._discard_profile_avatar()
+        self.profile_avatar_remove_requested=False
+        extension,mime=match
+        relative=f'profiles/staged-avatar-{uuid.uuid4().hex}.{extension}'
+        path=rx.get_upload_dir()/relative
+        path.parent.mkdir(parents=True,exist_ok=True); path.write_bytes(content)
+        self._profile_avatar_path=str(path); self.profile_avatar_filename=path.name; self.profile_avatar_mime=mime
+        self.notice='Foto selecionada. Ela será enviada ao Cloudinary ao salvar o perfil.'
+        return rx.clear_selected_files('profile_avatar_upload')
+
+    def _discard_profile_avatar(self):
+        if self._profile_avatar_path: Path(self._profile_avatar_path).unlink(missing_ok=True)
+        self._profile_avatar_path=''; self.profile_avatar_filename=''; self.profile_avatar_mime=''
+        self._profile_avatar_uploaded_url=''
+
+    @rx.event
+    def remove_staged_profile_avatar(self):
+        self._discard_profile_avatar()
+        self.notice='Seleção de foto removida.'
+
+    @rx.event
+    def request_profile_avatar_removal(self):
+        if not self.owns_profile:
+            self.notice='Somente o dono do perfil pode trocar a foto.'
+            return
+        self.profile_avatar_remove_requested=not self.profile_avatar_remove_requested
+        self.notice='A foto atual será removida ao salvar.' if self.profile_avatar_remove_requested else 'Remoção da foto cancelada.'
 
     @rx.event
     async def upload_profile_banner(self, files: list[rx.UploadFile]):

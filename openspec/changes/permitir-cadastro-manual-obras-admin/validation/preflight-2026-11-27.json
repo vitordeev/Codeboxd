@@ -1,0 +1,35 @@
+{
+  "layer": "xano_contract_preflight",
+  "remote_writes": 0,
+  "records_included": false,
+  "environment_included": false,
+  "target": {
+    "workspace": 147717,
+    "branch": "v1",
+    "live": true
+  },
+  "passed": false,
+  "candidate_sha256": "b81a4b4de91f91cc356d70933f2fa55197137f7932e7935dab2daa2d7ae99fbd",
+  "baseline_sha256": "5806f1ded294bddf01568bb34f38547b678d35d7f648cd76475e9b8395ce0888",
+  "operations": [
+    {
+      "type": "table",
+      "name": "media",
+      "action": "update"
+    },
+    {
+      "type": "table",
+      "name": "media",
+      "action": "add_field"
+    },
+    {
+      "type": "query",
+      "name": "admin/catalog POST",
+      "action": "update"
+    }
+  ],
+  "warnings": 0,
+  "preview_has_records": false,
+  "preview_has_env": false,
+  "preview_http_status": 200
+}

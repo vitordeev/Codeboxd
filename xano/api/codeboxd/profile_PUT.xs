@@ -13,13 +13,6 @@ text banner_url? filters=trim|max:500
       input = {user_id: $auth.id, extras: $auth.extras, allow_reset: false}
     }
 
-api.lambda {
- code = "if (!/^[a-z0-9_]{3,30}$/.test($input.username)) return false; if (!$input.avatar_url) return true; try { const u = new URL($input.avatar_url); return u.protocol === 'https:' && !!u.hostname && !u.username && !u.password; } catch { return false; }"
-} as $valid_profile
-precondition ($valid_profile) {
- error_type = "inputerror"
- error = "Nome de usuario ou URL de foto invalida."
-}
 db.get user {
  field_name = "id"
  field_value = $auth.id
@@ -28,6 +21,17 @@ db.get user {
 precondition ($actor != null && $actor.account_status != "disabled") {
   error_type = "accessdenied"
   error = "Operação não permitida."
+}
+db.query profile {
+ where = $db.profile.user_id == $auth.id
+ return = {type: "single"}
+} as $current_profile
+api.lambda {
+ code = "if (!/^[a-z0-9_]{3,30}$/.test($input.username)) return false; if (!$input.avatar_url || $input.avatar_url === ($var.current_profile ? $var.current_profile.avatar_url : '')) return true; try { const u = new URL($input.avatar_url); const p = new RegExp('^/' + $env.CLOUDINARY_CLOUD_NAME + '/image/upload/v[1-9][0-9]*/codeboxd/avatars/u' + $auth.id + '/[a-f0-9]{32}\\.(png|jpg|jpeg|gif|webp)$'); return u.protocol === 'https:' && u.hostname === 'res.cloudinary.com' && !u.username && !u.password && !u.search && !u.hash && p.test(u.pathname); } catch { return false; }"
+} as $valid_profile
+precondition ($valid_profile) {
+ error_type = "inputerror"
+ error = "Nome de usuario ou URL de foto Cloudinary invalida."
 }
 db.query profile {
  where = $db.profile.username == $input.username

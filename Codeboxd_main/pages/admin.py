@@ -1,9 +1,14 @@
 """Administrative sign-in page."""
 import reflex as rx
+from reflex_components_core.el.elements.media import Img
 
 from ..state.auth_state import AuthState
 from ..state.admin import AdminState
 from .login import _logo_icon
+
+
+class AdminImage(Img):
+    on_error: rx.EventHandler[lambda: []]
 
 
 def admin_login_page() -> rx.Component:
@@ -137,8 +142,9 @@ def _admin_header() -> rx.Component:
             rx.el.div(
                 rx.el.button(
                     rx.cond(
-                        AdminState.admin_avatar_url != "",
-                        rx.el.img(src=AdminState.admin_avatar_url, alt="", aria_hidden=True,
+                        (AdminState.admin_avatar_url != "") & ~AdminState.admin_avatar_failed,
+                        AdminImage.create(src=AdminState.admin_avatar_url, alt="", aria_hidden=True,
+                            on_error=AdminState.admin_avatar_load_failed,
                             class_name="admin-account-avatar-image"),
                         rx.el.span(AdminState.admin_initials, aria_hidden=True,
                             class_name="admin-account-avatar-fallback"),
@@ -510,11 +516,12 @@ def admin_users_page() -> rx.Component:
     )
 
 
-def _catalog_item_row(item: dict[str, str]) -> rx.Component:
+def _admin_catalog_card(item: dict[str, str]) -> rx.Component:
     return rx.el.article(
         rx.cond(
-            item["cover_url"] != "",
-            rx.el.img(src=item["cover_url"], alt="Capa de " + item["title"], class_name="admin-catalog-cover"),
+            (item["cover_url"] != "") & ~AdminState.failed_catalog_covers.contains(item["cover_url"]),
+            AdminImage.create(src=item["cover_url"], alt="Capa de " + item["title"],
+                on_error=AdminState.catalog_cover_load_failed(item["cover_url"]), class_name="admin-catalog-cover"),
             rx.el.div(rx.icon("clapperboard", size=20), class_name="admin-catalog-cover-empty"),
         ),
         rx.el.div(
@@ -525,15 +532,28 @@ def _catalog_item_row(item: dict[str, str]) -> rx.Component:
                 class_name="admin-user-username",
             ),
             rx.el.p(item["description"], class_name="admin-catalog-description"),
+            rx.cond(
+                item["id"] == "",
+                rx.el.p("Resultado externo não cadastrado. Cadastre a obra para habilitar edição e exclusão.",
+                    role="note", class_name="admin-user-username"),
+                rx.fragment(),
+            ),
             class_name="admin-catalog-copy",
         ),
-        rx.cond(
-            item["id"] != "",
+        rx.el.div(
             rx.el.button(
                 "Editar", type="button", on_click=AdminState.open_catalog_editor(item),
+                disabled=item["id"] == "",
+                title=rx.cond(item["id"] == "", "Cadastre primeiro este resultado externo para editar.", "Editar obra"),
                 class_name="quiet-button admin-catalog-edit",
             ),
-            rx.fragment(),
+            rx.el.button(
+                "Excluir", type="button", on_click=AdminState.open_catalog_delete(item),
+                disabled=item["id"] == "",
+                title=rx.cond(item["id"] == "", "Cadastre primeiro este resultado externo para excluir.", "Excluir obra"),
+                class_name="admin-dialog-confirm-danger",
+            ),
+            class_name="admin-dialog-actions",
         ),
         class_name="admin-catalog-row",
     )
@@ -553,22 +573,52 @@ def admin_catalog_page(media_type: str) -> rx.Component:
                     class_name="admin-page-description"),
                 rx.el.details(
                     rx.el.summary("Adicionar obra", class_name="admin-catalog-create-summary"),
-                    rx.el.p("Informe a fonte e o identificador externo. Se a identidade já existir, abriremos o registro atual.",
+                    rx.el.p("Escolha cadastro manual ou por fonte externa. Obras externas existentes abrem para edição.",
                         class_name="admin-page-description"),
                     rx.el.form(
-                        rx.el.input(name="external_source", required=True, max_length=40,
-                            placeholder=rx.cond(AdminState.catalog_type == "movie", "Fonte: tmdb",
-                                rx.cond(AdminState.catalog_type == "series", "Fonte: tmdb",
-                                    rx.cond(AdminState.catalog_type == "book", "Fonte: openlibrary", "Fonte: jikan ou kitsu"))),
-                            class_name="admin-search-input"),
-                        rx.el.input(name="external_id", required=True, max_length=100,
-                            placeholder="Identificador externo (ex.: 329865)", class_name="admin-search-input"),
+                        rx.el.select(
+                            rx.el.option("Cadastro manual", value="manual"),
+                            rx.el.option("TMDB", value="tmdb"),
+                            rx.el.option("Jikan", value="jikan"),
+                            rx.el.option("Kitsu", value="kitsu"),
+                            rx.el.option("Open Library", value="openlibrary"),
+                            name="external_source", required=True,
+                            value=AdminState.catalog_create_source,
+                            on_change=AdminState.set_catalog_create_source,
+                            class_name="admin-search-select"),
+                        rx.cond(
+                            AdminState.catalog_create_source == "manual",
+                            rx.el.p("Modo manual: sem provedor externo ou identificador.",
+                                class_name="admin-page-description"),
+                            rx.el.input(name="external_id", required=True, max_length=100,
+                                placeholder="Identificador na fonte selecionada", class_name="admin-search-input"),
+                        ),
                         rx.el.input(name="title", required=True, max_length=500, placeholder="Título",
                             class_name="admin-search-input"),
                         rx.el.input(name="year", type="number", min=1800, max=2200, placeholder="Ano",
                             class_name="admin-search-input"),
-                        rx.el.input(name="cover_url", type="url", max_length=1000,
-                            placeholder="URL https da capa (opcional)", class_name="admin-search-input"),
+                        rx.cond(
+                            AdminState.catalog_create_source == "manual",
+                            rx.el.div(
+                                rx.upload(rx.el.div(rx.icon("image-up", size=18), rx.el.span("Selecionar capa para Cloudinary"),
+                                    class_name="profile-upload-prompt"), id="catalog_cover_create_upload",
+                                    accept={"image/png": [".png"], "image/jpeg": [".jpg", ".jpeg"],
+                                        "image/webp": [".webp"], "image/gif": [".gif"]},
+                                    max_files=1, max_size=5 * 1024 * 1024, class_name="profile-upload-dropzone"),
+                                rx.cond(AdminState.catalog_create_cover_filename != "",
+                                    rx.el.p("Selecionada: " + AdminState.catalog_create_cover_filename,
+                                        class_name="admin-page-description")),
+                                rx.el.button("Preparar capa", type="button",
+                                    on_click=AdminState.stage_catalog_cover(
+                                        rx.upload_files(upload_id="catalog_cover_create_upload"), "create"),
+                                    class_name="quiet-button"),
+                                rx.el.button("Remover seleção", type="button",
+                                    on_click=AdminState.clear_staged_catalog_cover,
+                                    disabled=AdminState.catalog_create_cover_filename == "", class_name="quiet-button"),
+                            ),
+                            rx.el.input(name="cover_url", type="url", max_length=1000,
+                                placeholder="URL https da capa (opcional)", class_name="admin-search-input"),
+                        ),
                         rx.el.textarea(name="description", max_length=20000,
                             placeholder="Descrição (opcional)", class_name="admin-user-reason"),
                         rx.el.button(rx.cond(AdminState.catalog_create_loading, "Cadastrando…", "Validar e cadastrar"),
@@ -601,26 +651,32 @@ def admin_catalog_page(media_type: str) -> rx.Component:
                 _admin_feedback(rx.cond(AdminState.catalog_edit_id == "", AdminState.catalog_error, ""), AdminState.catalog_notice,
                     AdminState.catalog_loading, "Carregando catálogo…"),
                 rx.cond(
+                    AdminState.catalog_external_notice != "",
+                    rx.el.p(AdminState.catalog_external_notice, role="alert", class_name="admin-dashboard-error"),
+                    rx.fragment(),
+                ),
+                rx.cond(
                     AdminState.catalog_items.length() > 0,
                     rx.el.section(
                         rx.el.p("Resultados: " + AdminState.catalog_items.length().to_string(),
                             class_name="admin-users-count"),
-                        rx.cond(
-                            AdminState.catalog_external_notice != "",
-                            rx.el.p(AdminState.catalog_external_notice, role="status", class_name="admin-dashboard-error"),
-                            rx.fragment(),
-                        ),
-                        rx.el.div(rx.foreach(AdminState.catalog_items, _catalog_item_row), class_name="admin-catalog-list"),
+                        rx.el.div(rx.foreach(AdminState.catalog_items, _admin_catalog_card), class_name="admin-catalog-list"),
                         _admin_pagination(AdminState.catalog_page, AdminState.catalog_next_page,
                             AdminState.catalog_loading, AdminState.change_catalog_page),
                         class_name="admin-users-results",
                     ),
                     rx.cond(
-                        AdminState.catalog_query != "",
-                        rx.el.div(rx.icon("search-x", size=24), rx.el.p("Nenhuma obra encontrada para esta pesquisa."),
+                        AdminState.catalog_external_notice != "",
+                        rx.el.div(rx.icon("triangle-alert", size=24),
+                            rx.el.p("Não foi possível carregar resultados da fonte externa. Verifique a conexão e tente novamente."),
                             class_name="admin-activity-empty"),
-                        rx.el.div(rx.icon("library", size=24), rx.el.p("Ainda não há obras cadastradas nesta seção."),
-                            class_name="admin-activity-empty"),
+                        rx.cond(
+                            AdminState.catalog_query != "",
+                            rx.el.div(rx.icon("search-x", size=24), rx.el.p("Nenhuma obra encontrada para esta pesquisa."),
+                                class_name="admin-activity-empty"),
+                            rx.el.div(rx.icon("library", size=24), rx.el.p("Ainda não há obras cadastradas nesta seção."),
+                                class_name="admin-activity-empty"),
+                        ),
                     ),
                 ),
                 class_name="admin-dashboard-content admin-users-content",
@@ -639,9 +695,32 @@ def admin_catalog_page(media_type: str) -> rx.Component:
                     rx.el.textarea(id="catalog-edit-description", value=AdminState.catalog_edit_description,
                         on_change=AdminState.set_catalog_edit_description, max_length=20000,
                         class_name="admin-user-reason"),
-                    rx.el.label("URL segura da capa (HTTPS)", html_for="catalog-edit-cover", class_name="admin-search-label"),
-                    rx.el.input(id="catalog-edit-cover", type="url", value=AdminState.catalog_edit_cover,
-                        on_change=AdminState.set_catalog_edit_cover, max_length=1000, class_name="admin-search-input"),
+                    rx.cond(
+                        AdminState.catalog_edit_manual,
+                        rx.el.div(
+                            rx.el.p("A capa atual será mantida se nenhuma nova imagem for selecionada.",
+                                class_name="admin-dialog-copy"),
+                            rx.upload(rx.el.div(rx.icon("image-up", size=18), rx.el.span("Selecionar nova capa para Cloudinary"),
+                                class_name="profile-upload-prompt"), id="catalog_cover_edit_upload",
+                                accept={"image/png": [".png"], "image/jpeg": [".jpg", ".jpeg"],
+                                    "image/webp": [".webp"], "image/gif": [".gif"]},
+                                max_files=1, max_size=5 * 1024 * 1024, class_name="profile-upload-dropzone"),
+                            rx.cond(AdminState.catalog_edit_cover_filename != "",
+                                rx.el.p("Selecionada: " + AdminState.catalog_edit_cover_filename,
+                                    class_name="admin-dialog-copy")),
+                            rx.el.button("Preparar capa", type="button",
+                                on_click=AdminState.stage_catalog_cover(
+                                    rx.upload_files(upload_id="catalog_cover_edit_upload"), "edit"),
+                                class_name="quiet-button"),
+                            rx.el.button("Remover seleção", type="button", on_click=AdminState.clear_staged_catalog_cover,
+                                disabled=AdminState.catalog_edit_cover_filename == "", class_name="quiet-button"),
+                        ),
+                        rx.el.div(
+                            rx.el.label("URL segura da capa (HTTPS)", html_for="catalog-edit-cover", class_name="admin-search-label"),
+                            rx.el.input(id="catalog-edit-cover", type="url", value=AdminState.catalog_edit_cover,
+                                on_change=AdminState.set_catalog_edit_cover, max_length=1000, class_name="admin-search-input"),
+                        ),
+                    ),
                     rx.el.label("Ano", html_for="catalog-edit-year", class_name="admin-search-label"),
                     rx.el.input(id="catalog-edit-year", type="text", input_mode="numeric", max_length=4,
                         value=AdminState.catalog_edit_year, on_change=AdminState.set_catalog_edit_year,
@@ -658,6 +737,29 @@ def admin_catalog_page(media_type: str) -> rx.Component:
                     ),
                     class_name="admin-confirm-dialog admin-catalog-editor",
                     role="dialog", aria_modal="true", aria_label="Editar obra do catálogo",
+                ),
+                class_name="admin-dialog-overlay",
+            ),
+            rx.fragment(),
+        ),
+        rx.cond(
+            AdminState.catalog_delete_id != "",
+            rx.el.div(
+                rx.el.div(
+                    rx.el.h2("Excluir obra?", class_name="admin-dialog-title"),
+                    rx.el.p("Confirma a exclusão de “" + AdminState.catalog_delete_title + "”? Obras com avaliações, listas, publicações ou reports vinculados serão preservadas e não poderão ser excluídas.",
+                        class_name="admin-dialog-copy"),
+                    _admin_feedback(AdminState.catalog_error, "", False, ""),
+                    rx.el.div(
+                        rx.el.button("Cancelar", type="button", on_click=AdminState.close_catalog_delete,
+                            disabled=AdminState.catalog_delete_loading, class_name="quiet-button"),
+                        rx.el.button(rx.cond(AdminState.catalog_delete_loading, "Excluindo…", "Confirmar exclusão"),
+                            type="button", on_click=AdminState.confirm_catalog_delete,
+                            disabled=AdminState.catalog_delete_loading, class_name="admin-dialog-confirm-danger"),
+                        class_name="admin-dialog-actions",
+                    ),
+                    class_name="admin-confirm-dialog",
+                    role="alertdialog", aria_modal="true", aria_label="Confirmar exclusão de obra",
                 ),
                 class_name="admin-dialog-overlay",
             ),

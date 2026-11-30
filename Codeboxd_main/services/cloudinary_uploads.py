@@ -46,6 +46,15 @@ def upload_config() -> CloudinaryConfig:
     return provider_config()
 
 
+def managed_upload_config(flag: str) -> CloudinaryConfig:
+    """Load credentials for narrowly scoped profile/catalog image uploads."""
+    if flag not in ('CLOUDINARY_PROFILE_IMAGES_ENABLED', 'CLOUDINARY_MANUAL_COVERS_ENABLED'):
+        raise APIError('A configuração da hospedagem de imagens é inválida.')
+    if os.getenv(flag, 'false').strip().lower() != 'true':
+        raise APIError('O envio de imagens para este recurso ainda não está ativado.')
+    return provider_config()
+
+
 def provider_config() -> CloudinaryConfig:
     """Private credentials for verification, including when new uploads are off."""
     cloud, key, secret = (os.getenv(name, '').strip() for name in
@@ -138,6 +147,49 @@ async def upload_post_image(*, owner_id: int, content: bytes, mime: str,
         return _read_image(response.json(), config, public_id)
     except (ValueError, TypeError, KeyError):
         raise APIError('O serviço de imagens retornou uma resposta inválida.') from None
+
+
+async def _upload_managed_image(*, flag: str, public_id: str, content: bytes, mime: str) -> CloudinaryImage:
+    config = managed_upload_config(flag)
+    if not isinstance(content, bytes) or not 0 < len(content) <= MAX_BYTES:
+        raise APIError('A imagem deve ter no máximo 5 MB.')
+    kind = MIMES.get(mime)
+    if not kind or not any(content.startswith(signature) for signature in kind[1]) or (
+            mime == 'image/webp' and content[8:12] != b'WEBP'):
+        raise APIError('Envie uma imagem PNG, JPG, WEBP ou GIF válida.')
+    if not re.fullmatch(r'codeboxd/(?:avatars|manual-covers)/[a-z0-9_-]+/[a-f0-9]{32}', public_id):
+        raise APIError('A identidade da imagem não é válida.')
+    params = {'overwrite': 'false', 'public_id': public_id, 'timestamp': str(int(time.time()))}
+    canonical = '&'.join(f'{key}={params[key]}' for key in sorted(params))
+    signature = hashlib.sha256((canonical + config.api_secret).encode()).hexdigest()
+    try:
+        async with httpx.AsyncClient(timeout=httpx.Timeout(45, connect=5), follow_redirects=False) as client:
+            response = await client.post(
+                f'https://api.cloudinary.com/v1_1/{config.cloud_name}/image/upload',
+                data={**params, 'api_key': config.api_key, 'signature': signature},
+                files={'file': ('image.' + kind[0], content, mime)})
+    except httpx.RequestError:
+        raise APIError('Não foi possível enviar a imagem. Tente novamente.') from None
+    if not response.is_success:
+        raise APIError('O serviço de imagens não aceitou o envio. Tente novamente mais tarde.')
+    try:
+        return _read_image(response.json(), config, public_id)
+    except (ValueError, TypeError, KeyError):
+        raise APIError('O serviço de imagens retornou uma resposta inválida.') from None
+
+
+async def upload_profile_image(*, owner_id: int, content: bytes, mime: str) -> CloudinaryImage:
+    if type(owner_id) is not int or owner_id <= 0:
+        raise APIError('Entre na sua conta antes de enviar uma foto.')
+    return await _upload_managed_image(flag='CLOUDINARY_PROFILE_IMAGES_ENABLED',
+        public_id=f'codeboxd/avatars/u{owner_id}/{uuid.uuid4().hex}', content=content, mime=mime)
+
+
+async def upload_manual_cover(*, admin_id: int, content: bytes, mime: str) -> CloudinaryImage:
+    if type(admin_id) is not int or admin_id <= 0:
+        raise APIError('Entre como administradora antes de enviar uma capa.')
+    return await _upload_managed_image(flag='CLOUDINARY_MANUAL_COVERS_ENABLED',
+        public_id=f'codeboxd/manual-covers/u{admin_id}/{uuid.uuid4().hex}', content=content, mime=mime)
 
 
 async def verify_post_image(image: CloudinaryImage, *, owner_id: int,

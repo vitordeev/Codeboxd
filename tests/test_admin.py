@@ -1,4 +1,5 @@
 import unittest
+import asyncio
 from unittest.mock import AsyncMock, patch
 
 import reflex as rx
@@ -11,6 +12,8 @@ class AdminDashboardTests(unittest.IsolatedAsyncioTestCase):
     def setUp(self):
         path = AdminState.get_full_name().split(".")
         self.state = rx.State(_reflex_internal_init=True).get_substate(path)
+        self.state.admin_identity_loaded = True
+        self.state._admin_identity_token = "admin-token"
 
     async def collect(self):
         return [event async for event in self.state.load_dashboard()]
@@ -64,6 +67,39 @@ class AdminDashboardTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.state.pending_reports[0]["id"], "3")
         self.assertTrue(self.state.dashboard_updated_at)
         self.assertEqual(self.state.dashboard_error, "")
+
+    async def test_dashboard_loads_admin_photo_on_initial_page_load(self):
+        self.state.session_token = "admin-token"
+        identity = {"profile": {"user_id": 1, "username": "admin", "display_name": "Admin",
+                    "avatar_url": "http://images.example/admin.png"}, "interactions": [],
+                    "followers": [], "following": []}
+        dashboard = {"users_total": 1, "posts_total": 0, "media_total": 0,
+                     "reports_pending": 0, "recent_posts": [], "pending_reports": []}
+        with patch("Codeboxd_main.state.session.request", new=AsyncMock(
+                return_value={"id": 1, "role": "admin", "username": "admin"})), \
+             patch("Codeboxd_main.state.admin.request", new=AsyncMock(
+                 side_effect=[identity, dashboard])) as request:
+            self.state.admin_identity_loaded = False
+            await self.collect()
+
+        self.assertEqual(request.await_args_list[0].args, ("GET", "/profiles/1"))
+        self.assertEqual(self.state.admin_avatar_url, "http://images.example/admin.png")
+
+    async def test_shared_admin_guard_loads_photo_on_other_admin_pages(self):
+        self.state.session_token = "admin-token"
+        with patch("Codeboxd_main.state.session.request", new=AsyncMock(
+                return_value={"id": 1, "role": "admin", "username": "admin"})), \
+             patch("Codeboxd_main.state.admin.request", new=AsyncMock(return_value={
+                 "profile": {"user_id": 1, "username": "admin", "display_name": "Admin",
+                             "avatar_url": "https://images.example/admin.png"},
+                 "interactions": [], "followers": [], "following": [],
+             })) as request:
+            self.state.admin_identity_loaded = False
+            allowed = await self.state._require_admin("catalog")
+
+        self.assertIs(allowed, True)
+        request.assert_awaited_once_with("GET", "/profiles/1", group="social", token="admin-token")
+        self.assertEqual(self.state.admin_avatar_url, "https://images.example/admin.png")
 
     async def test_unavailable_dashboard_keeps_placeholders_and_shows_error(self):
         self.state.session_token = "admin-token"
@@ -172,12 +208,13 @@ class AdminDashboardTests(unittest.IsolatedAsyncioTestCase):
         with patch("Codeboxd_main.state.session.request", new=AsyncMock(return_value={
                 "id": 1, "role": "admin", "username": "victor"})), \
                 patch("Codeboxd_main.state.admin.request", new=AsyncMock(return_value={
-                    "id": 1, "username": "victor", "name": "Victor", "display_name": "Victor Dev",
-                    "avatar_url": "https://images.example/admin.png", "role": "admin"})) as request:
+                    "profile": {"user_id": 1, "username": "victor", "display_name": "Victor Dev",
+                                "avatar_url": "https://images.example/admin.png"},
+                    "interactions": [], "followers": [], "following": []})) as request:
             async for _ in self.state.toggle_admin_identity():
                 pass
 
-        request.assert_awaited_once_with("GET", "/admin/me", group="social", token="admin-token")
+        request.assert_awaited_once_with("GET", "/profiles/1", group="social", token="admin-token")
         self.assertTrue(self.state.admin_identity_open)
         self.assertEqual(self.state.admin_display_name, "Victor Dev")
         self.assertEqual(self.state.admin_username, "victor")
@@ -186,10 +223,9 @@ class AdminDashboardTests(unittest.IsolatedAsyncioTestCase):
     async def test_reopening_admin_identity_refreshes_profile_photo(self):
         self.state.session_token = "admin-token"
         identity_responses = [
-            {"id": 1, "username": "victor", "name": "Victor", "display_name": "Victor Dev",
-             "avatar_url": "", "role": "admin"},
-            {"id": 1, "username": "victor", "name": "Victor", "display_name": "Victor Dev",
-             "avatar_url": "https://images.example/new-photo.png", "role": "admin"},
+            {"profile": {"user_id": 1, "username": "victor", "display_name": "Victor Dev", "avatar_url": ""}},
+            {"profile": {"user_id": 1, "username": "victor", "display_name": "Victor Dev",
+                          "avatar_url": "https://images.example/new-photo.png"}},
         ]
         with patch("Codeboxd_main.state.session.request", new=AsyncMock(return_value={
                 "id": 1, "role": "admin", "username": "victor"})), \
@@ -335,8 +371,8 @@ class AdminDashboardTests(unittest.IsolatedAsyncioTestCase):
                     async for _ in loader():
                         pass
                 self.assertEqual(request.await_args.kwargs['params'],
-                                 {'media_type': kind, 'search': '', 'page': 1,
-                                  'per_page': 25 if kind == 'book' else 35})
+                     {'media_type': kind, 'search': '', 'page': 1,
+                      'per_page': 35})
                 self.assertEqual(self.state.catalog_items[0]['title'], 'Obra cadastrada')
 
     async def test_show_all_catalog_clears_search_and_search_still_filters(self):
@@ -415,6 +451,226 @@ class AdminDashboardTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(len(request.await_args_list), 2)
         self.assertEqual(self.state.catalog_notice, "Obra atualizada.")
         self.assertEqual(self.state.catalog_edit_id, "")
+
+    async def test_catalog_keeps_saved_ids_for_initial_search_and_later_pages(self):
+        self.state.catalog_type = "movie"
+        pages = [
+            {"items": [{"id": 10, "title": "Initial", "external_source": None, "external_id": None}],
+             "total": 2, "page": 1, "next_page": 2},
+            {"items": [{"id": 36, "title": "Later", "external_source": None, "external_id": None}],
+             "total": 2, "page": 2, "next_page": 0},
+            {"items": [{"id": 91, "title": "Search result", "external_source": "tmdb", "external_id": "91"}],
+             "total": 1, "page": 1, "next_page": 0},
+        ]
+        with patch("Codeboxd_main.state.admin.request", new=AsyncMock(side_effect=pages)) as request:
+            self.state.catalog_page = 1
+            self.state.catalog_query = ""
+            await self.state._fetch_catalog()
+            self.assertEqual(self.state.catalog_items[0]["id"], "10")
+            self.state.catalog_page = 2
+            await self.state._fetch_catalog()
+            later_item = self.state.catalog_items[0]
+            self.assertEqual(later_item["id"], "36")
+            self.state.open_catalog_editor(later_item)
+            self.assertEqual(self.state.catalog_edit_id, "36")
+            self.state.open_catalog_delete(later_item)
+            self.assertEqual(self.state.catalog_delete_id, "36")
+            self.state.catalog_query = "Search result"
+            self.state.catalog_page = 1
+            await self.state._fetch_catalog()
+
+        self.assertEqual(self.state.catalog_items[0]["id"], "91")
+        self.state.open_catalog_editor(self.state.catalog_items[0])
+        self.assertEqual(self.state.catalog_edit_id, "91")
+        self.assertEqual(request.await_count, 3)
+
+    async def test_catalog_loading_deadline_clears_spinner_and_reports_timeout(self):
+        self.state.session_token = "admin-token"
+        async def hang():
+            await asyncio.sleep(1)
+        with patch("Codeboxd_main.state.session.request", new=AsyncMock(
+                return_value={"id": 1, "role": "admin"})), \
+             patch("Codeboxd_main.state.admin.ADMIN_CATALOG_LOAD_DEADLINE_SECONDS", 0.01), \
+             patch.object(AdminState, "_fetch_catalog", new=AsyncMock(side_effect=hang)):
+            async for _ in self.state.load_catalog_movies():
+                pass
+
+        self.assertFalse(self.state.catalog_loading)
+        self.assertIn("tempo limite", self.state.catalog_error)
+
+    async def test_catalog_fetch_completes_before_optional_admin_profile_read(self):
+        self.state.session_token = "admin-token"
+        self.state.admin_identity_loaded = False
+        catalog_page = {"items": [{"id": 52, "title": "Available now"}],
+                        "total": 1, "page": 1, "next_page": 0}
+        profile = {"profile": {"user_id": 1, "username": "admin", "display_name": "Admin",
+                               "avatar_url": "https://images.example/admin.png"},
+                   "interactions": [], "followers": [], "following": []}
+        with patch("Codeboxd_main.state.session.request", new=AsyncMock(
+                return_value={"id": 1, "role": "admin", "username": "admin"})), \
+             patch("Codeboxd_main.state.admin.request", new=AsyncMock(
+                 side_effect=[catalog_page, profile])) as request:
+            async for _ in self.state.load_catalog_movies():
+                pass
+
+        self.assertEqual(request.await_args_list[0].args, ("GET", "/admin/catalog"))
+        self.assertEqual(request.await_args_list[1].args, ("GET", "/profiles/1"))
+        self.assertEqual(self.state.catalog_items[0]["title"], "Available now")
+        self.assertFalse(self.state.catalog_loading)
+        self.assertEqual(self.state.admin_avatar_url, "https://images.example/admin.png")
+
+    async def test_provider_supplement_timeout_keeps_xano_catalog_rows_visible(self):
+        self.state.catalog_type = "book"
+        saved_row = {"id": 73, "title": "Saved from Xano", "media_type": "book",
+                     "external_source": "openlibrary", "external_id": "OL73W"}
+        async def hang(*args, **kwargs):
+            await asyncio.sleep(1)
+        with patch("Codeboxd_main.state.admin.request", new=AsyncMock(return_value={
+                "items": [saved_row], "total": 1, "page": 1, "next_page": 0})), \
+             patch("Codeboxd_main.state.admin.ADMIN_CATALOG_ENRICHMENT_DEADLINE_SECONDS", 0.01), \
+             patch("Codeboxd_main.state.admin.catalog.search_one", new=AsyncMock(side_effect=hang)):
+            await self.state._fetch_catalog()
+
+        self.assertEqual(self.state.catalog_items[0]["title"], "Saved from Xano")
+        self.assertIn("Open Library", self.state.catalog_external_notice)
+        self.assertIn("continua", self.state.catalog_external_notice)
+
+    async def test_empty_book_list_surfaces_openlibrary_failure(self):
+        self.state.catalog_type = "book"
+        with patch("Codeboxd_main.state.admin.request", new=AsyncMock(return_value={
+                "items": [], "total": 0, "page": 1, "next_page": 0})), \
+             patch("Codeboxd_main.state.admin.catalog.search_one", new=AsyncMock(
+                 side_effect=APIError("Open Library: não foi possível conectar."))):
+            await self.state._fetch_catalog()
+
+        self.assertEqual(self.state.catalog_items, [])
+        self.assertIn("Open Library", self.state.catalog_external_notice)
+        self.assertIn("não foi possível conectar", self.state.catalog_external_notice)
+
+    async def test_catalog_unexpected_exception_clears_spinner_and_shows_safe_error(self):
+        self.state.session_token = "admin-token"
+        with patch("Codeboxd_main.state.session.request", new=AsyncMock(
+                return_value={"id": 1, "role": "admin"})), \
+             patch.object(AdminState, "_fetch_catalog", new=AsyncMock(
+                 side_effect=RuntimeError("private backend detail"))):
+            async for _ in self.state.load_catalog_movies():
+                pass
+
+        self.assertFalse(self.state.catalog_loading)
+        self.assertEqual(self.state.catalog_error, "Não foi possível carregar as obras. Tente novamente.")
+        self.assertNotIn("private backend detail", self.state.catalog_error)
+
+    async def test_delete_from_later_catalog_page_refreshes_state_without_page_reload(self):
+        self.state.session_token = "admin-token"
+        self.state.catalog_type = "movie"
+        self.state.catalog_page = 2
+        later_page = {"items": [{"id": 36, "title": "Temporary", "external_source": None,
+                                  "external_id": None}], "total": 1, "page": 2, "next_page": 0}
+        refreshed_page = {"items": [], "total": 0, "page": 2, "next_page": 0}
+        with patch("Codeboxd_main.state.session.request", new=AsyncMock(
+                return_value={"id": 1, "role": "admin"})), \
+             patch("Codeboxd_main.state.admin.request", new=AsyncMock(
+                 side_effect=[later_page, {"success": True, "id": 36}, refreshed_page])) as request:
+            await self.state._fetch_catalog()
+            item = self.state.catalog_items[0]
+            self.state.open_catalog_delete(item)
+            async for _ in self.state.confirm_catalog_delete():
+                pass
+
+        self.assertEqual(request.await_args_list[1].args, ("DELETE", "/admin/catalog/36"))
+        self.assertEqual(request.await_args_list[2].args, ("GET", "/admin/catalog"))
+        self.assertEqual(self.state.catalog_items, [])
+        self.assertEqual(self.state.catalog_notice, "“Temporary” foi excluída.")
+
+    async def test_edit_and_delete_work_for_manual_and_provider_works_in_all_list_paths(self):
+        cases = [("initial", 1, "", 101, None, None),
+                 ("search", 1, "API result", 202, "tmdb", "202"),
+                 ("later", 2, "", 303, "openlibrary", "OL303W")]
+        for label, page, query, record_id, source, external_id in cases:
+            with self.subTest(source=label):
+                path = AdminState.get_full_name().split(".")
+                state = rx.State(_reflex_internal_init=True).get_substate(path)
+                state.session_token = "admin-token"
+                state.admin_identity_loaded = True
+                state._admin_identity_token = "admin-token"
+                state.catalog_type = "movie"
+                state.catalog_page = page
+                state.catalog_query = query
+                listed = {"items": [{"id": record_id, "title": f"Work {label}",
+                                     "external_source": source, "external_id": external_id}],
+                          "total": 1, "page": page, "next_page": 0}
+                empty = {"items": [], "total": 0, "page": page, "next_page": 0}
+                with patch("Codeboxd_main.state.session.request", new=AsyncMock(
+                        return_value={"id": 1, "role": "admin"})), \
+                     patch("Codeboxd_main.state.admin.request", new=AsyncMock(
+                         side_effect=[listed, None, listed, {"success": True, "id": record_id}, empty])) as request:
+                    await state._fetch_catalog()
+                    item = state.catalog_items[0]
+                    state.open_catalog_editor(item)
+                    state.set_catalog_edit_title(f"Edited {label}")
+                    async for _ in state.save_catalog_edit():
+                        pass
+                    state.open_catalog_delete(state.catalog_items[0])
+                    async for _ in state.confirm_catalog_delete():
+                        pass
+
+                self.assertEqual(request.await_args_list[1].args,
+                                 ("PUT", f"/admin/catalog/{record_id}"))
+                self.assertEqual(request.await_args_list[3].args,
+                                 ("DELETE", f"/admin/catalog/{record_id}"))
+                self.assertEqual(state.catalog_items, [])
+                self.assertIn("foi excluída", state.catalog_notice)
+
+    async def test_manual_catalog_delete_requires_confirmation_and_refreshes_list(self):
+        self.state.session_token = "admin-token"
+        self.state.catalog_delete_id = "42"
+        self.state.catalog_delete_title = "Temporary manual title"
+        empty_page = {"items": [], "total": 0, "page": 1, "next_page": 0}
+        with patch("Codeboxd_main.state.session.request", new=AsyncMock(
+                return_value={"id": 1, "role": "admin"})), \
+             patch("Codeboxd_main.state.admin.request", new=AsyncMock(
+                 side_effect=[{"success": True, "id": 42}, empty_page])) as request:
+            async for _ in self.state.confirm_catalog_delete():
+                pass
+
+        self.assertEqual(request.await_args_list[0].args, ("DELETE", "/admin/catalog/42"))
+        self.assertEqual(request.await_args_list[0].kwargs["token"], "admin-token")
+        self.assertEqual(request.await_args_list[1].args, ("GET", "/admin/catalog"))
+        self.assertEqual(self.state.catalog_notice, "“Temporary manual title” foi excluída.")
+        self.assertEqual(self.state.catalog_delete_id, "")
+
+    async def test_cancel_manual_catalog_delete_sends_no_request(self):
+        self.state.catalog_delete_id = "42"
+        with patch("Codeboxd_main.state.admin.request", new=AsyncMock()) as request:
+            self.state.close_catalog_delete()
+
+        request.assert_not_awaited()
+        self.assertEqual(self.state.catalog_delete_id, "")
+
+    async def test_delete_error_keeps_manual_catalog_item_and_displays_message(self):
+        self.state.session_token = "admin-token"
+        self.state.catalog_delete_id = "42"
+        self.state.catalog_delete_title = "Linked manual title"
+        with patch("Codeboxd_main.state.session.request", new=AsyncMock(
+                return_value={"id": 1, "role": "admin"})), \
+             patch("Codeboxd_main.state.admin.request", new=AsyncMock(
+                 side_effect=APIError("A obra possui vínculos e não pode ser excluída.", 400))) as request:
+            async for _ in self.state.confirm_catalog_delete():
+                pass
+
+        request.assert_awaited_once()
+        self.assertEqual(self.state.catalog_delete_id, "42")
+        self.assertIn("vínculos", self.state.catalog_error)
+
+    def test_delete_dialog_opens_for_any_saved_catalog_item_by_internal_id(self):
+        self.state.open_catalog_delete({"id": "42", "title": "Manual", "external_source": "", "external_id": ""})
+        self.assertEqual(self.state.catalog_delete_id, "42")
+        self.state.open_catalog_delete({"id": "43", "title": "Provider", "external_source": "tmdb", "external_id": "7"})
+        self.assertEqual(self.state.catalog_delete_id, "43")
+        self.assertEqual(self.state.catalog_delete_title, "Provider")
+        self.state.open_catalog_delete({"id": "", "title": "Unstored provider result", "external_source": "tmdb", "external_id": "8"})
+        self.assertEqual(self.state.catalog_delete_id, "43")
+        self.assertIn("Cadastre", self.state.catalog_error)
 
     async def test_catalog_creation_reuses_existing_identity(self):
         self.state.session_token = "admin-token"

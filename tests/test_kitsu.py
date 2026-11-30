@@ -1,4 +1,5 @@
 import unittest
+import asyncio
 from unittest.mock import AsyncMock, patch
 import httpx
 from Codeboxd_main.services import catalog
@@ -20,6 +21,21 @@ class KitsuTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(item['year'],1998)
         self.assertEqual(item['details']['Nota Kitsu'],'82.27/100')
         self.assertGreater(catalog.title_score('Japanese title',item),0)
+
+    async def test_provider_request_has_total_deadline(self):
+        client = AsyncMock()
+        async def hang(*args, **kwargs):
+            await asyncio.sleep(1)
+        client.get.side_effect = hang
+        with patch.object(catalog, '_catalog_client') as get_client, \
+             patch.object(catalog, 'PROVIDER_REQUEST_DEADLINE_SECONDS', 0.01):
+            get_client.return_value.__aenter__ = AsyncMock(return_value=client)
+            get_client.return_value.__aexit__ = AsyncMock(return_value=False)
+            with self.assertRaises(APIError) as error:
+                await catalog.fetch(catalog.KITSU_URL + '/anime')
+        self.assertEqual(error.exception.status, 408)
+        self.assertIn('tempo total', str(error.exception))
+        client.get.assert_awaited_once()
 
     def test_filters_adult_content_and_non_anime_resources(self):
         payload={'data':[anime(),anime('2',nsfw=True),anime('3',ageRating='R18'),{'type':'manga','id':'4'}]}

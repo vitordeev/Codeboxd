@@ -26,6 +26,10 @@ class AdminActionContextTests(unittest.IsolatedAsyncioTestCase):
         state = rx.State(_reflex_internal_init=True).get_substate(
             AdminState.get_full_name().split('.'))
         state.session_token = 'original-admin-token'
+        state.user_id = 1
+        state.user_role = 'admin'
+        state.admin_identity_loaded = True
+        state._admin_identity_token = state.session_token
         for name, value in fields.items():
             setattr(state, name, value)
         return state

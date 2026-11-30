@@ -10,7 +10,8 @@ import httpx
 
 from Codeboxd_main.services.api import APIError
 from Codeboxd_main.services.cloudinary_uploads import (upload_post_image, upload_config, post_image_payload,
-    _read_image, destroy_cleanup_candidate, MAX_BYTES)
+    _read_image, destroy_cleanup_candidate, MAX_BYTES, upload_profile_image, upload_manual_cover,
+    CloudinaryImage, managed_upload_config)
 
 ENV = {'CLOUDINARY_UPLOADS_ENABLED': 'true', 'CLOUDINARY_CLOUD_NAME': 'demo-test',
        'CLOUDINARY_API_KEY': 'dummy-key', 'CLOUDINARY_API_SECRET': 'dummy-secret'}
@@ -27,6 +28,47 @@ def image():
 
 
 class CloudinaryUploadTests(unittest.IsolatedAsyncioTestCase):
+    async def test_profile_and_manual_cover_uploads_use_separate_owner_scoped_namespaces(self):
+        receipt = CloudinaryImage('https://res.cloudinary.com/demo-test/image/upload/v1/x.png',
+            'x', 'asset', 1, 1, 10, 'png', 1, 'signature')
+        with patch.dict(os.environ, ENV | {'CLOUDINARY_PROFILE_IMAGES_ENABLED': 'true',
+                                           'CLOUDINARY_MANUAL_COVERS_ENABLED': 'true'}, clear=True), \
+             patch('Codeboxd_main.services.cloudinary_uploads.uuid.uuid4', return_value=SimpleNamespace(hex='a'*32)), \
+             patch('Codeboxd_main.services.cloudinary_uploads._upload_managed_image', return_value=receipt) as upload:
+            self.assertEqual(await upload_profile_image(owner_id=7, content=PNG, mime='image/png'), receipt)
+            self.assertEqual(await upload_manual_cover(admin_id=9, content=PNG, mime='image/png'), receipt)
+        self.assertEqual(upload.call_args_list[0].kwargs['public_id'], 'codeboxd/avatars/u7/'+'a'*32)
+        self.assertEqual(upload.call_args_list[0].kwargs['flag'], 'CLOUDINARY_PROFILE_IMAGES_ENABLED')
+        self.assertEqual(upload.call_args_list[1].kwargs['public_id'], 'codeboxd/manual-covers/u9/'+'a'*32)
+        self.assertEqual(upload.call_args_list[1].kwargs['flag'], 'CLOUDINARY_MANUAL_COVERS_ENABLED')
+
+    async def test_managed_upload_flags_default_off_and_reject_unknown_flag(self):
+        for flag in ('CLOUDINARY_PROFILE_IMAGES_ENABLED', 'CLOUDINARY_MANUAL_COVERS_ENABLED', 'OTHER_FLAG'):
+            with patch.dict(os.environ, ENV, clear=True):
+                with self.assertRaises(APIError):
+                    managed_upload_config(flag)
+
+    async def test_profile_managed_upload_is_signed_and_verifies_cloudinary_url(self):
+        public_id = 'codeboxd/avatars/u7/' + 'a'*32
+        body = {'secure_url': f'https://res.cloudinary.com/demo-test/image/upload/v1/{public_id}.png',
+            'public_id': public_id, 'asset_id': 'fixture-asset', 'resource_type': 'image', 'type': 'upload',
+            'width': 40, 'height': 30, 'bytes': 100, 'format': 'png', 'version': 1,
+            'signature': hashlib.sha1((f'public_id={public_id}&version=1dummy-secret').encode()).hexdigest()}
+        def handler(request):
+            self.assertEqual(str(request.url), 'https://api.cloudinary.com/v1_1/demo-test/image/upload')
+            self.assertIn(public_id.encode(), request.content)
+            self.assertIn(b'dummy-key', request.content)
+            self.assertNotIn(b'dummy-secret', request.content)
+            return httpx.Response(200, json=body)
+        client = REAL_ASYNC_CLIENT(transport=httpx.MockTransport(handler))
+        with patch.dict(os.environ, ENV | {'CLOUDINARY_PROFILE_IMAGES_ENABLED': 'true'}, clear=True), \
+             patch('Codeboxd_main.services.cloudinary_uploads.httpx.AsyncClient', return_value=client), \
+             patch('Codeboxd_main.services.cloudinary_uploads.time.time', return_value=1700000000), \
+             patch('Codeboxd_main.services.cloudinary_uploads.uuid.uuid4', return_value=SimpleNamespace(hex='a'*32)):
+            uploaded = await upload_profile_image(owner_id=7, content=PNG, mime='image/png')
+        self.assertEqual(uploaded.secure_url, body['secure_url'])
+        self.assertEqual(uploaded.public_id, public_id)
+
     async def send(self, handler, **kwargs):
         client = REAL_ASYNC_CLIENT(transport=httpx.MockTransport(handler))
         with patch.dict(os.environ, ENV, clear=True), \
