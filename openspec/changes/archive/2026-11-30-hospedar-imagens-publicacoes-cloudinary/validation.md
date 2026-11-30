@@ -105,3 +105,47 @@ A change de imagens de publicações permanece aberta. Os resultados desta rodad
 - Reflex: `.venv/Scripts/python.exe -m reflex compile --dry` — compilação concluída com sucesso.
 - OpenSpec: `openspec validate` das duas changes passou antes do arquivamento; `git diff --check` também passou (apenas avisos do Git sobre conversão LF/CRLF).
 - Sem chamadas ou mutações remotas: Xano, Cloudinary e navegador não foram acessados nesta etapa.
+
+## Adendo documental — checklist de publicação e risco de reconciliação (2026-11-30)
+
+Esta nota complementa o histórico sem substituir evidências anteriores. Nenhum endpoint, schema, flag, dado ou arquivo `.env` foi alterado ou lido nesta atualização.
+
+### Contratos que exigem publicação/readback confirmado
+
+A versão local de `xano/api/codeboxd/post_image_uploads_id_GET.xs` expõe metadados operacionais (`attempt_count`, `created_at`, `updated_at` e `retain_until`) sem expor `last_error_code`. O estado remoto desta versão não está confirmado; inclua-a na comparação de leitura e publique-a se estiver ausente ou divergente. Permanecem também como pendentes conforme o registro anterior: schema atualizado `post_image_asset`, `GET /admin/post-image-reconciliation-candidates`, `POST /admin/post-image-cleanup/{id}/claim` e `POST /admin/post-image-cleanup/{id}/result`.
+
+### Risco aberto: comparação de `updated_at`
+
+O executor envia `updated_at` como inteiro em milissegundos; o endpoint claim compara esse valor com o campo timestamp do Xano. Os testes locais confirmam o valor enviado, mas não comprovam a coerção/comparação no runtime Xano. Teste manual exigido: **"no painel do Xano, executar o claim com um asset de teste e confirmar que a comparação aceita o valor; se não aceitar, não rodar limpeza real"**. Use apenas um asset descartável. Uma falha deve interromper a limpeza; não tente contorná-la alterando o contrato ou o registro sem revisão.
+
+### Checklist final para aplicação manual no Xano
+
+Alvo indicado pelos registros: workspace `147717`, branch `v1`, grupo `Codeboxd`. Para itens historicamente publicados, faça leitura de volta e só publique se estiverem ausentes ou divergentes. Preencha a última coluna após conferir cada etapa.
+
+| Passo | Ação e contrato local | Feito / divergente (preencher) |
+|---:|---|---|
+| 1 | Confirmar no painel workspace `147717`, branch `v1` e grupo `Codeboxd`; salvar backup das definições remotas atuais antes de qualquer publicação. | ☐ Feito / ☐ Divergente |
+| 2 | Confirmar que ambos os gates de publicação estão desligados durante a preparação: `CLOUDINARY_POST_IMAGES_CONTRACT_READY=false` e `CLOUDINARY_UPLOADS_ENABLED=false`. | ☐ Feito / ☐ Divergente |
+| 3 | Ler `xano/table/post.xs`; conferir campos Cloudinary, `image_asset_record_id`, revisão e índice. Atualizar somente se diferir do contrato local. | ☐ Feito / ☐ Divergente |
+| 4 | Aplicar/ler `xano/table/post_image_asset.xs`; confirmar `cleanup_claimed`, campos e índices únicos. | ☐ Feito / ☐ Divergente |
+| 5 | Ler `xano/function/PostImages/verify_resource.xs`; conferir a implementação local e a validação de estado/metadados. | ☐ Feito / ☐ Divergente |
+| 6 | Ler `xano/function/PostImages/queue_cleanup.xs`; conferir transição, referências e retenção. | ☐ Feito / ☐ Divergente |
+| 7 | Ler `xano/function/PostImages/create_post.xs`; conferir sessão, gates e commit do journal/post. | ☐ Feito / ☐ Divergente |
+| 8 | Ler `xano/function/PostImages/update_post.xs`; conferir ações de substituir/remover e fila de limpeza. | ☐ Feito / ☐ Divergente |
+| 9 | Ler `xano/api/codeboxd/post_image_capabilities_GET.xs`; conferir contrato, limite e gates ainda fechados. | ☐ Feito / ☐ Divergente |
+| 10 | Ler `xano/api/codeboxd/post_image_uploads_POST.xs`; conferir reserva e autenticação. | ☐ Feito / ☐ Divergente |
+| 11 | Ler `xano/api/codeboxd/post_image_uploads_id_begin_POST.xs`; conferir início/idempotência. | ☐ Feito / ☐ Divergente |
+| 12 | Comparar e, se necessário, atualizar `xano/api/codeboxd/post_image_uploads_id_GET.xs`; confirmar os metadados operacionais e que `last_error_code` não é retornado. | ☐ Feito / ☐ Divergente |
+| 13 | Ler `xano/api/codeboxd/posts_POST.xs`; confirmar `PostImages/create_post` e compatibilidade com `image_upload`/`storage.create_image`. | ☐ Feito / ☐ Divergente |
+| 14 | Ler `xano/api/codeboxd/posts_id_PUT.xs`; confirmar `PostImages/update_post`, ações de imagem e compatibilidade multipart legada. | ☐ Feito / ☐ Divergente |
+| 15 | Ler `xano/api/codeboxd/posts_id_DELETE.xs`; confirmar exclusão e tratamento legado do post/journal. | ☐ Feito / ☐ Divergente |
+| 16 | Comparar/publicar se necessário `xano/api/codeboxd/admin_post_image_cleanup_candidates_GET.xs`; conferir sessão/admin, retenção vencida e contagem de referências. | ☐ Feito / ☐ Divergente |
+| 17 | Publicar e ler `xano/api/codeboxd/admin_post_image_reconciliation_candidates_GET.xs`; conferir estados elegíveis, janela de 24h e zero referências. | ☐ Feito / ☐ Divergente |
+| 18 | Atualizar e ler `xano/api/codeboxd/admin_post_image_cleanup_id_claim_POST.xs`; conferir identidade, estado `cleanup_claimed`, aprovação e zero referências. | ☐ Feito / ☐ Divergente |
+| 19 | Executar o claim somente com asset descartável e confirmar que a comparação de `updated_at` (ms) com timestamp Xano aceita o valor. Se falhar, parar; **não rodar limpeza real**. | ☐ Feito / ☐ Divergente |
+| 20 | Atualizar e ler `xano/api/codeboxd/admin_post_image_cleanup_id_result_POST.xs`; conferir resultados `deleted`, `absent` e `uncertain` vinculados ao claim. | ☐ Feito / ☐ Divergente |
+| 21 | Fazer leitura independente dos contratos publicados e confirmar que nenhuma outra rota, schema, função, dado ou ambiente foi incluído. | ☐ Feito / ☐ Divergente |
+| 22 | Com os contratos confirmados, ligar `CLOUDINARY_POST_IMAGES_CONTRACT_READY=true`; reler capabilities e confirmar que uploads ainda estão desligados. | ☐ Feito / ☐ Divergente |
+| 23 | Preparar o cliente local e reiniciar o Reflex; só então, na janela de teste, ligar `CLOUDINARY_UPLOADS_ENABLED=true` no Xano por último. | ☐ Feito / ☐ Divergente |
+| 24 | Executar o smoke test com post e imagem descartáveis; conferir URL `res.cloudinary.com`, imagem no feed e ausência de envio legado `image_upload` ao Xano via log/request history. | ☐ Feito / ☐ Divergente |
+| 25 | Ao terminar ou se houver falha, desligar primeiro `CLOUDINARY_UPLOADS_ENABLED` no Xano; depois desligar o gate de contrato se necessário, restaurar a flag local e reiniciar o Reflex. | ☐ Feito / ☐ Divergente |
