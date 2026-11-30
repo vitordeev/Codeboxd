@@ -1,4 +1,4 @@
-# Pendências atuais — 18/11/2026
+# Pendências atuais — 30/11/2026
 
 ## Resumo vigente
 
@@ -16,7 +16,12 @@ Conclusão em 18/11: lote funcional cbshared_e695fd5320e4 validou persistência/
 
 Atualização de 18/11: Cloudinary segue 6/17; suíte 756/756, compile Reflex e pip check aprovados. Treze contratos publicados e confirmados por leitura; flags desligadas. Aceites autenticados de Xano, navegador e executor de limpeza continuam pendentes. [Recibo](changes/hospedar-imagens-publicacoes-cloudinary/xano-contract-execution-2026-11-18.json).
 
-As tres changes funcionais ativas somam **28/63 tarefas concluidas e 35 abertas** apos o cancelamento de UI/UX. Fonte: `openspec list --json` e checklists atuais; nao representa percentual de conclusao do produto. Consulte [README.md ? Estado atual](README.md#estado-atual-18112026).
+Em 30/11/2026, o baseline atual da branch `docs/reconciliar-status-openspec`,
+baseada em `origin/develop` `0a5cdc4`, registra **63/101 tarefas concluídas e
+38 abertas** em todas as changes com checklist. Excluindo esta change
+documental, permanecem **58/96 tarefas concluídas e 38 abertas**. Há seis
+changes em andamento, duas completas e uma sem tarefas. Veja o quadro completo em
+[README.md — Estado atual](README.md#estado-atual-30112026).
 
 
 Bloqueios prioritários: listas customizadas e aceites de persistência/autoria/visibilidade do Xano seguem pendentes; o último lote foi interrompido por HTTP 429 e não deve ser repetido com as mesmas fixtures. Outra rodada depende de corrigir a limitação, gerar novo baseline/IDs e aprovar novo lote. Recuperação foi concluída em 12/12 e a comparação de e-mail aceita qualitativamente; domínio próprio/DNS não será usado, por decisão do usuário. Outro workspace não é requisito. Não marcar planejamento/simulação como aceite integrado.
