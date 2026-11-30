@@ -1,0 +1,18 @@
+## 1. Evidências do pacote
+
+- [x] 1.1 Acrescentar em `validation.md` da change arquivada o endpoint `post_image_uploads_id_GET.xs` como pendente de publicação/readback e registrar o risco de `updated_at`; verificar o diff e confirmar que nenhum XanoScript foi alterado.
+- [x] 1.2 Incluir checklist numerada com coluna preenchível `feito / divergente`; verificar que contém as dependências, leitura de volta, ativação e reversão em ordem.
+
+## 2. Validação documental
+
+- [x] 2.1 Validar `registrar-pacote-publicacao-xano-cloudinary` e corrigir qualquer erro; `openspec validate registrar-pacote-publicacao-xano-cloudinary --type change` aprovou a change.
+
+## 3. Publicação e ativação autorizadas
+
+- [x] 3.1 Verificar disponibilidade de `XANO_TOKEN` e do CLI sem imprimir valores; `XANO_TOKEN` está ausente mesmo fora do sandbox; o help do CLI funciona fora do sandbox, mas não há credencial autorizada para conectar. Registrar bloqueio antes de qualquer escrita remota.
+- [ ] 3.2 Com acesso restabelecido, salvar backup remoto fora do repositório e comparar todos os arquivos aplicáveis de `xano/` com workspace 147717, branch v1, grupo Codeboxd.
+- [ ] 3.3 Publicar somente itens ausentes/divergentes com gates false e fazer leitura independente de cada publicação.
+- [ ] 3.4 Testar claim com asset descartável e validar a comparação de `updated_at` em ms com timestamp Xano; se falhar, não executar limpeza real.
+- [ ] 3.5 Confirmar somente a existência de `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY` e `CLOUDINARY_API_SECRET` no Xano, sem retornar valores.
+- [ ] 3.6 Ligar `CLOUDINARY_POST_IMAGES_CONTRACT_READY`, conferir capabilities com uploads false e ligar `CLOUDINARY_UPLOADS_ENABLED` por último.
+- [ ] 3.7 Ajustar somente `CLOUDINARY_UPLOADS_ENABLED=true` no `.env` sem exibir/lê-lo, orientar reinício do Reflex e aguardar confirmação do teste no navegador antes de arquivar.
