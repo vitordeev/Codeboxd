@@ -94,3 +94,18 @@ The detail card SHALL fit the viewport without horizontal scrolling.
 
 - **WHEN** a user views a movie, series or anime, or an item without a cover, on mobile
 - **THEN** its cover or placeholder SHALL remain separate from the title and description
+
+### Requirement: Safe fallback for unavailable media covers
+The system MUST display a safe default cover when a media cover URL is absent or fails to load. It MUST preserve valid URLs from configured external media providers.
+
+#### Scenario: Cover URL absent
+- **WHEN** a media item has no cover URL
+- **THEN** the interface displays the default cover treatment
+
+#### Scenario: Cover URL fails
+- **WHEN** a media cover cannot be loaded
+- **THEN** the interface replaces it with the default cover treatment
+
+#### Scenario: Provider cover available
+- **WHEN** a media item has a valid provider-sourced cover URL
+- **THEN** the interface displays that URL without rehosting it
