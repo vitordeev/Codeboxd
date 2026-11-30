@@ -1,4 +1,5 @@
 from pathlib import Path
+import re
 import unittest
 
 
@@ -31,13 +32,18 @@ class AdminReportContractTests(unittest.TestCase):
     def test_report_creation_snapshots_each_supported_target_without_mutating_it(self):
         source = (XANO / "reports_POST.xs").read_text(encoding="utf-8")
 
-        self.assertIn('values = ["message", "post", "comment", "profile", "media"]', source)
-        self.assertIn("db.add report", source)
+        self.assertIn('values = ["message", "post", "comment", "profile", "media", "review"]', source)
+        self.assertEqual(re.findall(r'\bdb\.(add|edit|del|patch|truncate)\s+(\w+)', source),
+                         [('add', 'report')])
         self.assertIn("target_snapshot: $safe_snapshot", source)
-        self.assertNotIn("db.del", source)
-        self.assertNotIn("db.edit post", source)
-        self.assertNotIn("db.edit comment", source)
-        self.assertNotIn("db.edit media", source)
+        review = source.split('if ($input.target_type == "review")', 1)[1].split('else {', 1)[0]
+        self.assertIn("db.get user_media_interaction", review)
+        self.assertIn('field_value = $numeric_target_id', review)
+        self.assertIn(
+            'value = {media_id: $target.media_id, rating: $target.rating, '
+            'review: $target.review, spoiler: $target.spoiler}',
+            review,
+        )
         for target_type in ("message", "post", "comment", "profile"):
             with self.subTest(target_type=target_type):
                 self.assertIn(f'$input.target_type == "{target_type}"', source)
