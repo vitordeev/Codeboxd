@@ -1,7 +1,7 @@
 """Opt-in external image workflow. Durable ownership stays in Xano."""
 from .api import APIError, request
 from .cloudinary_uploads import upload_config, upload_post_image, verify_post_image, recover_post_image
-from .post_image_reservations import reserve_image
+from .post_image_reservations import read_reservation, reserve_image
 
 
 def _current(check):
@@ -27,14 +27,22 @@ async def prepare_image(*, token, owner_id, operation_key, post_id, expected_rev
         operation='replace' if post_id else 'create', post_id=post_id,
         expected_revision=expected_revision)
     _current(current)
+    if reservation.state != 'reserved':
+        reservation = await read_reservation(token=token, owner_id=owner_id,
+            reservation_id=reservation.id, operation_key=operation_key)
+        _current(current)
     if reservation.cloud != config.cloud_name:
         raise APIError('A reserva pertence a outro serviço de imagens.')
     if reservation.state == 'attached':
         return reservation, None
     if receipt is None:
+        if reservation.state == 'cleanup_claimed':
+            raise APIError('Esta imagem está em reconciliação administrativa. O rascunho foi preservado.')
         if reservation.state == 'reconciliation_required':
             receipt = await recover_post_image(owner_id=owner_id, public_id=reservation.public_id)
             _current(current)
+            if receipt is None:
+                raise APIError('A imagem da tentativa anterior não existe mais no provedor. Reabra o editor para tentar novamente.')
             return reservation, receipt
         if reservation.state != 'reserved':
             raise APIError('O envio anterior precisa ser conciliado. O rascunho foi preservado.')

@@ -24,6 +24,7 @@ class FlowTests(unittest.IsolatedAsyncioTestCase):
                        upload=None, recover=None):
         with patch.object(flow, 'upload_config', return_value=SimpleNamespace(cloud_name='fixture')), \
              patch.object(flow, 'reserve_image', new=AsyncMock(return_value=reservation(state))) as reserve, \
+             patch.object(flow, 'read_reservation', new=AsyncMock(return_value=reservation(state))) as read, \
              patch.object(flow, 'request', new=api or AsyncMock(side_effect=[
                  {'contract_version': 1, 'uploads_enabled': True},
                  {'contract_version': 1, 'id': 12, 'upload_granted': True}])) as request, \
@@ -32,7 +33,7 @@ class FlowTests(unittest.IsolatedAsyncioTestCase):
              patch.object(flow, 'recover_post_image', new=recover or AsyncMock(return_value='recovered')) as recovery:
             result = await flow.prepare_image(token='session', owner_id=7, operation_key='a'*32,
                 post_id=0, expected_revision=0, content=b'png', mime='image/png', current=current)
-            return result, request, reserve, send, verify, recovery
+            return result, request, reserve, read, send, verify, recovery
 
     async def test_contract_is_required_before_reserving_or_uploading(self):
         for capabilities in ({}, {'contract_version': 1, 'uploads_enabled': False},
@@ -43,7 +44,7 @@ class FlowTests(unittest.IsolatedAsyncioTestCase):
             send.assert_not_awaited()
 
     async def test_reserve_claim_upload_verify_order_and_exact_identity(self):
-        result, api, reserve, send, verify, recover = await self.run_flow()
+        result, api, reserve, read, send, verify, recover = await self.run_flow()
         self.assertEqual(result[0].id, 12)
         self.assertEqual(api.await_count, 2)
         self.assertEqual(api.await_args_list[1].args, ('POST', '/post-image-uploads/12/begin'))
@@ -52,26 +53,48 @@ class FlowTests(unittest.IsolatedAsyncioTestCase):
         recover.assert_not_awaited()
 
     async def test_started_upload_is_reconciled_instead_of_resent(self):
-        result, api, reserve, send, verify, recover = await self.run_flow(state='reconciliation_required')
+        result, api, reserve, read, send, verify, recover = await self.run_flow(state='reconciliation_required')
         self.assertEqual(result[1], 'recovered')
         send.assert_not_awaited()
         recover.assert_awaited_once()
         self.assertEqual(api.await_count, 1)
 
+    async def test_missing_reconciliation_asset_requires_reopening_instead_of_false_success(self):
+        with self.assertRaisesRegex(APIError, 'Reabra o editor'):
+            await self.run_flow(state='reconciliation_required',
+                recover=AsyncMock(return_value=None))
+
     async def test_attached_reservation_does_not_upload_again(self):
-        result, api, reserve, send, verify, recover = await self.run_flow(state='attached')
+        result, api, reserve, read, send, verify, recover = await self.run_flow(state='attached')
         self.assertIsNone(result[1])
         send.assert_not_awaited()
         verify.assert_not_awaited()
         recover.assert_not_awaited()
 
     async def test_uncertain_claim_prevents_provider_write(self):
-        api=AsyncMock(side_effect=[{'contract_version': 1, 'uploads_enabled': True}, APIError('uncertain', 503)])
+        api=AsyncMock(side_effect=[{'contract_version': 1, 'uploads_enabled': True},
+                                   APIError('uncertain', 503)])
         send=AsyncMock()
         with self.assertRaises(APIError):
             await self.run_flow(api=api, upload=send)
         send.assert_not_awaited()
         self.assertEqual(api.await_count, 2)
+
+    async def test_cleanup_claimed_reservation_never_recovers_or_uploads(self):
+        recovery = AsyncMock()
+        send = AsyncMock()
+        with patch.object(flow, 'upload_config', return_value=SimpleNamespace(cloud_name='fixture')), \
+             patch.object(flow, 'request', new=AsyncMock(return_value={
+                 'contract_version': 1, 'uploads_enabled': True})), \
+             patch.object(flow, 'reserve_image', new=AsyncMock(return_value=reservation('cleanup_claimed'))), \
+             patch.object(flow, 'read_reservation', new=AsyncMock(return_value=reservation('cleanup_claimed'))), \
+             patch.object(flow, 'recover_post_image', new=recovery), \
+             patch.object(flow, 'upload_post_image', new=send):
+            with self.assertRaisesRegex(APIError, 'reconcilia'):
+                await flow.prepare_image(token='session', owner_id=7, operation_key='a'*32,
+                    post_id=0, expected_revision=0, content=b'png', mime='image/png', current=lambda: True)
+        recovery.assert_not_awaited()
+        send.assert_not_awaited()
 
     async def test_changed_editor_stops_before_any_write(self):
         send=AsyncMock()

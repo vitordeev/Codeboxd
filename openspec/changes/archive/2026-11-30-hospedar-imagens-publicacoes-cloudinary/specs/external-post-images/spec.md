@@ -146,6 +146,14 @@ A limpeza MUST exigir prévia aprovada e revalidar dono, propriedade no provedor
 - **WHEN** o provedor não confirma exclusão ou há timeout
 - **THEN** a pendência MUST permanecer recuperável sem declarar sucesso ou repetir exclusão cegamente
 
+#### Scenario: Reserva órfã após interrupção antes do commit
+- **WHEN** uma reserva sem post permanece em reconciliação por pelo menos 24 horas e não há post referenciando seu registro
+- **THEN** um administrador autorizado MUST poder consultar um candidato sanitizado, reivindicá-lo com revalidação atômica e impedir que a reserva seja anexada enquanto a limpeza está em andamento
+
+#### Scenario: Recurso reservado já ausente no Cloudinary
+- **WHEN** a consulta autenticada do public_id exclusivo retorna ausência comprovada
+- **THEN** o executor MUST registrar o asset como ausente sem emitir uma chamada destrutiva e sem tratar uma resposta ambígua como ausência
+
 ### Requirement: Ativação controlada e cotas
 Novos uploads MUST permanecer desativados até contrato, configuração, ensaio integrado e autorização de ativação estarem verificados. O sistema MUST respeitar tamanho, cotas e limites de requisições e sanitizar erros sem vazar credenciais.
 

@@ -33,8 +33,7 @@ No data migration is performed. A future, separately approved migration should i
 - Confirm the upload byte limit and exact accepted image formats against the Cloudinary account policy before enabling live uploads.
 - Confirm whether Xano endpoint validation should require Cloudinary hostnames for new profile/manual cover URLs, after reviewing the published branch and existing clients.
 
-## Xano publication plan — reviewed 2026-11-29, not executed
-
+## Plano de publicação no Xano — revisado em 29/11/2026; os três alvos aprovados foram publicados
 - **Workspace/branch:** Xano workspace `147717`, branch `v1`, reported live by the read-only `/workspace/147717/branch` metadata response. The configured application URL `XANO_SOCIAL_URL` resolves to the same Xano instance and API group `Codeboxd`; app requests do not select a separate branch header. The repository's publication record for the post-image contracts also names workspace `147717` / `v1`.
 - **Target 1:** group `Codeboxd`, `PUT /profile` (`xano/api/codeboxd/profile_PUT.xs`). For a changed non-empty `avatar_url`, require the configured Cloudinary host, canonical image path and `codeboxd/avatars/u{authenticated_user_id}/{uuid}` namespace. Permit the unchanged existing URL (including legacy URLs) and explicit empty URL so editing/removal does not strand older profiles.
 - **Target 2:** group `Codeboxd`, `POST /admin/catalog` (`xano/api/codeboxd/admin_catalog_POST.xs`). When `external_source=manual`, require any provided cover to use Cloudinary's configured host and `codeboxd/manual-covers/u{authenticated_admin_id}/{uuid}` path. Keep no-cover valid and leave API-provider cover URLs untouched.

@@ -233,3 +233,21 @@ class CloudinaryUploadTests(unittest.IsolatedAsyncioTestCase):
             with self.assertRaises(APIError):
                 await destroy_cleanup_candidate(candidate)
         self.assertEqual([call.method for call in calls], ['GET'])
+
+    async def test_reconciliation_cleanup_marks_missing_provider_asset_absent_without_destroy(self):
+        public_id = 'codeboxd/posts/u7/' + 'a'*32
+        calls = []
+        def handler(request):
+            calls.append(request)
+            return httpx.Response(404, json={'error': {'message': 'not found'}})
+        def client_factory(**kwargs):
+            return REAL_ASYNC_CLIENT(transport=httpx.MockTransport(handler), **kwargs)
+        candidate = {'owner_id': 7, 'cloud': 'demo-test', 'public_id': public_id,
+            'asset_id': None, 'version': None, 'format': None, 'bytes': None,
+            'width': None, 'height': None}
+        with patch.dict(os.environ, ENV, clear=True), \
+             patch('Codeboxd_main.services.cloudinary_uploads.httpx.AsyncClient', side_effect=client_factory):
+            outcome = await destroy_cleanup_candidate(candidate)
+        self.assertEqual(outcome, 'absent')
+        self.assertEqual(len(calls), 1)
+        self.assertEqual(calls[0].method, 'GET')

@@ -943,17 +943,21 @@ class SocialState(SessionState):
         self.popular_loading=[*self.popular_loading,kind]
         try:
             yield
+            recovering_series = kind == 'series' and kind not in self._popular_loaded
             page=self._popular_pages[kind]+1 if kind in self._popular_loaded else 1
             found,errors=await catalog.search('',kind,page)
             if stamp != self._route_stamp(): return
             attribute='popular_movies' if kind=='movie' else 'popular_series'
             current=getattr(self,attribute)
-            existing={item['key']:item for item in current}
+            if recovering_series and (errors or not found):
+                self.notice = ' '.join(errors)
+                return
+            existing = {} if recovering_series else {item['key']: item for item in current}
             existing.update({item['identity_key']:present_media(item) for item in found})
             setattr(self,attribute,list(existing.values()))
             if found and kind not in self._popular_loaded: self._popular_loaded=[*self._popular_loaded,kind]
             if found and not errors: self._popular_pages[kind]=page
-            if not errors and len(existing) == len(current) and kind not in self.popular_exhausted:
+            if not recovering_series and not errors and len(existing) == len(current) and kind not in self.popular_exhausted:
                 self.popular_exhausted=[*self.popular_exhausted,kind]
             self.notice=' '.join(errors)
         finally:
@@ -1831,7 +1835,11 @@ class SocialState(SessionState):
         generation=self._feed_generation; owner=self.user_id
         def current():
             return stamp==self._route_stamp() and generation==self._feed_generation and owner==self.user_id
-        data=rows(await self._call('GET','/feed',params={'per_page':20}))
+        feed_response=await self._call('GET','/feed',params={'per_page':20})
+        if (isinstance(feed_response,dict) and set(feed_response)=={'public_rows'}
+                and isinstance(feed_response['public_rows'],list)):
+            feed_response=feed_response['public_rows']
+        data=rows(feed_response)
         if not current(): return
         warnings=[]
         try:

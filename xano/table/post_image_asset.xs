@@ -8,7 +8,7 @@ table post_image_asset {
     int? post_id?
     text operation_key filters=trim|min:32|max:32
     enum operation { values = ["create", "replace"] }
-    enum state?="reserved" { values = ["reserved", "verified", "attached", "reconciliation_required", "cleanup_pending", "deleted"] }
+    enum state?="reserved" { values = ["reserved", "verified", "attached", "reconciliation_required", "cleanup_pending", "cleanup_claimed", "deleted"] }
     int expected_image_revision?=0 filters=min:0
     text cloud filters=trim|max:80
     text public_id filters=trim|max:200

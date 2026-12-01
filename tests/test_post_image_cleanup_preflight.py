@@ -67,8 +67,29 @@ class CleanupPreviewTests(unittest.TestCase):
                     self.preview(snapshot(row))
 
     def test_rejects_legacy_or_uncertain_records_and_arbitrary_urls(self):
-        for row in (candidate(state='attached'), candidate(state='reconciliation_required'),
+        for row in (candidate(state='attached'),
                     candidate(image_url='https://host/legacy.png')):
+            with self.subTest(row=row):
+                with self.assertRaises(ValueError):
+                    self.preview(snapshot(row))
+
+    def test_accepts_stale_reconciliation_reservations_with_missing_upload_metadata(self):
+        row = candidate(post_id=None, state='reconciliation_required', cleanup_kind='reconciliation',
+            operation='create', asset_id=None, version=None, format=None, bytes=None,
+            width=None, height=None, retain_until=None,
+            updated_at=(NOW - timedelta(hours=25)).isoformat())
+        result = self.preview(snapshot(row))
+        self.assertEqual(result['candidate_count'], 1)
+        self.assertEqual(result['candidates'][0]['post_id'], 0)
+        self.assertIsNone(result['candidates'][0]['asset_id'])
+
+    def test_rejects_young_referenced_or_unrecognized_reconciliation_records(self):
+        base = candidate(post_id=None, state='reconciliation_required', cleanup_kind='reconciliation',
+            operation='create', asset_id=None, version=None, format=None, bytes=None,
+            width=None, height=None, retain_until=None,
+            updated_at=(NOW - timedelta(hours=25)).isoformat())
+        for row in (base | {'updated_at': (NOW - timedelta(hours=23)).isoformat()},
+                    base | {'reference_count': 1}, base | {'operation': 'unknown'}):
             with self.subTest(row=row):
                 with self.assertRaises(ValueError):
                     self.preview(snapshot(row))
@@ -136,9 +157,13 @@ class LiveCleanupSnapshotTests(unittest.IsolatedAsyncioTestCase):
         with patch('tools.post_image_cleanup_preflight.request',
                    new=AsyncMock(return_value=body)) as api:
             result = await fetch_xano_snapshot(token='private-session-token')
-        self.assertEqual(result, body)
-        api.assert_awaited_once_with('GET', '/admin/post-image-cleanup-candidates',
-                                     token='private-session-token', params={'per_page': 10})
+        self.assertEqual(result['contract_version'], 1)
+        self.assertEqual(result['records'], [])
+        self.assertEqual(api.await_count, 2)
+        self.assertEqual(api.await_args_list[0].args, ('GET', '/admin/post-image-cleanup-candidates'))
+        self.assertEqual(api.await_args_list[1].args, ('GET', '/admin/post-image-reconciliation-candidates'))
+        for call in api.await_args_list:
+            self.assertEqual(call.kwargs['params'], {'per_page': 5})
 
     async def test_rejects_missing_session_bad_limit_and_malformed_contract(self):
         for token, per_page in (('', 10), ('session', 11), ('session', 0)):

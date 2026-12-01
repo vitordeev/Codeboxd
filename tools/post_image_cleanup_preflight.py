@@ -19,6 +19,7 @@ ROOT = Path(__file__).resolve().parents[1]
 MAX_BATCH = 10
 MAX_SNAPSHOT_AGE = timedelta(minutes=15)
 MAX_CLOCK_SKEW = timedelta(seconds=60)
+MIN_RECONCILIATION_AGE = timedelta(hours=24)
 MAX_IMAGE_BYTES = 5 * 1024 * 1024
 FORMATS = frozenset(('png', 'jpg', 'jpeg', 'webp', 'gif'))
 URL_FIELDS = frozenset(('url', 'secure_url', 'image_url', 'file_url'))
@@ -89,12 +90,31 @@ def build_preview(snapshot, *, expected_cloud, now=None):
             raise ValueError('candidate_shape_or_url_invalid')
         record_id = _positive_int(row.get('id'), 'record_id')
         owner_id = _positive_int(row.get('user_id'), 'owner_id')
-        post_id = _positive_int(row.get('post_id'), 'post_id')
+        post_id = row.get('post_id')
+        if post_id is None and (row.get('cleanup_kind') == 'reconciliation'
+                                or row.get('state') in ('reconciliation_required', 'cleanup_claimed')):
+            post_id = 0
+        if type(post_id) is not int or post_id < 0:
+            raise ValueError('post_id_invalid')
         if record_id in seen_ids:
             raise ValueError('duplicate_record')
         seen_ids.add(record_id)
-        if row.get('state') != 'cleanup_pending':
-            raise ValueError('candidate_state_not_cleanable')
+        state = row.get('state')
+        cleanup_kind = row.get('cleanup_kind') or ('detached' if state == 'cleanup_pending' else '')
+        if cleanup_kind == 'detached':
+            if state != 'cleanup_pending' or post_id <= 0:
+                raise ValueError('candidate_state_not_cleanable')
+        elif cleanup_kind == 'reconciliation':
+            if state not in ('reconciliation_required', 'cleanup_claimed'):
+                raise ValueError('candidate_state_not_cleanable')
+            if row.get('operation') not in ('create', 'replace'):
+                raise ValueError('candidate_operation_invalid')
+            updated = _date(row.get('updated_at'), 'reconciliation_time')
+            minimum_age = MIN_RECONCILIATION_AGE
+            if now - updated < minimum_age:
+                raise ValueError('reconciliation_window_active')
+        else:
+            raise ValueError('candidate_cleanup_kind_invalid')
         if row.get('cloud') != expected_cloud:
             raise ValueError('candidate_cloud_mismatch')
         public_id = row.get('public_id')
@@ -105,26 +125,49 @@ def build_preview(snapshot, *, expected_cloud, now=None):
             raise ValueError('duplicate_asset')
         seen_assets.add(public_id)
         asset_id = row.get('asset_id')
-        if not isinstance(asset_id, str) or not re.fullmatch(r'[A-Za-z0-9_-]{1,200}', asset_id):
-            raise ValueError('candidate_asset_id_invalid')
-        version = _positive_int(row.get('version'), 'version')
+        version = row.get('version')
         if type(row.get('reference_count')) is not int or row['reference_count'] != 0:
             raise ValueError('candidate_still_referenced')
-        retained_until = _date(row.get('retain_until'), 'retention')
-        if retained_until > now:
-            raise ValueError('candidate_retention_active')
         image_format = row.get('format')
-        if image_format not in FORMATS:
-            raise ValueError('candidate_format_invalid')
         size = row.get('bytes')
-        if type(size) is not int or not 0 < size <= MAX_IMAGE_BYTES:
-            raise ValueError('candidate_size_invalid')
-        width = _positive_int(row.get('width'), 'width')
-        height = _positive_int(row.get('height'), 'height')
+        width = row.get('width')
+        height = row.get('height')
+        if cleanup_kind == 'detached':
+            if not isinstance(asset_id, str) or not re.fullmatch(r'[A-Za-z0-9_-]{1,200}', asset_id):
+                raise ValueError('candidate_asset_id_invalid')
+            version = _positive_int(version, 'version')
+            retained_until = _date(row.get('retain_until'), 'retention')
+            if retained_until > now:
+                raise ValueError('candidate_retention_active')
+            if image_format not in FORMATS:
+                raise ValueError('candidate_format_invalid')
+            if type(size) is not int or not 0 < size <= MAX_IMAGE_BYTES:
+                raise ValueError('candidate_size_invalid')
+            width = _positive_int(width, 'width')
+            height = _positive_int(height, 'height')
+        else:
+            if asset_id is not None and (not isinstance(asset_id, str) or not re.fullmatch(r'[A-Za-z0-9_-]{1,200}', asset_id)):
+                raise ValueError('candidate_asset_id_invalid')
+            if version is not None:
+                version = _positive_int(version, 'version')
+            if image_format is not None and image_format not in FORMATS:
+                raise ValueError('candidate_format_invalid')
+            if size is not None and (type(size) is not int or not 0 < size <= MAX_IMAGE_BYTES):
+                raise ValueError('candidate_size_invalid')
+            if width is not None:
+                width = _positive_int(width, 'width')
+            if height is not None:
+                height = _positive_int(height, 'height')
+            updated = _date(row.get('updated_at'), 'reconciliation_time')
+            if now - updated < MIN_RECONCILIATION_AGE:
+                raise ValueError('reconciliation_window_active')
         accepted.append({
             'record_id': record_id,
             'owner_id': owner_id,
             'post_id': post_id,
+            'operation': row.get('operation', ''),
+            'state': state,
+            'cleanup_kind': cleanup_kind,
             'cloud': expected_cloud,
             'public_id': public_id,
             'asset_id': asset_id,
@@ -133,7 +176,8 @@ def build_preview(snapshot, *, expected_cloud, now=None):
             'bytes': size,
             'width': width,
             'height': height,
-            'retain_until': retained_until.isoformat(),
+            'retain_until': retained_until.isoformat() if cleanup_kind == 'detached' else None,
+            'updated_at': updated.isoformat() if cleanup_kind == 'reconciliation' else None,
             'reference_count': 0,
         })
 
@@ -191,22 +235,28 @@ def validate_execution_approval(preview, *, approval_reference, fresh_snapshot,
     }
 
 
-async def fetch_xano_snapshot(*, token, per_page=10):
-    """Read the current admin cleanup candidates without logging session data."""
+async def fetch_xano_snapshot(*, token, per_page=5):
+    """Read detached and stale reconciliation candidates without logging session data."""
     if not isinstance(token, str) or not token.strip():
         raise ValueError('admin_session_required')
-    if type(per_page) is not int or not 1 <= per_page <= MAX_BATCH:
+    if type(per_page) is not int or not 1 <= per_page <= MAX_BATCH // 2:
         raise ValueError('batch_limit_exceeded')
-    response = await request('GET', '/admin/post-image-cleanup-candidates',
+    detached = await request('GET', '/admin/post-image-cleanup-candidates',
                              token=token, params={'per_page': per_page})
-    if (not isinstance(response, dict) or response.get('contract_version') != 1
-            or not isinstance(response.get('records'), list)
-            or 'fetched_at' not in response):
+    reconciliation = await request('GET', '/admin/post-image-reconciliation-candidates',
+                                   token=token, params={'per_page': per_page})
+    responses = (detached, reconciliation)
+    if any(not isinstance(response, dict) or response.get('contract_version') != 1
+           or not isinstance(response.get('records'), list) or 'fetched_at' not in response
+           for response in responses):
         raise ValueError('cleanup_endpoint_contract_invalid')
+    if len(detached['records']) + len(reconciliation['records']) > MAX_BATCH:
+        raise ValueError('batch_limit_exceeded')
     return {
         'contract_version': 1,
-        'fetched_at': response['fetched_at'],
-        'records': response['records'],
+        'fetched_at': min(_date(detached['fetched_at'], 'snapshot_time'),
+                          _date(reconciliation['fetched_at'], 'snapshot_time')).isoformat(),
+        'records': detached['records'] + reconciliation['records'],
     }
 
 

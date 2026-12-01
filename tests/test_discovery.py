@@ -182,8 +182,33 @@ class DiscoveryTests(unittest.IsolatedAsyncioTestCase):
         with patch.object(catalog, 'search', new=AsyncMock(return_value=(recovered, []))) as search:
             await self.drain(self.state.more_popular('series'))
             search.assert_awaited_once_with('', 'series', 1)
-        self.assertEqual(self.state.popular_series[0]['title'], 'Popular')
+        self.assertEqual([item['title'] for item in self.state.popular_series], ['Popular'])
         self.assertEqual(self.state._popular_pages['series'], 1)
+        self.assertNotIn('series', self.state.popular_exhausted)
+
+    async def test_more_series_preserves_fallback_on_failure_then_retries_and_merges(self):
+        from Codeboxd_main.state.social import present_media
+
+        provisional = [present_media(catalog.media('tmdb', 'series', '1', 'Salva'))]
+        self.state.popular_series = provisional.copy()
+        popular = catalog.media('tmdb', 'series', '2', 'Popular')
+        next_item = catalog.media('tmdb', 'series', '3', 'Outra')
+        responses = [([popular], ['Unavailable']), ([popular], []), ([popular, next_item], [])]
+        with patch.object(catalog, 'search', new=AsyncMock(side_effect=responses)) as search:
+            await self.drain(self.state.more_popular('series'))
+            self.assertEqual(self.state.popular_series, provisional)
+            self.assertNotIn('series', self.state._popular_loaded)
+            self.assertNotIn('series', self.state.popular_exhausted)
+            self.assertEqual(self.state.notice, 'Unavailable')
+
+            await self.drain(self.state.more_popular('series'))
+            self.assertEqual([item['title'] for item in self.state.popular_series], ['Popular'])
+            await self.drain(self.state.more_popular('series'))
+
+        self.assertEqual([call.args for call in search.await_args_list],
+                         [('', 'series', 1), ('', 'series', 1), ('', 'series', 2)])
+        self.assertEqual([item['title'] for item in self.state.popular_series], ['Popular', 'Outra'])
+        self.assertEqual(self.state._popular_pages['series'], 2)
 
 
 if __name__ == '__main__':
