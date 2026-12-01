@@ -1,0 +1,26 @@
+{
+  "images": [
+    {
+      "alt": "",
+      "complete": true,
+      "naturalWidth": 44
+    },
+    {
+      "alt": "Perfil de teste",
+      "complete": true,
+      "naturalWidth": 80
+    },
+    {
+      "alt": "Livro de teste",
+      "complete": true,
+      "naturalWidth": 80
+    }
+  ],
+  "fallbacks": [
+    {
+      "classes": "profile-banner-image cover-empty",
+      "label": "Banner de Perfil de teste",
+      "hasIcon": true
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "passed": true,
+  "cases": [
+    {
+      "horizontal_drag_moves_content": true,
+      "drag_does_not_activate_card": true,
+      "native_image_drag_does_not_interrupt": true,
+      "single_capture_after_duplicate_script_load": true,
+      "drag_state_cleaned_on_pointerup": true,
+      "native_scroll_event_reaches_load_more_threshold": true
+    },
+    {
+      "vertical_intent_does_not_drag_shelf": true,
+      "vertical_intent_does_not_activate_card": true
+    },
+    {
+      "subthreshold_click_opens_card": true,
+      "keyboard_activation_opens_card": true
+    },
+    {
+      "later_click_not_suppressed": true
+    },
+    {
+      "pointer_cancel_cleans_drag_state": true
+    },
+    {
+      "no_overflow_rail_not_moved": true
+    },
+    {
+      "native_horizontal_wheel_remains_available": true
+    },
+    {
+      "vertical_wheel_remains_native": true
+    },
+    {
+      "touch_input_not_intercepted": true
+    }
+  ],
+  "unexpected_requests": [],
+  "unexpected_websockets": []
+}
