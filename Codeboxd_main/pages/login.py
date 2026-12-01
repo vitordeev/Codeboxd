@@ -97,6 +97,7 @@ HEAD_COMPONENTS = [
         href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap",
     ),
     rx.el.style(CUSTOM_CSS),
+    rx.el.link(rel="stylesheet", href=rx.asset("codeboxd-visual.css")),
 ]
 
 
@@ -207,7 +208,7 @@ def login_page() -> rx.Component:
                     ),
                 ),
                 rx.el.div(_mascots_svg(), class_name="mt-8 pt-4 flex items-end"),
-                class_name="flex-1 flex flex-col justify-between max-w-[500px]",
+                class_name="codeboxd-login-story flex-1 flex flex-col justify-between max-w-[500px]",
             ),
             # ---- Coluna direita: formulário de login ----
             rx.el.section(
@@ -286,9 +287,9 @@ def login_page() -> rx.Component:
                     on_submit=AuthState.login,
                     class_name="space-y-5",
                 ),
-                class_name="flex-1 flex flex-col justify-center max-w-[450px] w-full mt-4 md:mt-0",
+                class_name="codeboxd-login-panel flex-1 flex flex-col justify-center max-w-[450px] w-full mt-4 md:mt-0",
             ),
-            class_name="w-full max-w-[1100px] min-h-[640px] flex flex-col md:flex-row items-stretch justify-between gap-12 lg:gap-20 py-8 px-4 sm:px-8",
+            class_name="codeboxd-login-layout w-full max-w-[1100px] min-h-[640px] flex flex-col md:flex-row items-stretch justify-between gap-12 lg:gap-20 py-8 px-4 sm:px-8",
         ),
-        class_name="bg-black text-white min-h-screen flex items-center justify-center p-4 sm:p-8 selection:bg-yellow-500 selection:text-black",
+        class_name="codeboxd-login-page bg-black text-white min-h-screen flex items-center justify-center p-4 sm:p-8 selection:bg-yellow-500 selection:text-black",
     )

@@ -1,0 +1,38 @@
+{
+  "images": [
+    {
+      "alt": "",
+      "complete": true,
+      "naturalWidth": 44
+    }
+  ],
+  "fallbacks": [
+    {
+      "tag": "DIV",
+      "classes": "profile-banner-image cover-empty",
+      "label": "Banner de Perfil de teste",
+      "display": "grid",
+      "width": 356,
+      "height": 120,
+      "hasIcon": true
+    },
+    {
+      "tag": "SPAN",
+      "classes": "avatar avatar-fallback",
+      "label": null,
+      "display": "flex",
+      "width": 60,
+      "height": 60,
+      "hasIcon": true
+    },
+    {
+      "tag": "DIV",
+      "classes": "activity-cover-image cover-empty",
+      "label": "Livro de teste",
+      "display": "flex",
+      "width": 28,
+      "height": 28,
+      "hasIcon": true
+    }
+  ]
+}
