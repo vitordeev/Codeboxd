@@ -1,3 +1,5 @@
+.states
+.web
 # Local configuration and credentials
 .env
 .env.*
