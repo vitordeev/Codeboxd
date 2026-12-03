@@ -1,5 +1,14 @@
 # OpenSpec do Codeboxd
 
+01/12/2026 — O [inventário vigente de pendências](PENDENCIAS.md#inventário-vigente--01122026)
+registra os aceites em aberto e a decisão de manter Netlify em espera. A
+[normalização da base](changes/normalizar-base-projeto/tasks.md) registra a
+situação das branches e das alterações locais antes de nova implementação.
+
+01/12/2026 — Oito changes com pendências vigentes voltaram ao inventário
+ativo com seus IDs originais. Consulte o [registro da reativação](changes/reativar-pendencias-release/tasks.md)
+para o mapeamento dos snapshots e a evidência de validação.
+
 12/11/2026 — Oito changes concluídas foram arquivadas em
 `changes/archive/2026-11-12-*`. Seis conjuntos de deltas foram sincronizados
 nas specs principais e validados; duas changes sem delta foram arquivadas sem
@@ -189,37 +198,38 @@ seis requisitos com as specs principais e conferir tarefas/evidências.
 A tabela funcional abaixo preserva as três changes de produto, sem alterar
 suas pendências ou contagens.
 
-<a id="estado-atual-30112026"></a>
+<a id="estado-atual-14112026"></a>
 
-## Estado atual (30/11/2026)
+## Estado atual (18/11/2026)
 
-Referência: branch `docs/reconciliar-status-openspec`, baseada em `origin/develop`
-no commit `0a5cdc4`. Baseline verificado em 30/11/2026 com `git fetch origin`,
-`openspec list --json` e conferência dos checklists `tasks.md`.
+Frente concluída em 6/6: [piloto no Xano atual](changes/archive/2026-11-18-validar-integracoes-xano-atual/piloto-revisao-2026-11-17.md). O run <id-sanitizado> passou os checks API de persistência/autoria/privacidade; listas 125/126 removidas, usuários 50/51 desativados e auditoria admin confirmada. A limpeza por metadata foi documentada como desvio após perda do token do proprietário; navegador não fez parte do aceite backend.
 
-| Change | Estado | Concluídas | Abertas | Observação |
-| --- | --- | ---: | ---: | --- |
-| [reconciliar-status-openspec](changes/archive/2026-11-30-reconciliar-status-openspec/tasks.md) | completa | 5/5 | 0 | Reconciliação documental concluída nesta change. |
-| [preparar-deploy-netlify](changes/preparar-deploy-netlify/tasks.md) | em andamento | 6/7 | 1 | Preparação de publicação ainda depende do critério aberto. |
-| [permitir-cadastro-manual-obras-admin](changes/permitir-cadastro-manual-obras-admin/tasks.md) | em andamento | 9/11 | 2 | Implementação funcional com critérios finais abertos. |
-| [hospedar-avatar-e-capas-manuais-cloudinary](changes/hospedar-avatar-e-capas-manuais-cloudinary/tasks.md) | em andamento | 9/11 | 2 | Critérios remotos ou integrados continuam abertos. |
-| [hospedar-imagens-publicacoes-cloudinary](changes/hospedar-imagens-publicacoes-cloudinary/tasks.md) | em andamento | 8/17 | 9 | Upload, integração, navegador e limpeza não estão todos comprovados. |
-| [documentar-manual-uso-readme](changes/documentar-manual-uso-readme/tasks.md) | completa | 4/4 | 0 | Checklist concluído; não substitui validações de produto pendentes. |
-| [preparar-homologacao-xano-admin](changes/preparar-homologacao-xano-admin/tasks.md) | em andamento | 4/8 | 4 | Ambiente remoto, publicação ou homologação integrada não concluídos. |
-| [otimizar-performance-app](changes/otimizar-performance-app/tasks.md) | em andamento | 18/38 | 20 | Baselines, metas e comparações finais continuam abertas. |
-| [gerenciamento-website](changes/gerenciamento-website/tasks.md) | sem tarefas | 0/0 | 0 | Change não possui checklist nesta estrutura vigente. |
+Fechamento mais recente: [recuperação de senha, 12/12](changes/archive/2026-11-17-recuperar-senha-codigo-6-digitos/validation/fechamento-2026-11-17.md). Restauração autorizada concluída e login/identidade confirmados pela API e pelo usuário. A pendência de restauração dos registros anteriores está resolvida; nenhum novo envio é necessário para esse aceite.
 
-O quadro inclui **63/101 tarefas concluídas e 38 abertas** em todas as changes
-com checklist listadas, incluindo a reconciliação documental concluída.
-Excluindo esta change, o trabalho funcional/documental anterior soma
-**58/96**, com 38 abertas. Há duas changes completas:
-`documentar-manual-uso-readme` e `reconciliar-status-openspec`.
-Não se interpreta essa contagem como percentual de conclusão do produto.
+Fechamento posterior nesta data: [e-mail de recuperação, 5/5](changes/archive/2026-11-17-melhorar-email-recuperacao/aceite-final-2026-11-17.md), com recebimento real e comparação qualitativa aceita pelo usuário (“está mais rápido”). Sem comprovação de redução percentual/SLA. A pendência de comparação descrita nos registros anteriores foi encerrada por esse aceite; restauração da conta continua aberta.
 
-As evidências locais e remotas permanecem distintas: caixas concluídas não
-comprovam, por si só, publicação, homologação, navegador, domínio ou execução
-externa. Os limites históricos continuam em [CONTEXTO.md](CONTEXTO.md) e
-[PENDENCIAS.md](PENDENCIAS.md).
+O `openspec list --json` confirma **28/63 tarefas concluidas e 35 abertas** nas tres changes funcionais ativas apos o cancelamento de UI/UX. Essa contagem nao representa percentual de conclusao do produto. A change de UI/UX foi cancelada em 18/11, arquivada sem sincronizar deltas e com tarefas incompletas; veja [relatorio de cancelamento](changes/archive/2026-11-18-modernizar-ui-ux-codeboxd/cancelamento-2026-11-18.md). As imagens de referencia em `Imagens/` foram preservadas para a reformulacao futura.
+
+
+17/11 — Concluída e arquivada [integração SendGrid, 5/5](changes/archive/2026-11-17-integrar-sendgrid-recuperacao/fechamento-2026-11-17.md), com jornada real de recebimento/troca/login e conferência atual do contrato/remetente. As duas changes documentais completas também foram arquivadas. Domínio próprio foi excluído dos pré-requisitos por decisão do usuário; restauração e comparação de entrega continuam nas changes respectivas.
+
+17/11 — [Plano sem novo workspace](changes/archive/2026-11-18-validar-integracoes-xano-atual/matriz-validacao.md): a preparação isolada foi supersedida em 4/8. Os quatro itens remotos restantes não foram entregues e deixaram de ser pré-requisitos. O inventário bruto do CLI inclui essa estratégia histórica: cinco changes funcionais, 39/95 e 56 caixas abertas (quatro supersedidas). O quadro vigente abaixo usa a substituta.
+
+| Change funcional ativa | Concluídas | Abertas | Critério principal ainda pendente |
+| --- | ---: | ---: | --- |
+| [otimizar-performance-app](changes/otimizar-performance-app/tasks.md) | 18/38 | 20 | Baselines, metas e comparações de jornadas completas em desktop/celular; testes locais simulados não encerram o aceite. [Cache de fichas, 12/11](changes/otimizar-performance-app/validation/cache-fichas-concorrente-2026-11-12.md) |
+| [validar-integracoes-xano-atual](changes/archive/2026-11-18-validar-integracoes-xano-atual/tasks.md) | 6/6 | 0 | Aceite API de persistência, autoria, privacidade, limpeza e auditoria concluído. [Relatório e recibos](changes/archive/2026-11-18-validar-integracoes-xano-atual/piloto-revisao-2026-11-17.md) |
+| [hospedar-imagens-publicacoes-cloudinary](changes/hospedar-imagens-publicacoes-cloudinary/tasks.md) | 6/17 | Bundle exato de 13 contratos aguarda aprovação para publicação no workspace Xano; flags e uploads seguem desativados. Aceites integrados de banco e navegador continuam pendentes. [Prévia e hashes](changes/hospedar-imagens-publicacoes-cloudinary/xano-contract-preflight-2026-11-18.json) |
+
+`gerenciamento-website` foi arquivada em 34/34 no escopo de leitura aprovado;
+isso não comprova mutações administrativas reais. As mudanças de e-mail,
+recuperação e homologação têm dependências externas; preparações locais e
+simulações não as encerram. Para arquitetura e pendências detalhadas, consulte
+[CONTEXTO.md](CONTEXTO.md) e [PENDENCIAS.md](PENDENCIAS.md).
+
+Auditoria de 17/11: **675 testes locais**, compile e pip check aprovados. Contratos de busca têm prévia Xano aprovada, sem publicação. Ver [auditoria e plano de hoje](changes/archive/2026-11-17-finalizar-projeto-2026-11-17/relatorio.md). O avanço UI de 3 para 7 tarefas é anterior a esta sessão.
+
+Atualização de 18/11: Cloudinary segue **6/17**; 756 testes passaram, Reflex compilou, e 13 contratos foram publicados com flags desligadas. Os aceites integrados de Xano e navegador seguem abertos. [Recibo de publicação](changes/hospedar-imagens-publicacoes-cloudinary/xano-contract-execution-2026-11-18.json).
 
 ## Entregas arquivadas
 
