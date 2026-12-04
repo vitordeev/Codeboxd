@@ -12,6 +12,8 @@
 
 ## 3. Pré-voo, publicação e validação
 
+02/12/2026 — regressão local na `.venv`: `python -m unittest discover -s tests -p test_admin_manual_catalog_contract.py` passou 8/8 e `python -m unittest discover -s tests -p test_admin.py` passou 40/40. O segundo comando registrou falhas de conexão com provedores de catálogo durante a execução; as asserções passaram. Sem criação real no Xano ou sessão administrativa de navegador. Os itens 2.3 e 3.4 seguem abertos.
+
 - [x] 3.1 Rodar testes administrativos/catálogo, testes de detalhe de mídia, Reflex compile e `git diff --check`; registrar evidências.
 - [x] 3.2 Confirmar workspace/branch, salvar backup privado e aprovar dry-run com exatamente duas operações, zero warnings e nenhum dado/ambiente.
 - [x] 3.3 Publicar os dois contratos, ler de volta e confirmar que nenhum contrato fora do escopo mudou.

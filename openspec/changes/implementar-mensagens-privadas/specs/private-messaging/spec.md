@@ -1,0 +1,26 @@
+﻿## ADDED Requirements
+
+### Requirement: Conversas individuais privadas
+O sistema MUST oferecer caixa de entrada e histórico de conversas individuais. Cada par de membros MUST ter no máximo uma conversa. Cada leitura ou escrita MUST validar a sessão, a participação e as permissões da conta.
+
+#### Scenario: Participantes retomam uma conversa
+- **WHEN** dois membros autorizados trocam mensagens de texto e reabrem a conversa
+- **THEN** a mesma conversa e seu histórico paginado estão disponíveis sem lacunas ou duplicatas
+
+#### Scenario: Terceiro tenta acessar a conversa
+- **WHEN** uma conta não participante solicita a conversa ou tenta enviar uma mensagem usando seu identificador
+- **THEN** o acesso é rejeitado sem revelar conteúdo ou registrar mensagem
+
+### Requirement: Envio de texto com nova tentativa segura
+O sistema MUST validar o texto no servidor, preservar o rascunho em caso de falha de envio e identificar novas tentativas da mesma operação.
+
+#### Scenario: Confirmação do envio se perde
+- **WHEN** o cliente repete o envio com a mesma chave e conteúdo após perder a confirmação
+- **THEN** o servidor retorna a mensagem já registrada sem criar duplicata
+
+### Requirement: Denúncia de mensagem privada
+O sistema MUST permitir que um participante denuncie uma mensagem acessível. O contexto MUST vir do registro persistido e ficar disponível somente para a análise autorizada.
+
+#### Scenario: Participante denuncia uma mensagem
+- **WHEN** um participante envia uma denúncia válida
+- **THEN** a fila recebe o contexto mínimo da mensagem sem disponibilizar a conversa na área pública

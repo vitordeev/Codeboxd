@@ -1,8 +1,24 @@
-# Pendências atuais — 30/11/2026
+# Pendências do Codeboxd
 
-## Resumo vigente
+## Inventário vigente — 01/12/2026
 
-Atualização de 18/11: o run cbshared_e695fd5320e4 concluiu os checks API de persistência, autoria e privacidade; lista 125/126 removidas, usuários 50/51 desativados e eventos administrativos confirmados. A change Xano fica 6/6; reconciliação arquivada com receipts. Exclusões via metadata foram documentadas como desvio após perda do token de proprietário.
+| Change | Concluídas | Próximo critério |
+| --- | ---: | --- |
+| [Banner de perfil](changes/corrigir-imagens-feed-banner-perfil/tasks.md) | 2/3 | Confirmar banner no perfil autenticado com navegador e Xano real. É a menor change funcional aberta. |
+| [Avatar e capas manuais](changes/hospedar-avatar-e-capas-manuais-cloudinary/tasks.md) | 10/11 | Aceitar upload, recarga e fallback no navegador. |
+| [Cadastro manual de obras](changes/permitir-cadastro-manual-obras-admin/tasks.md) | 9/11 | Confirmar criação, listagem e detalhe por ID interno. |
+| [Imagens de publicações](changes/hospedar-imagens-publicacoes-cloudinary/tasks.md) | 13/19 | Reconciliar contratos, confirmar gates e completar aceites integrados. |
+| [Pacote Xano e Cloudinary](changes/registrar-pacote-publicacao-xano-cloudinary/tasks.md) | 4/10 | Conferir o estado publicado antes dos ensaios e da ativação. |
+| [Piloto Cloudinary](changes/planejar-piloto-cloudinary-publicacoes/tasks.md) | 2/3 | Acompanhar o mesmo ciclo do pacote Xano e Cloudinary. |
+| [Performance](changes/otimizar-performance-app/tasks.md) | 18/38 | Definir os critérios de desempenho do release e medir as jornadas correspondentes. |
+| [Mensagens privadas](changes/implementar-mensagens-privadas/tasks.md) | 0/33 | Backlog proposto para depois do primeiro deploy. |
+| [Netlify](changes/preparar-deploy-netlify/tasks.md) | 6/7 | Em espera por decisão do usuário sobre a hospedagem. |
+
+A [normalização da base](changes/normalizar-base-projeto/tasks.md) registra os commits locais, as worktrees e as branches protegidas. Os registros a seguir preservam o acompanhamento de novembro.
+
+## Histórico de 18/11/2026
+
+Atualização de 18/11: o run <id-sanitizado> concluiu os checks API de persistência, autoria e privacidade; lista 125/126 removidas, usuários 50/51 desativados e eventos administrativos confirmados. A change Xano fica 6/6; reconciliação arquivada com receipts. Exclusões via metadata foram documentadas como desvio após perda do token de proprietário.
 
 Atualização final da recuperação: [12/12 concluídas](changes/archive/2026-11-17-recuperar-senha-codigo-6-digitos/validation/fechamento-2026-11-17.md). Senha restaurada, login e identidade confirmados em 17/11, após autorização específica. Os bloqueios de restauração/recusa descritos abaixo são históricos e foram resolvidos por esta retomada; não se aplicam mais ao estado vigente.
 
@@ -10,18 +26,13 @@ Fechamento posterior de 17/11: [melhoria do e-mail concluída, 5/5](changes/arch
 
 17/11 — SendGrid concluída em 5/5 e arquivada: [aceite e limites](changes/archive/2026-11-17-integrar-sendgrid-recuperacao/fechamento-2026-11-17.md). A evidência real de recebimento/troca/login foi reconciliada com a conferência atual de leitura. As duas changes documentais completas também foram arquivadas.
 
-18/11 — Histórico do primeiro lote cbshared_9182bcbf0edb: oito escritas, depois corrigido e reconciliado em change operacional arquivada. O aceite atual está concluído pelo lote cbshared_e695fd5320e4, 6/6; ver recibos na change arquivada em 18/11.
+18/11 — Histórico do primeiro lote <id-sanitizado>: oito escritas, depois corrigido e reconciliado em change operacional arquivada. O aceite atual está concluído pelo lote <id-sanitizado>, 6/6; ver recibos na change arquivada em 18/11.
 
-Conclusão em 18/11: lote funcional cbshared_e695fd5320e4 validou persistência/autoria/privacidade, removeu listas customizadas, desativou contas e verificou auditoria admin. A change está 6/6; desvio de metadata para listas está registrado.
+Conclusão em 18/11: lote funcional <id-sanitizado> validou persistência/autoria/privacidade, removeu listas customizadas, desativou contas e verificou auditoria admin. A change está 6/6; desvio de metadata para listas está registrado.
 
 Atualização de 18/11: Cloudinary segue 6/17; suíte 756/756, compile Reflex e pip check aprovados. Treze contratos publicados e confirmados por leitura; flags desligadas. Aceites autenticados de Xano, navegador e executor de limpeza continuam pendentes. [Recibo](changes/hospedar-imagens-publicacoes-cloudinary/xano-contract-execution-2026-11-18.json).
 
-Em 30/11/2026, o baseline atual da branch `docs/reconciliar-status-openspec`,
-baseada em `origin/develop` `0a5cdc4`, registra **63/101 tarefas concluídas e
-38 abertas** em todas as changes com checklist. Excluindo esta change
-documental, permanecem **58/96 tarefas concluídas e 38 abertas**. Há seis
-changes em andamento, duas completas e uma sem tarefas. Veja o quadro completo em
-[README.md — Estado atual](README.md#estado-atual-30112026).
+As tres changes funcionais ativas somam **28/63 tarefas concluidas e 35 abertas** apos o cancelamento de UI/UX. Fonte: `openspec list --json` e checklists atuais; nao representa percentual de conclusao do produto. Consulte [README.md ? Estado atual](README.md#estado-atual-18112026).
 
 
 Bloqueios prioritários: listas customizadas e aceites de persistência/autoria/visibilidade do Xano seguem pendentes; o último lote foi interrompido por HTTP 429 e não deve ser repetido com as mesmas fixtures. Outra rodada depende de corrigir a limitação, gerar novo baseline/IDs e aprovar novo lote. Recuperação foi concluída em 12/12 e a comparação de e-mail aceita qualitativamente; domínio próprio/DNS não será usado, por decisão do usuário. Outro workspace não é requisito. Não marcar planejamento/simulação como aceite integrado.
@@ -80,7 +91,7 @@ publicação de contratos, alteração da origem ou piloto administrativo execut
 
 11/11/2026 — Usuário escolheu homologação para o piloto administrativo.
 [Descoberta atual e limite de acesso](changes/archive/2026-11-12-gerenciamento-website/validation/piloto-mutacoes-2026-11-11.md):
-um perfil configurado, somente workspace 147717 acessível; destino isolado não
+um perfil configurado, somente workspace <id-sanitizado> acessível; destino isolado não
 identificado. Solicitar identificação/configuração de homologação ou planejar
 criação vazia em escopo próprio antes de qualquer provisão. Não usar live como
 fallback. Administração 33/34; nenhuma escrita executada.
@@ -147,7 +158,7 @@ registradas abaixo descrevem o estado anterior ao login desta continuação.
 
 09/11/2026 — retomada administrativa posterior à atualização de contexto:
 [inventário A0 autorizado e executado](changes/archive/2026-11-12-gerenciamento-website/validation/pre-voo-a0-2026-11-09.md).
-Sete GET 200 no workspace 147717, zero mutações. Branch v1/live e fonte live;
+Sete GET 200 no workspace <id-sanitizado>, zero mutações. Branch v1/live e fonte live;
 nenhum isolamento existente ou candidato a fixture confirmado para reuso.
 Há oito contas ativas (uma admin), 23 obras e cinco reports, todos somente lidos.
 A1–A4 continuam pendentes, assim como contratos/cascatas/quota para escrever.
