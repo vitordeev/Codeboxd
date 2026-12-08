@@ -286,6 +286,8 @@ class SocialState(SessionState):
     _list_media_candidates: dict[str,dict] = {}
     _media: dict[str,dict] = {}
     _results: dict[str,dict] = {}
+    _local_search_page: int = 0
+    _local_search_has_more: bool = False
     _selected_raw: dict = {}
     _profiles: dict[str,dict] = {}
     _post_media_candidates: dict[str,dict] = {}
@@ -677,6 +679,8 @@ class SocialState(SessionState):
     async def _call(self, method, path, data=None, params=None, *, paginate=True):
         cacheable=method=='GET' and (path in ('/media','/profiles','/lists','/interactions','/feed','/posts','/likes')
                                    or re.fullmatch(r'/profiles/[0-9]+',path) is not None)
+        if path=='/media' and isinstance(params,dict) and params.get('search'):
+            cacheable=False
         key=hashlib.sha256(json.dumps([self._token(),path,params,data,paginate],sort_keys=True).encode()).hexdigest()
         if method!='GET':
             self._invalidate_navigation_reads()
@@ -934,6 +938,8 @@ class SocialState(SessionState):
         self.search_active=False
         self.search_term=''
         self.submitted_query=''
+        self._local_search_page=0
+        self._local_search_has_more=False
         self.notice=''
 
     @rx.event
@@ -1031,6 +1037,7 @@ class SocialState(SessionState):
     async def search(self, form: dict):
         if self.busy: return
         self.busy=True; self.notice=''; self.search_page=1
+        self._local_search_page=0; self._local_search_has_more=False
         self.search_term=str(form.get('query',self.search_term)).strip()[:200]
         self.submitted_query=self.search_term
         self.search_type='all' if self.submitted_query else str(form.get('kind','all'))
@@ -1040,10 +1047,14 @@ class SocialState(SessionState):
         stamp=self._search_stamp()
         yield
         query_task = None
+        local_task = None
         try:
             # Search providers and saved references can load together. Joining the
             # existing navigation read keeps saved works without a duplicate GET.
             query_task = asyncio.create_task(catalog.search(self.search_term,self.search_type))
+            local_task = (asyncio.create_task(self._call('GET','/media',params={
+                'search':catalog.search_query(self.submitted_query),'page':1,'per_page':50},paginate=False))
+                if self.submitted_query else None)
             if self._home_media_pending and self.router.url.path.rstrip('/') == '':
                 try:
                     await self._load_media(per_page=20)
@@ -1054,7 +1065,18 @@ class SocialState(SessionState):
                 self._home_media_pending = False
             found,errors=await query_task
             if stamp!=self._search_stamp(): return
-            if errors:
+            local=[]; local_errors=[]
+            if local_task is not None:
+                try:
+                    local=rows(await local_task)
+                    self._local_search_page=1
+                    self._local_search_has_more=len(local)==50
+                    local=[item for item in local if catalog.title_score(self.submitted_query,item)>0]
+                except APIError as exc:
+                    if stamp!=self._search_stamp(): return
+                    local_errors.append('Catálogo local: '+str(exc))
+                    self._local_search_has_more=True
+            if errors and not self.submitted_query:
                 try:
                     cached=await self._call('GET','/media',params={'per_page':50},paginate=False)
                     if stamp!=self._search_stamp(): return
@@ -1065,16 +1087,21 @@ class SocialState(SessionState):
                 except APIError:
                     pass
             self._results={m['identity_key']:m for m in found}
+            self._results.update({m['identity_key']:m for m in local if m.get('identity_key')})
             for m in self._media.values():
                 if (not self.submitted_query or catalog.title_score(self.submitted_query,m) > 0) and self.search_type in ('all',m['media_type']):
                     self._results[m['identity_key']]=m
             self.search_results=[present_media(m) for m in catalog.relevant_results(self.submitted_query,list(self._results.values()))]
-            self.has_more_results=bool(found) or bool(errors)
-            self.notice=' '.join(errors) or ('Nenhum resultado encontrado.' if not self.search_results else '')
+            self.has_more_results=bool(found) or bool(errors) or self._local_search_has_more
+            messages=[*errors,*local_errors]
+            self.notice=' '.join(messages) or ('Nenhum resultado encontrado.' if not self.search_results else '')
         finally:
             if query_task is not None and not query_task.done():
                 query_task.cancel()
                 await asyncio.gather(query_task, return_exceptions=True)
+            if local_task is not None and not local_task.done():
+                local_task.cancel()
+                await asyncio.gather(local_task, return_exceptions=True)
             if stamp==self._search_stamp(): self.busy=False
 
     @rx.event
@@ -1082,15 +1109,37 @@ class SocialState(SessionState):
         if self.busy: return
         stamp=self._search_stamp()
         self.busy=True; yield
+        provider_task=None; local_task=None
         try:
-            found,errors=await catalog.search(self.submitted_query,self.search_type,self.search_page+1)
+            provider_task=asyncio.create_task(catalog.search(self.submitted_query,self.search_type,self.search_page+1))
+            local_task=(asyncio.create_task(self._call('GET','/media',params={
+                'search':catalog.search_query(self.submitted_query),'page':self._local_search_page+1,
+                'per_page':50},paginate=False)) if self._local_search_has_more and self.submitted_query else None)
+            found,errors=await provider_task
             if stamp!=self._search_stamp(): return
+            local=[]; local_errors=[]
+            if local_task is not None:
+                try:
+                    local=rows(await local_task)
+                    self._local_search_page+=1
+                    self._local_search_has_more=len(local)==50
+                    local=[item for item in local if catalog.title_score(self.submitted_query,item)>0]
+                except APIError as exc:
+                    if stamp!=self._search_stamp(): return
+                    local_errors.append('Catálogo local: '+str(exc))
             self._results.update({m['identity_key']:m for m in found})
+            self._results.update({m['identity_key']:m for m in local if m.get('identity_key')})
             self.search_results=[present_media(m) for m in catalog.relevant_results(self.submitted_query,list(self._results.values()))]
             if found or not errors: self.search_page+=1
-            self.has_more_results=bool(found) or bool(errors)
+            self.has_more_results=bool(found) or bool(errors) or self._local_search_has_more
             self.notice=' '.join(errors) or ('Não há mais resultados.' if not found else '')
+            if local and not errors: self.notice=''
+            elif local_errors and not errors: self.notice=' '.join(local_errors)
         finally:
+            for task in (provider_task,local_task):
+                if task is not None and not task.done():
+                    task.cancel()
+                    await asyncio.gather(task,return_exceptions=True)
             if stamp==self._search_stamp(): self.busy=False
 
     @rx.event
