@@ -65,3 +65,17 @@ O teste visual da foto altera o URL do perfil admin. Restaure a foto visual usan
 
 - O usuário esclareceu que não conferiu se a URL do avatar começa com `res.cloudinary.com`. A URL Cloudinary da capa manual também não foi descrita neste relato. Persistência e exibição foram aprovadas, mas os hosts não ficam confirmados por esta evidência.
 - O banner continua quebrado e está fora desta change. O fallback para URL existente quebrada e os valores atuais das flags locais não foram testados/verificados.
+
+### Diagnostico de capa manual relatado pelo usuario - 2026-12-08
+
+- O usuario conseguiu cadastrar uma obra manual, mas informou que a imagem nao foi enviada.
+- Inspecao local encontrou `CLOUDINARY_MANUAL_COVERS_ENABLED` ausente no `.env`. O adaptador usa essa flag dedicada e rejeita o upload quando ela nao esta explicitamente em `true`; `CLOUDINARY_UPLOADS_ENABLED` controla o fluxo diferente de imagens de publicacoes.
+- A flag local de capas manuais foi restaurada como `true`, conforme autorizacao anterior registrada nesta change. As credenciais estao configuradas, mas seus valores nao foram lidos nem registrados.
+- O formulario exige selecionar o arquivo, clicar em **Preparar capa** e depois em **Validar e cadastrar**. O processo Reflex precisa ser reiniciado para carregar a configuracao atualizada.
+- A tentativa relatada ocorreu antes desta correcao local. O envio Cloudinary, a persistencia da URL e a exibicao apos reinicio ainda aguardam nova validacao do usuario; a tarefa 9 permanece aberta.
+
+### Retorno sobre exibicao no feed - 2026-12-08
+
+- Apos a flag local ser corrigida, o usuario confirmou que selecionar a imagem e clicar em **Preparar capa** fez o envio funcionar.
+- O usuario relatou que a imagem nao apareceu ao voltar ao feed. O cadastro de uma obra no catalogo nao cria automaticamente uma publicacao: o feed mostra publicacoes, e a capa aparece nelas quando uma obra e associada ao post.
+- Ainda nao foi confirmado se uma publicacao foi criada e se a obra manual foi selecionada no campo de associacao. Nenhum defeito no render do feed pode ser concluido sem essa informacao; manter o aceite integrado aberto.
