@@ -5,7 +5,7 @@
 - [x] 1.3 Rodar `reflex compile`, a suíte de testes na `.venv` e `git diff --check`; registrar os resultados.
 - [x] 1.4 Arquivar `corrigir-regressoes-validacao-local` e `documentar-manual-uso-readme`; manter `preparar-homologacao-xano-admin` ativa.
 - [x] 1.5 Validar com `openspec validate` e commitar localmente. `openspec validate consolidar-base-limpeza --type change` e `--specs` (34/34) aprovados. A alteração do `reflex.lock/package.json` gerada pelo compile ficou fora do commit.
-- [ ] 1.6 Limpar a worktree antiga das duplicatas e versões não sanitizadas, conferindo o backup antes.
+- [x] 1.6 Limpar a worktree antiga das duplicatas e versões não sanitizadas, conferindo o backup antes.
 
 ## Evidência local de 17/12/2026
 
@@ -16,3 +16,5 @@
 - `git diff --check`: aprovado.
 - `openspec archive` gerou `archive/2026-12-17-corrigir-regressoes-validacao-local`, com o requisito "Series first-page recovery" acrescentado a `specs/media-discovery`, e `archive/2026-12-17-documentar-manual-uso-readme`. Essa versão acrescenta a tarefa do `.gitignore` à cópia de `2026-11-29`.
 - Sem navegador, API remota ou deploy nesta rodada.
+- Limpeza da worktree principal: o backup foi conferido antes (331/331 arquivos idênticos por `cmp`, ref `refs/backup/limpeza-20261217` presente, `git apply --check -R` do patch aprovado). Depois: `git restore` dos arquivos rastreados e remoção dos 321 arquivos não rastreados listados no backup. Status vazio. A worktree principal passou para `task/limpeza-base-20261217` (`5ff7e2f`), sem upstream, para evitar push acidental para `main`. A worktree temporária foi removida.
+- Descartados, com cópia apenas no backup: snapshots duplicados `archive/2026-11-30-*` (oito changes reativadas e três arquivadas localmente), a cópia `archive/2026-11-27-corrigir-imagens-feed-banner-perfil` e as versões não sanitizadas de changes ativas, já cobertas pelo `main`.
