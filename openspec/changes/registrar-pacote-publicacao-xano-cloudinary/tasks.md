@@ -10,7 +10,7 @@
 ## 3. Publicação e ativação autorizadas
 
 - [x] 3.1 Verificar disponibilidade de `XANO_TOKEN` e do CLI sem imprimir valores; `XANO_TOKEN` está ausente mesmo fora do sandbox; o help do CLI funciona fora do sandbox, mas não há credencial autorizada para conectar. Registrar bloqueio antes de qualquer escrita remota.
-- [ ] 3.2 Com acesso restabelecido, salvar backup remoto fora do repositório e comparar todos os arquivos aplicáveis de `xano/` com workspace 147717, branch v1, grupo Codeboxd.
+- [x] 3.2 Com acesso restabelecido, salvar backup remoto fora do repositório e comparar todos os arquivos aplicáveis de `xano/` com workspace 147717, branch v1, grupo Codeboxd. 17/12/2026: token do CLI válido; backup somente leitura salvo fora do repositório e 107 arquivos comparados (59 iguais, 39 divergentes, 9 ausentes). [Evidência](validation/comparacao-xano-2026-12-17.md).
 - [ ] 3.3 Publicar somente itens ausentes/divergentes com gates false e fazer leitura independente de cada publicação.
 - [ ] 3.4 Testar claim com asset descartável e validar a comparação de `updated_at` em ms com timestamp Xano; se falhar, não executar limpeza real.
 - [ ] 3.5 Confirmar somente a existência de `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY` e `CLOUDINARY_API_SECRET` no Xano, sem retornar valores.
