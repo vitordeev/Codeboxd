@@ -16,7 +16,7 @@
 
 A [normalização da base](changes/normalizar-base-projeto/tasks.md) registra os commits locais, as worktrees e as branches protegidas. Os registros a seguir preservam o acompanhamento de novembro.
 
-17/12/2026 — A [consolidação da base](changes/consolidar-base-limpeza/tasks.md) levou o mascote de autenticação, as ações do editor de perfil e a exibição do banner legado para uma branch sobre `origin/main`. Também arquivou `corrigir-regressoes-validacao-local` e `documentar-manual-uso-readme`, ambas 4/4. `preparar-homologacao-xano-admin` segue ativa, com 4/8. **Regressão já existente no `main` (`098ed9d`):** 6 falhas em `test_discovery` e `test_home_background`, ligadas à busca local do PR #46. Cabem na tarefa 3.1 de [incluir-obras-manuais-na-busca](changes/incluir-obras-manuais-na-busca/tasks.md), ainda aberta.
+17/12/2026 — A [consolidação da base](changes/archive/2026-12-17-consolidar-base-limpeza/tasks.md) levou o mascote de autenticação, as ações do editor de perfil e a exibição do banner legado para uma branch sobre `origin/main`. Também arquivou `corrigir-regressoes-validacao-local` e `documentar-manual-uso-readme`, ambas 4/4. `preparar-homologacao-xano-admin` segue ativa, com 4/8. **Regressão já existente no `main` (`098ed9d`):** 6 falhas em `test_discovery` e `test_home_background`, ligadas à busca local do PR #46. Cabem na tarefa 3.1 de [incluir-obras-manuais-na-busca](changes/incluir-obras-manuais-na-busca/tasks.md), ainda aberta.
 
 ## Histórico de 18/11/2026
 
