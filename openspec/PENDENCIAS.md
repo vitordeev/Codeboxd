@@ -14,9 +14,11 @@
 | [Mensagens privadas](changes/implementar-mensagens-privadas/tasks.md) | 0/33 | Backlog proposto para depois do primeiro deploy. |
 | [Netlify](changes/preparar-deploy-netlify/tasks.md) | 6/7 | Em espera por decisão do usuário sobre a hospedagem. |
 
-A [normalização da base](changes/normalizar-base-projeto/tasks.md) registra os commits locais, as worktrees e as branches protegidas. Os registros a seguir preservam o acompanhamento de novembro.
+A [normalização da base](changes/archive/2026-12-17-normalizar-base-projeto/tasks.md) registra os commits locais, as worktrees e as branches protegidas. Os registros a seguir preservam o acompanhamento de novembro.
 
 17/12/2026 — A [consolidação da base](changes/archive/2026-12-17-consolidar-base-limpeza/tasks.md) levou o mascote de autenticação, as ações do editor de perfil e a exibição do banner legado para uma branch sobre `origin/main`. Também arquivou `corrigir-regressoes-validacao-local` e `documentar-manual-uso-readme`, ambas 4/4. `preparar-homologacao-xano-admin` segue ativa, com 4/8. **Regressão já existente no `main` (`098ed9d`):** 6 falhas em `test_discovery` e `test_home_background`, ligadas à busca local do PR #46. Cabem na tarefa 3.1 de [incluir-obras-manuais-na-busca](changes/incluir-obras-manuais-na-busca/tasks.md), ainda aberta.
+
+17/12/2026 — [Fase 0 do fechamento](changes/arquivar-changes-encerradas/tasks.md): arquivadas as changes completas `atualizar-relatorio-agente`, `normalizar-base-projeto` e `reativar-pendencias-release`. Também arquivada `preparar-homologacao-xano-admin`, substituída em 17/11 com 4/8 e as caixas remotas preservadas abertas. Seus requisitos não foram incorporados às specs principais. Decisão do usuário: finalizar todas as changes antes de publicar.
 
 ## Histórico de 18/11/2026
 
@@ -84,7 +86,7 @@ Aguardar aprovação das duas changes antes de implementar. Xano, limpeza real
 e ativação exigem autorizações específicas posteriores. Nenhum aceite funcional
 novo, commit, push, merge ou mudança no trabalho local de performance.
 
-11/11/2026 — [Homologação preparada localmente, obtenção remota recusada](changes/preparar-homologacao-xano-admin/validation.md):
+11/11/2026 — [Homologação preparada localmente, obtenção remota recusada](changes/archive/2026-12-17-preparar-homologacao-xano-admin/validation.md):
 4/8, pacote 32 documentos/573 testes. Sandbox HTTP 500; criação de workspace vazio
 HTTP 403/ERROR_CODE_ACCESS_DENIED, nome ausente após tentativa. A conta/credencial
 atual não permite a obtenção; motivo plano/permissão não confirmado. Proprietário
@@ -269,7 +271,7 @@ Bloqueios com dependências externas:
   [Diagnóstico](changes/archive/2026-11-17-melhorar-email-recuperacao/diagnostico-entrega-2026-11-11.md).
 - **Homologação:** sandbox HTTP 500 e criação de workspace HTTP 403; publicação
   e piloto integrado aguardam destino isolado.
-  [Validação Xano](changes/preparar-homologacao-xano-admin/validation.md).
+  [Validação Xano](changes/archive/2026-12-17-preparar-homologacao-xano-admin/validation.md).
 
 Performance, UI/UX e Cloudinary ainda têm critérios locais, integrados e de
 navegador em aberto; conferir seus checklists e evidências antes de iniciar cada
