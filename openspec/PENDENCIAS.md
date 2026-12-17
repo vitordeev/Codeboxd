@@ -29,7 +29,7 @@ A [normalização da base](changes/archive/2026-12-17-normalizar-base-projeto/ta
 - A busca pública `GET /media?search=` não encontra obras manuais (ex.: id 279), o que confirma a pendência 3.2 de `incluir-obras-manuais-na-busca`.
 - Rotas dinâmicas como `/obra/{id}` respondem HTTP 404 no documento em produção e são montadas no navegador. O host precisa de uma regra de fallback para SPA (avaliar em `preparar-deploy-netlify`).
 - A produção precisa de `CLOUDINARY_PROFILE_IMAGES_ENABLED=true` e `CLOUDINARY_MANUAL_COVERS_ENABLED=true` no ambiente.
-- O Xano real tem contas de fixture de testes antigos (`cbshared_… fixture`, `Perfil de teste`, `Codeboxd teste 2` e outras) e as obras manuais de teste "Teste" (277) e "Aceite manual 17-12-2026" (279). Limpar, com aprovação, antes de publicar.
+- O Xano real tem contas de fixture de testes antigos (`cbshared_… fixture`, `Perfil de teste`, `Codeboxd teste 2` e outras) e as obras manuais de teste "Teste" (277) e "Aceite manual 17-12-2026" (279). Limpeza feita em 17/12/2026 em [limpar-dados-teste-producao](changes/archive/2026-12-17-limpar-dados-teste-producao/tasks.md): contas de fixture suspensas e obras 277 e 279 excluídas; as personas `cbvideo20261121_*` foram mantidas como demonstração.
 
 ## Histórico de 18/11/2026
 
