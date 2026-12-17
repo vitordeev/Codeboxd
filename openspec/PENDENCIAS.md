@@ -5,8 +5,8 @@
 | Change | Concluídas | Próximo critério |
 | --- | ---: | --- |
 | [Banner de perfil](changes/corrigir-imagens-feed-banner-perfil/tasks.md) | 2/3 | Confirmar banner no perfil autenticado com navegador e Xano real. É a menor change funcional aberta. |
-| [Avatar e capas manuais](changes/hospedar-avatar-e-capas-manuais-cloudinary/tasks.md) | 10/11 | Aceitar upload, recarga e fallback no navegador. |
-| [Cadastro manual de obras](changes/permitir-cadastro-manual-obras-admin/tasks.md) | 9/11 | Confirmar criação, listagem e detalhe por ID interno. |
+| [Avatar e capas manuais](changes/archive/2026-12-17-hospedar-avatar-e-capas-manuais-cloudinary/tasks.md) | 11/11 | Concluída e arquivada em 17/12/2026. |
+| [Cadastro manual de obras](changes/archive/2026-12-17-permitir-cadastro-manual-obras-admin/tasks.md) | 11/11 | Concluída e arquivada em 17/12/2026. |
 | [Imagens de publicações](changes/hospedar-imagens-publicacoes-cloudinary/tasks.md) | 13/19 | Reconciliar contratos, confirmar gates e completar aceites integrados. |
 | [Pacote Xano e Cloudinary](changes/registrar-pacote-publicacao-xano-cloudinary/tasks.md) | 4/10 | Conferir o estado publicado antes dos ensaios e da ativação. |
 | [Piloto Cloudinary](changes/planejar-piloto-cloudinary-publicacoes/tasks.md) | 2/3 | Acompanhar o mesmo ciclo do pacote Xano e Cloudinary. |
@@ -19,6 +19,16 @@ A [normalização da base](changes/archive/2026-12-17-normalizar-base-projeto/ta
 17/12/2026 — A [consolidação da base](changes/archive/2026-12-17-consolidar-base-limpeza/tasks.md) levou o mascote de autenticação, as ações do editor de perfil e a exibição do banner legado para uma branch sobre `origin/main`. Também arquivou `corrigir-regressoes-validacao-local` e `documentar-manual-uso-readme`, ambas 4/4. `preparar-homologacao-xano-admin` segue ativa, com 4/8. **Regressão já existente no `main` (`098ed9d`):** 6 falhas em `test_discovery` e `test_home_background`, ligadas à busca local do PR #46. Cabem na tarefa 3.1 de [incluir-obras-manuais-na-busca](changes/incluir-obras-manuais-na-busca/tasks.md), ainda aberta.
 
 17/12/2026 — [Fase 0 do fechamento](changes/arquivar-changes-encerradas/tasks.md): arquivadas as changes completas `atualizar-relatorio-agente`, `normalizar-base-projeto` e `reativar-pendencias-release`. Também arquivada `preparar-homologacao-xano-admin`, substituída em 17/11 com 4/8 e as caixas remotas preservadas abertas. Seus requisitos não foram incorporados às specs principais. Decisão do usuário: finalizar todas as changes antes de publicar.
+
+17/12/2026 — [Aceites em navegador com Xano real](changes/registrar-aceites-navegador/tasks.md): concluídas e arquivadas `permitir-cadastro-manual-obras-admin` (obra manual 279 criada, listada e aberta pelo ID interno) e `hospedar-avatar-e-capas-manuais-cloudinary` (avatar e capa no Cloudinary, fallback e imagens de provedores preservadas). Telas sociais, Home e Conta, em 1440px e 390px, sem imagem quebrada, rolagem horizontal ou erro de console; `refinar-interface-visual-codeboxd` 5.2 segue aberta para as telas deslogadas e de admin.
+
+**Descobertas para a publicação (17/12/2026):**
+
+- Banner de perfil não persiste: a tabela `profile` no Xano não tem `banner_url`, e o arquivo fica no disco do servidor. Planejado em [persistir-banner-perfil-cloudinary](changes/persistir-banner-perfil-cloudinary/tasks.md).
+- As imagens de publicações servidas pelo armazenamento do Xano aparecem com a marca "POWERED BY XANO". A cadeia Cloudinary de publicações (`registrar-pacote-publicacao-xano-cloudinary`, `hospedar-imagens-publicacoes-cloudinary`) passa a ser necessária para publicar.
+- A busca pública `GET /media?search=` não encontra obras manuais (ex.: id 279), o que confirma a pendência 3.2 de `incluir-obras-manuais-na-busca`.
+- Rotas dinâmicas como `/obra/{id}` respondem HTTP 404 no documento em produção e são montadas no navegador. O host precisa de uma regra de fallback para SPA (avaliar em `preparar-deploy-netlify`).
+- A produção precisa de `CLOUDINARY_PROFILE_IMAGES_ENABLED=true` e `CLOUDINARY_MANUAL_COVERS_ENABLED=true` no ambiente.
 
 ## Histórico de 18/11/2026
 

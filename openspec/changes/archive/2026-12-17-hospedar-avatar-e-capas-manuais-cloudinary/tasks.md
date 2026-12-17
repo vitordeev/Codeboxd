@@ -11,7 +11,7 @@
 ## Validação externa
 
 - [x] 8. Após aprovação do plano de publicação, confirmar por leitura independente os três contratos publicados em workspace <id-sanitizado>/branch `v1`/grupo Codeboxd; não alterar dados.
-- [ ] 9. Validar no navegador, com conta admin, upload e exibição de imagens descartáveis em perfil e obra manual, fallback, recarga e preservação de imagens de provedores. Requer execução manual pelo usuário; nenhuma ferramenta de navegador está conectada nesta sessão.
+- [x] 9. Validar no navegador, com conta admin, upload e exibição de imagens descartáveis em perfil e obra manual, fallback, recarga e preservação de imagens de provedores. Requer execução manual pelo usuário; nenhuma ferramenta de navegador está conectada nesta sessão.
 - [x] 10. Registrar separadamente validação local, Xano e navegador; manter aberta qualquer verificação não realizada.
 
 ## Fora desta etapa / adiado
@@ -79,3 +79,11 @@ O teste visual da foto altera o URL do perfil admin. Restaure a foto visual usan
 - Apos a flag local ser corrigida, o usuario confirmou que selecionar a imagem e clicar em **Preparar capa** fez o envio funcionar.
 - O usuario relatou que a imagem nao apareceu ao voltar ao feed. O cadastro de uma obra no catalogo nao cria automaticamente uma publicacao: o feed mostra publicacoes, e a capa aparece nelas quando uma obra e associada ao post.
 - Ainda nao foi confirmado se uma publicacao foi criada e se a obra manual foi selecionada no campo de associacao. Nenhum defeito no render do feed pode ser concluido sem essa informacao; manter o aceite integrado aberto.
+
+### Aceite em navegador com contas reais — 17/12/2026
+
+- Ambiente: app local em produção na porta 3030, sobre `origin/main` `04c5595`. Na cópia do `.env` da worktree de aceite foram ligados `CLOUDINARY_PROFILE_IMAGES_ENABLED=true` e `CLOUDINARY_MANUAL_COVERS_ENABLED=true`; o `.env` principal não foi alterado. Os logins do usuário e do admin foram feitos pelo usuário num Chrome controlado por Playwright.
+- Perfil: em "Editar perfil", com um PNG descartável de 400×400, "Preparar foto" mostrou "Foto selecionada. Ela será enviada ao Cloudinary ao salvar o perfil." e "Salvar perfil" mostrou "Perfil atualizado.". O avatar passou a vir de `res.cloudinary.com` (400px) e continuou após recarregar. Depois, o avatar original foi restaurado por `PUT /profile` a partir de um snapshot do `GET /profiles/{id}`; os cinco campos conferem e o navegador voltou a mostrar a imagem original (447px).
+- Obra manual 279: em "Editar", com um PNG descartável de 400×600, "Preparar capa" e depois "Salvar alterações" mostraram "Obra atualizada.". A ficha `/obra/279` mostrou a capa de `res.cloudinary.com` (400×600) em 1440px e 390px. Antes da capa, a mesma ficha mostrava o placeholder (fallback).
+- Imagens de provedores preservadas: a listagem do admin, após rolar a página, mostrou 29 capas de `image.tmdb.org` e 3 do Cloudinary, sem nenhuma imagem quebrada.
+- Ficaram no Cloudinary os dois assets de teste e o avatar de teste que deixou de ser usado; a obra 279 segue com a capa de teste. Para publicar, os dois flags precisam estar ligados no ambiente de produção.
