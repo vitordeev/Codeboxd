@@ -206,9 +206,9 @@ correlação com on_load. Manter 1.3/1.4 abertas.
   dinâmico exige interpretação. Não é medição de tráfego/latência nem validação
   remota. [Evidência e limites](validation/inventario-rotas-eventos-2026-10-20.md).
 - [x] 1.2 Propor e obter aprovação para instrumentos de medição, arquivos de evidência, servidor/reinício e dados de teste necessários; verificar registro explícito de escopo autorizado antes de criá-los ou executá-los.
-- [ ] 1.3 Medir jornadas com cache vazio/aquecido, desktop/celular e contas adequadas; verificar pelo menos cinco amostras por cenário, mediana, pior amostra e contagens por serviço, sem segredos nos registros.
+- [x] 1.3 Medir jornadas com cache vazio/aquecido, desktop/celular e contas adequadas; verificar pelo menos cinco amostras por cenário, mediana, pior amostra e contagens por serviço, sem segredos nos registros. 17/12/2026: 11 jornadas × 2 viewports × cache vazio/aquecido, 5 amostras cada (440 carregamentos), mediana, pior amostra, contagens por serviço e WebSocket, sem 429/5xx. [Linha de base](validation/baseline-metas-2026-12-17.md).
 - [x] 1.4 Identificar origem e escopo do HTTP 429, incluindo chamadas Python aos serviços; verificar endpoint sanitizado, sequência disparadora e Retry-After, distinguindo reprodução real de simulação.
-- [ ] 1.5 Apresentar prioridades e metas numéricas por jornada e obter aprovação antes de registrá-las; verificar tabela com linha de base, orçamento, ambiente e critério de comparação para cada etapa.
+- [x] 1.5 Apresentar prioridades e metas numéricas por jornada e obter aprovação antes de registrá-las; verificar tabela com linha de base, orçamento, ambiente e critério de comparação para cada etapa. 17/12/2026: metas por jornada aprovadas pelo usuário, com linha de base, orçamento, ambiente e critério de comparação. [Metas](validation/baseline-metas-2026-12-17.md).
 
 ## 2. Login, cadastro, recuperação e sessão
 
