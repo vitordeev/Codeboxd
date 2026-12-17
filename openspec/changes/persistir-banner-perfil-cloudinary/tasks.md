@@ -12,7 +12,7 @@
 
 ## 3. Validação
 
-- [ ] 3.1 Rodar a suíte local, `reflex compile --dry`, `git diff --check` e `openspec validate`.
+- [x] 3.1 Rodar a suíte local, `reflex compile --dry`, `git diff --check` e `openspec validate`. 17/12/2026: `python -m unittest discover -s tests` rodou 835 testes; 6 falhas, todas pré-existentes em `origin/main` (5 em `test_discovery`, 1 em `test_home_background`, em correção na change `incluir-obras-manuais-na-busca`); nenhuma falha nova. `reflex compile --dry`, `git diff --check` e `openspec validate` registrados acima.
 - [ ] 3.2 Aceitar em navegador, com Xano real: enviar, recarregar, ver como visitante, remover e restaurar o estado original da conta usada.
 
 ## Evidências — implementação local (17/12/2026)
