@@ -157,7 +157,7 @@ async def _upload_managed_image(*, flag: str, public_id: str, content: bytes, mi
     if not kind or not any(content.startswith(signature) for signature in kind[1]) or (
             mime == 'image/webp' and content[8:12] != b'WEBP'):
         raise APIError('Envie uma imagem PNG, JPG, WEBP ou GIF válida.')
-    if not re.fullmatch(r'codeboxd/(?:avatars|manual-covers)/[a-z0-9_-]+/[a-f0-9]{32}', public_id):
+    if not re.fullmatch(r'codeboxd/(?:avatars|banners|manual-covers)/[a-z0-9_-]+/[a-f0-9]{32}', public_id):
         raise APIError('A identidade da imagem não é válida.')
     params = {'overwrite': 'false', 'public_id': public_id, 'timestamp': str(int(time.time()))}
     canonical = '&'.join(f'{key}={params[key]}' for key in sorted(params))
@@ -183,6 +183,14 @@ async def upload_profile_image(*, owner_id: int, content: bytes, mime: str) -> C
         raise APIError('Entre na sua conta antes de enviar uma foto.')
     return await _upload_managed_image(flag='CLOUDINARY_PROFILE_IMAGES_ENABLED',
         public_id=f'codeboxd/avatars/u{owner_id}/{uuid.uuid4().hex}', content=content, mime=mime)
+
+
+async def upload_profile_banner_image(*, owner_id: int, content: bytes, mime: str) -> CloudinaryImage:
+    """Banner de perfil: mesmo flag e salvaguardas do avatar, em namespace próprio."""
+    if type(owner_id) is not int or owner_id <= 0:
+        raise APIError('Entre na sua conta antes de enviar um banner.')
+    return await _upload_managed_image(flag='CLOUDINARY_PROFILE_IMAGES_ENABLED',
+        public_id=f'codeboxd/banners/u{owner_id}/{uuid.uuid4().hex}', content=content, mime=mime)
 
 
 async def upload_manual_cover(*, admin_id: int, content: bytes, mime: str) -> CloudinaryImage:

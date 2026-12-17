@@ -441,7 +441,15 @@ def profile_page():
             class_name='profile-upload-dropzone'),
         rx.cond(rx.selected_files('profile_banner_upload').length()>0,
             rx.el.p(rx.selected_files('profile_banner_upload')[0],class_name='text-sm text-gray-400')),
-        button('Enviar banner',S.upload_profile_banner(rx.upload_files(upload_id='profile_banner_upload'))),
+        rx.cond(S.profile_banner_filename!='',rx.el.p('Banner selecionado: '+S.profile_banner_filename,class_name='text-sm text-gray-400')),
+        rx.el.div(
+            rx.cond(
+                S.profile_banner_filename!='',
+                button('Remover seleção',S.remove_staged_profile_banner),
+                button(rx.cond(S.profile_banner_remove_requested,'Manter banner atual','Remover banner atual'),
+                    S.request_profile_banner_removal,disabled=S.profile['banner_url']=='')),
+            button('Preparar banner',S.stage_profile_banner(rx.upload_files(upload_id='profile_banner_upload'))),
+            class_name='profile-edit-actions'),
         class_name='profile-banner-editor'),rx.fragment())
     avatar_uploader=rx.cond(S.owns_profile,rx.el.div(
         rx.upload(rx.el.div(rx.icon('image-up',size=18),rx.el.span('Escolher foto de perfil'),
