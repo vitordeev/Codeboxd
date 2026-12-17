@@ -7,8 +7,8 @@
 ## 2. Xano
 
 - [x] 2.1 Atualizar os contratos no repositório (`profile.xs`, `profile_PUT.xs` e o GET de perfis) de forma aditiva; validar sintaxe e testes de contrato.
-- [ ] 2.2 Fazer backup e prévia limitada à coluna e aos dois endpoints; obter aprovação específica do usuário.
-- [ ] 2.3 Publicar e confirmar por leitura independente a coluna `banner_url`, a gravação no `PUT` e a devolução no `GET`.
+- [x] 2.2 Fazer backup e prévia limitada à coluna e aos dois endpoints; obter aprovação específica do usuário. 17/12/2026: exportação completa salva fora do repositório (`Codeboxd-backups/xano-banner-20261217/antes-preview.xs`); prévia `multidoc/dry-run` (`partial=true`, `delete=false`) limitada a 3 operações: tabela `profile` atualizada, campo `banner_url` adicionado e `profile PUT` com `code` e `error` alterados; nada apagado ou truncado. Publicação aprovada pelo usuário em 17/12/2026 ("faça então").
+- [ ] 2.3 Publicar e confirmar por leitura independente a coluna `banner_url`, a gravação no `PUT` e a devolução no `GET`. 17/12/2026 (parcial): `multidoc` aplicado (HTTP 200) com o remoto idêntico ao da prévia; nova exportação independente confirmou os 2 documentos iguais aos do repositório e 0 outros documentos alterados; `GET /profiles/{id}` da conta usada no aceite devolve `banner_url` (vazio). Falta confirmar a gravação pelo `PUT` com URL Cloudinary real, que será feita no aceite 3.2.
 
 ## 3. Validação
 
