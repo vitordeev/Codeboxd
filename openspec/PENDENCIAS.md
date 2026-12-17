@@ -20,7 +20,7 @@ A [normalização da base](changes/archive/2026-12-17-normalizar-base-projeto/ta
 
 17/12/2026 — [Fase 0 do fechamento](changes/arquivar-changes-encerradas/tasks.md): arquivadas as changes completas `atualizar-relatorio-agente`, `normalizar-base-projeto` e `reativar-pendencias-release`. Também arquivada `preparar-homologacao-xano-admin`, substituída em 17/11 com 4/8 e as caixas remotas preservadas abertas. Seus requisitos não foram incorporados às specs principais. Decisão do usuário: finalizar todas as changes antes de publicar.
 
-17/12/2026 — [Aceites em navegador com Xano real](changes/registrar-aceites-navegador/tasks.md): concluídas e arquivadas `permitir-cadastro-manual-obras-admin` (obra manual 279 criada, listada e aberta pelo ID interno) e `hospedar-avatar-e-capas-manuais-cloudinary` (avatar e capa no Cloudinary, fallback e imagens de provedores preservadas). Telas sociais, Home e Conta, em 1440px e 390px, sem imagem quebrada, rolagem horizontal ou erro de console; `refinar-interface-visual-codeboxd` 5.2 segue aberta para as telas deslogadas e de admin.
+17/12/2026 — [Aceites em navegador com Xano real](changes/registrar-aceites-navegador/tasks.md): concluídas e arquivadas `permitir-cadastro-manual-obras-admin` (obra manual 279 criada, listada e aberta pelo ID interno) e `hospedar-avatar-e-capas-manuais-cloudinary` (avatar e capa no Cloudinary, fallback e imagens de provedores preservadas). Telas sociais, Home e Conta, em 1440px e 390px, sem imagem quebrada, rolagem horizontal ou erro de console; Com as telas deslogadas e de admin, `refinar-interface-visual-codeboxd` também foi concluída e arquivada (34 capturas).
 
 **Descobertas para a publicação (17/12/2026):**
 
@@ -29,6 +29,7 @@ A [normalização da base](changes/archive/2026-12-17-normalizar-base-projeto/ta
 - A busca pública `GET /media?search=` não encontra obras manuais (ex.: id 279), o que confirma a pendência 3.2 de `incluir-obras-manuais-na-busca`.
 - Rotas dinâmicas como `/obra/{id}` respondem HTTP 404 no documento em produção e são montadas no navegador. O host precisa de uma regra de fallback para SPA (avaliar em `preparar-deploy-netlify`).
 - A produção precisa de `CLOUDINARY_PROFILE_IMAGES_ENABLED=true` e `CLOUDINARY_MANUAL_COVERS_ENABLED=true` no ambiente.
+- O Xano real tem contas de fixture de testes antigos (`cbshared_… fixture`, `Perfil de teste`, `Codeboxd teste 2` e outras) e as obras manuais de teste "Teste" (277) e "Aceite manual 17-12-2026" (279). Limpar, com aprovação, antes de publicar.
 
 ## Histórico de 18/11/2026
 
