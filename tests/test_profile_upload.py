@@ -38,6 +38,24 @@ class ProfileUploadTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(files[0].read_bytes(), b'\x89PNG\r\n\x1a\nimage-bytes')
             self.assertTrue(self.state.profile['banner_url'].endswith(files[0].name))
 
+    def test_banner_display_recovers_existing_file_from_previous_local_port(self):
+        stored = 'http://localhost:8000/_upload/profiles/1/banner-abc.png'
+        self.state.profile = {**self.state.profile, 'banner_url': stored}
+        config = SimpleNamespace(api_url='http://localhost:8030', prepend_backend_path=lambda path: '/api'+path)
+        with tempfile.TemporaryDirectory() as directory, \
+                patch('Codeboxd_main.state.social.rx.get_upload_dir', return_value=Path(directory)), \
+                patch('reflex_base.config.get_config', return_value=config):
+            banner = Path(directory) / 'profiles/1/banner-abc.png'
+            banner.parent.mkdir(parents=True)
+            banner.write_bytes(b'banner')
+            self.assertEqual(self.state.profile_banner_src,
+                             'http://localhost:8030/api/_upload/profiles/1/banner-abc.png')
+            self.assertEqual(self.state.profile['banner_url'], stored)
+            self.state.profile = {**self.state.profile, 'user_id': '2'}
+            self.assertEqual(self.state.profile_banner_src, '')
+            self.state.profile = {**self.state.profile, 'banner_url': 'https://cdn.example/banner.png'}
+            self.assertEqual(self.state.profile_banner_src, 'https://cdn.example/banner.png')
+
     async def test_rejected_banner_is_removed_without_removing_previous_image(self):
         with tempfile.TemporaryDirectory() as directory, \
                 patch.object(SocialState, '_require_user', new=AsyncMock(return_value=True)), \
