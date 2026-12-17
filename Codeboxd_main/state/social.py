@@ -1801,6 +1801,25 @@ class SocialState(SessionState):
         self.profile_avatar_remove_requested=not self.profile_avatar_remove_requested
         self.notice='A foto atual será removida ao salvar.' if self.profile_avatar_remove_requested else 'Remoção da foto cancelada.'
 
+    @rx.var
+    def profile_banner_src(self) -> str:
+        stored = self.profile.get('banner_url', '')
+        try:
+            parsed = urlsplit(stored)
+            if parsed.hostname in ('localhost', '127.0.0.1', '::1') and not (
+                parsed.username or parsed.password or parsed.query or parsed.fragment
+            ):
+                owner_id = self.profile.get('user_id', '')
+                match = re.fullmatch(
+                    r'.*/_upload/(profiles/([0-9]+)/banner-[0-9a-f]+\.(?:png|jpg|webp|gif))',
+                    parsed.path,
+                )
+                if match and match[2] == owner_id and (rx.get_upload_dir() / match[1]).is_file():
+                    return f"{Endpoint.UPLOAD.get_url().rstrip('/')}/{match[1]}"
+        except ValueError:
+            return ''
+        return catalog.safe_url(stored)
+
     @rx.event
     async def upload_profile_banner(self, files: list[rx.UploadFile]):
         """Save a validated profile banner and persist its public upload URL."""

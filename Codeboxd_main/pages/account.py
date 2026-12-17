@@ -1,7 +1,7 @@
 """Account pages for the first implementation milestone."""
 import reflex as rx
 from ..state.session import SessionState
-from .login import _logo_icon
+from .login import _logo_icon, auth_mascot
 from ..password_input import password_input
 
 
@@ -24,7 +24,7 @@ def signup_page() -> rx.Component:
                 rx.el.a(_logo_icon(), rx.el.span('code',rx.el.span('boxd',class_name='brand-yellow')),href='/',class_name='brand'),
                 rx.el.h1('Suas histórias merecem companhia.',class_name='text-4xl font-bold leading-tight'),
                 rx.el.p('Salve o que você quer assistir ou ler, avalie suas descobertas e encontre sua comunidade.',class_name='text-gray-400 leading-relaxed'),
-                rx.el.img(src='/mascot.png',alt='Mascote Codeboxd'),class_name='signup-intro'),
+                auth_mascot(),class_name='signup-intro'),
             rx.el.section(
             rx.el.h2('Faça parte da comunidade', class_name='text-2xl font-bold mb-2'),
             rx.el.p('Crie sua conta e comece sua coleção.', class_name='text-gray-400 mb-8 text-sm'),

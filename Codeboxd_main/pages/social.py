@@ -449,18 +449,25 @@ def profile_page():
                 'image/webp':['.webp'],'image/gif':['.gif']},max_files=1,max_size=5*1024*1024,
             class_name='profile-upload-dropzone'),
         rx.cond(S.profile_avatar_filename!='',rx.el.p('Selecionada: '+S.profile_avatar_filename,class_name='text-sm text-gray-400')),
-        button('Remover seleção',S.remove_staged_profile_avatar,disabled=S.profile_avatar_filename==''),
-        button(rx.cond(S.profile_avatar_remove_requested,'Manter foto atual','Remover foto atual'),
-            S.request_profile_avatar_removal,disabled=S.profile['avatar_url']==''),
-        button('Preparar foto',S.stage_profile_avatar(rx.upload_files(upload_id='profile_avatar_upload'))),
+        rx.el.div(
+            rx.cond(
+                S.profile_avatar_filename!='',
+                button('Remover seleção',S.remove_staged_profile_avatar),
+                button(rx.cond(S.profile_avatar_remove_requested,'Manter foto atual','Remover foto atual'),
+                    S.request_profile_avatar_removal,disabled=S.profile['avatar_url']=='')),
+            button('Preparar foto',S.stage_profile_avatar(rx.upload_files(upload_id='profile_avatar_upload'))),
+            class_name='profile-edit-actions'),
         class_name='profile-banner-editor'),rx.fragment())
     profile_form=rx.el.form(field('Nome de usuário','username',S.profile['username'],required=True,pattern='[a-z0-9_]{3,30}',max_length=30),
         field('Nome de exibição','display_name',S.profile['display_name'],required=True,max_length=80),
         textarea('Bio','bio',S.profile['bio'],max_length=1000),avatar_uploader,
-        submit('Salvar perfil'),on_submit=S.save_profile,key=S.profile['username'],class_name='editor-form')
+        rx.el.div(
+            rx.dialog.close(rx.el.button('Fechar',type='button',class_name='quiet-button')),
+            submit('Salvar perfil'),class_name='profile-edit-actions profile-edit-footer'),
+        on_submit=S.save_profile,key=S.profile['username'],class_name='editor-form')
     return rx.fragment(shell('Perfil','Histórias, conexões e experiências.',
-        rx.el.section(rx.el.div(rx.cond(S.profile['banner_url']!='',image_with_fallback(
-                S.profile['banner_url'],'Banner de '+S.profile['display_name'],'profile-banner-image','image'),rx.fragment()),
+        rx.el.section(rx.el.div(rx.cond(S.profile_banner_src!='',image_with_fallback(
+                S.profile_banner_src,'Banner de '+S.profile['display_name'],'profile-banner-image','image'),rx.fragment()),
                 class_name='profile-banner'),
             rx.el.div(avatar(S.profile['avatar_url'],S.profile['display_name']),
                 rx.el.div(rx.el.h2(S.profile['display_name'],class_name='text-2xl font-bold'),
@@ -469,7 +476,7 @@ def profile_page():
                     rx.dialog.trigger(rx.el.button('Editar perfil',class_name='quiet-button')),
                     rx.dialog.content(rx.dialog.title('Editar perfil'),rx.dialog.description('Conte um pouco sobre você.'),
                         rx.el.p(S.notice,role='status'),banner_uploader,profile_form,
-                        rx.dialog.close(rx.el.button('Fechar',class_name='quiet-button')),class_name='codeboxd-dialog')),
+                        class_name='codeboxd-dialog profile-edit-dialog')),
                     rx.cond(S.is_authenticated,button(rx.cond(S.following_ids.contains(S.profile['user_id']),'Deixar de seguir','Seguir'),S.follow(S.profile['user_id']),disabled=S.profile_people_loading | (S.profile_people_error!='') | S.following_pending.contains(S.profile['user_id'])))),
                 class_name='profile-summary'),class_name='profile-panel'),
         rx.cond(S.profile['user_id']!=S.user_id.to_string(),button('Denunciar perfil',S.open_report('profile',S.profile['user_id']))),
