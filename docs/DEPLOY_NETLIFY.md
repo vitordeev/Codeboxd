@@ -6,7 +6,7 @@ A Netlify hospeda os arquivos estáticos exportados do frontend Reflex. O backen
 
 ## Antes do build
 
-1. Hospede o backend Reflex em um serviço Python que mantenha o processo ativo e aceite WebSocket. Use as instruções de produção Reflex e configure nele as variáveis privadas descritas em `.env.example`; nunca coloque valores reais nesse arquivo ou no ZIP.
+1. Hospede o backend Reflex em um serviço Python que mantenha o processo ativo e aceite WebSocket. O projeto usa o Render: siga `DEPLOY_RENDER.md`. Use as instruções de produção Reflex e configure nele as variáveis privadas descritas em `.env.example`; nunca coloque valores reais nesse arquivo ou no ZIP.
 2. Crie o site na Netlify e anote a URL gratuita `https://<site>.netlify.app`.
 3. No serviço do backend, configure `REFLEX_DEPLOY_URL` com essa URL Netlify para permitir a origem do frontend.
 4. Nas variáveis de ambiente do site Netlify, configure `REFLEX_API_URL` com a URL HTTPS pública do backend.

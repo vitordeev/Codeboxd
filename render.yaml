@@ -1,0 +1,53 @@
+# Backend Python do Reflex no Render (Blueprint). O frontend estático fica na Netlify.
+# Valores secretos são preenchidos no painel do Render (sync: false); nada de valores aqui.
+services:
+  - type: web
+    name: codeboxd-backend
+    runtime: python
+    plan: free
+    branch: main
+    autoDeploy: true
+    buildCommand: pip install -r requirements.txt
+    startCommand: reflex run --env prod --backend-only --backend-host 0.0.0.0 --backend-port $PORT
+    healthCheckPath: /ping
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.8"
+      - key: REFLEX_SECRET_KEY
+        generateValue: true
+      - key: REFLEX_DEPLOY_URL
+        sync: false
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: XANO_AUTH_URL
+        sync: false
+      - key: XANO_BASE_URL
+        sync: false
+      - key: XANO_SOCIAL_URL
+        sync: false
+      - key: TMDB_READ_TOKEN
+        sync: false
+      - key: DEEPL_API_KEY
+        sync: false
+      - key: SENDGRID_API_KEY
+        sync: false
+      - key: SENDGRID_FROM
+        sync: false
+      - key: LIBRARY_PAGINATION_ENABLED
+        sync: false
+      - key: DEFAULT_LIST_IDENTITY_ENABLED
+        sync: false
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false
+      - key: CLOUDINARY_UPLOADS_ENABLED
+        value: "true"
+      - key: CLOUDINARY_POST_IMAGES_CONTRACT_READY
+        sync: false
+      - key: CLOUDINARY_PROFILE_IMAGES_ENABLED
+        value: "true"
+      - key: CLOUDINARY_MANUAL_COVERS_ENABLED
+        value: "true"
