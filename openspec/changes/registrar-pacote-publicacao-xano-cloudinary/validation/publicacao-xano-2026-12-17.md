@@ -43,4 +43,9 @@ O asset do post excluído fica em `cleanup_pending` com retenção, para a limpe
 ## Pendente
 
 - 3.4: teste do claim com asset descartável e comparação de `updated_at` em ms; nenhuma limpeza real foi executada.
-- 3.7: a flag `CLOUDINARY_UPLOADS_ENABLED=true` no `.env` principal do usuário não foi alterada por esta sessão; o usuário deve ajustá-la (e corrigir a linha malformada dessa flag) e reiniciar o app.
+
+## Ativação no app do usuário (18/12/2026)
+
+- `.env` principal conferido apenas nas linhas das flags: `CLOUDINARY_UPLOADS_ENABLED`, `CLOUDINARY_PROFILE_IMAGES_ENABLED` e `CLOUDINARY_MANUAL_COVERS_ENABLED` ligadas; nenhum outro valor foi lido.
+- O usuário reiniciou o app e confirmou no navegador: imagem de post sem marca d'água do Xano; capa de obra manual enviada e servida por `res.cloudinary.com`.
+- Limitação observada: o app do usuário roda uma branch anterior ao banner Cloudinary; nela o banner legado (gravado em disco) passa a ser recusado pelo `PUT /profile` publicado. O fluxo novo está na branch `feat/banner-cloudinary-20261217`, aceito no navegador em 17/12/2026.
