@@ -11,6 +11,8 @@ from .state.admin import AdminState
 from .state.social import SocialState
 from .services.catalog import catalog_connection_pool
 from .services.api import api_connection_pool
+from .pages.messages import inbox_page, conversation_page
+from .state.messages import MessagesState
 from .pages.social import discovery_page, media_page, library_page, community_page, profile_page, feed_page, lists_page
 
 
@@ -47,6 +49,10 @@ app.add_page(library_page, route="/biblioteca", on_load=SocialState.visit('libra
 app.add_page(community_page, route="/comunidade", on_load=SocialState.visit('community'))
 app.add_page(feed_page, route="/feed", on_load=SocialState.visit('feed'))
 app.add_page(lists_page, route="/listas", on_load=SocialState.visit('lists'))
+app.add_page(inbox_page, route="/mensagens", on_load=MessagesState.load_inbox,
+             title="Mensagens | Codeboxd")
+app.add_page(conversation_page, route="/mensagens/[conversa_id]", on_load=MessagesState.load_conversation,
+             title="Conversa | Codeboxd")
 app.add_page(protected_admin, route="/admin", on_load=AdminState.load_dashboard)
 app.add_page(admin_users_page, route="/admin/users", on_load=AdminState.guard_users_page,
              title="Usuários | Administração | Codeboxd")

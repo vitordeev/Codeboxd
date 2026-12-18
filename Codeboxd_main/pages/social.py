@@ -8,6 +8,7 @@ class CoverImage(Img):
     on_error: rx.EventHandler[lambda: []]
 
 from ..state.social import SocialState as S
+from ..state.messages import MessagesState as M
 from ..services.catalog import HOME_COLLECTIONS
 from .login import _logo_icon
 
@@ -73,6 +74,8 @@ def shell(title, subtitle, *children):
             rx.el.nav(*[rx.el.a(label, href=href,
                         class_name=rx.cond(S.router.url.path == href, 'nav-link active', 'nav-link')) for label,href in
                         [('Início','/'),('Feed','/feed'),('Listas','/listas'),('Perfil','/conta')]],
+                      rx.cond(S.is_authenticated,rx.el.a('Mensagens',href='/mensagens',
+                        class_name=rx.cond(S.router.url.path.startswith('/mensagens'),'nav-link active','nav-link'))),
                       class_name='main-nav', aria_label='Navegação principal'),
             rx.cond(S.is_authenticated,
                 rx.el.div(rx.el.a('Meu perfil',href='/conta'), button('Sair',S.logout_social),class_name='flex items-center gap-4'),
@@ -488,6 +491,13 @@ def profile_page():
                     open=S.profile_editor_open,on_open_change=S.set_profile_editor_open),
                     rx.cond(S.is_authenticated,button(rx.cond(S.following_ids.contains(S.profile['user_id']),'Deixar de seguir','Seguir'),S.follow(S.profile['user_id']),disabled=S.profile_people_loading | (S.profile_people_error!='') | S.following_pending.contains(S.profile['user_id'])))),
                 class_name='profile-summary'),class_name='profile-panel'),
+        rx.cond(S.is_authenticated & (S.profile['user_id']!='') & (S.profile['user_id']!=S.user_id.to_string()),rx.el.div(
+            button(rx.cond(M.opening_user==S.profile['user_id'],'Abrindo conversa…','Enviar mensagem'),
+                M.start_conversation(S.profile['user_id']),disabled=M.opening_user!='',
+                aria_label='Enviar mensagem para '+S.profile['display_name']),
+            rx.cond((M.open_error!='') & (M.open_error_user==S.profile['user_id']),
+                rx.el.p(M.open_error,role='alert',class_name='text-sm text-red-400')),
+            class_name='profile-message-action')),
         rx.cond(S.profile['user_id']!=S.user_id.to_string(),button('Denunciar perfil',S.open_report('profile',S.profile['user_id']))),
         rx.el.div(*[rx.el.a(rx.el.strong(count),rx.el.span(label),href=href,class_name='profile-stat') for count,label,href in
             [(S.profile_counts['followers'],'Seguidores','#seguidores'),(S.profile_counts['following'],'Seguindo','#seguindo'),
