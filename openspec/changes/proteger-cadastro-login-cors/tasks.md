@@ -1,9 +1,9 @@
 ## 1. Implementação
 
-- [ ] 1.1 Xano: campos de aceite e de tentativas em `user`; `signup` exige e grava o aceite; `login` aplica o limite.
-- [ ] 1.2 Reflex: checkbox de aceite com links para `/termos` e `/privacidade`; erro tratado.
-- [ ] 1.3 `rxconfig.py`: `cors_allowed_origins` a partir de `REFLEX_DEPLOY_URL`.
-- [ ] 1.4 Testes de contrato e de estado; suíte completa.
+- [x] 1.1 Xano: campos de aceite e de tentativas em `user`; `signup` exige e grava o aceite; `login` aplica o limite. 18/12/2026 (somente fontes locais, não publicado): `user.xs` ganhou `terms_version`, `terms_accepted_at`, `login_failed_attempts` (?=0, min:0, max:5) e `login_locked_until`; `signup_POST.xs` exige `terms_accepted == true` antes de qualquer gravação e grava versão e `now`; `login_POST.xs` serializa as tentativas em `db.transaction` (mesmo padrão de `reset/magic-link-login`), não confere senha durante o bloqueio, soma falhas, bloqueia 900 s na 5ª (zera o contador e registra `login_locked` no `event_log`), zera no sucesso e responde a mesma "Invalid Credentials." fora da transação. GUIDs e respostas preservados.
+- [x] 1.2 Reflex: checkbox de aceite com links para `/termos` e `/privacidade`; erro tratado. 18/12/2026: checkbox obrigatório e não pré-marcado em `pages/account.py` (links em nova aba); `SessionState` recusa o envio sem aceite e envia `terms_accepted`/`terms_version` (`TERMS_VERSION = '2026-12-18'`, deve coincidir com `LEGAL_VERSION` da change `publicar-documentos-legais-headers`); `APIError.detail` guarda a mensagem do serviço só para mapear a recusa do Xano a uma mensagem amigável. Login mantém mensagem genérica. As rotas `/termos` e `/privacidade` vêm da outra change.
+- [x] 1.3 `rxconfig.py`: `cors_allowed_origins` a partir de `REFLEX_DEPLOY_URL`. 18/12/2026: com a variável, aceita a origem do frontend mais `http://localhost:3030`, `http://localhost:3000` e `http://127.0.0.1:3030`; valor malformado fecha nas origens locais; sem a variável mantém o padrão do Reflex 0.9.11 (`("*",)`, conferido em `reflex_base/config.py`).
+- [x] 1.4 Testes de contrato e de estado; suíte completa. 18/12/2026: `tests/test_signup_login_protection.py` (19 testes: contratos `.xs`, lambda executado em Node, estado do cadastro, `APIError.detail`, página e CORS). Suíte local com serviços externos desligados: `Ran 929 tests ... OK`. Sem publicação no Xano e sem navegador (ver 2.1/2.2).
 
 ## 2. Publicação e aceite
 

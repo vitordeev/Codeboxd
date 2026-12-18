@@ -55,10 +55,12 @@ async def _api_client():
 
 
 class APIError(Exception):
-    def __init__(self, message: str, status: int = 0, retry_after: int = 0):
+    def __init__(self, message: str, status: int = 0, retry_after: int = 0, detail: str = ''):
         super().__init__(message)
         self.status = status
         self.retry_after = retry_after
+        # Mensagem original do serviço (ex.: Xano), só para mapear casos conhecidos; não exibir.
+        self.detail = detail
 
 
 def retry_after_seconds(value: str) -> int:
@@ -121,7 +123,13 @@ async def request(method: str, path: str, *, group: str = 'social', token: str =
             409: 'Este registro já existe.', 422: 'Confira os dados informados.',
             429: 'Muitas solicitações. Aguarde alguns instantes.',
         }
-        raise APIError(messages.get(response.status_code, 'Serviço indisponível. Tente novamente.'), response.status_code)
+        try:
+            body = response.json()
+            detail = str(body.get('message', ''))[:200] if isinstance(body, dict) else ''
+        except ValueError:
+            detail = ''
+        raise APIError(messages.get(response.status_code, 'Serviço indisponível. Tente novamente.'), response.status_code,
+                       detail=detail)
     if response.status_code == 204 or not response.content:
         return None
     try:
