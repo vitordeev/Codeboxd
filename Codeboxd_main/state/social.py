@@ -30,6 +30,12 @@ class PublicListGroup(TypedDict):
     avatar_url: str
     lists: list[dict[str, str]]
 
+# Per-session navigation cache (keys include the token; cleared on any write).
+NAVIGATION_READ_TTL = 15
+NAVIGATION_REFERENCE_TTL = 60
+# Last copy kept only to answer a rate-limited (429) read of the same session.
+NAVIGATION_STALE_TTL = 300
+
 DEFAULT_MEDIA_LISTS = (
     ('Quero ver / ler', 'Obras para descobrir depois.'),
     ('Já assisti / li', 'Obras que você já terminou.'),
@@ -696,10 +702,12 @@ class SocialState(SessionState):
         self._navigation_reads={}; self._navigation_generation+=1
 
     async def _call(self, method, path, data=None, params=None, *, paginate=True):
-        cacheable=method=='GET' and (path in ('/media','/profiles','/lists','/interactions','/feed','/posts','/likes')
+        cacheable=method=='GET' and (path in ('/media','/profiles','/lists','/interactions','/feed','/posts','/likes','/blocks')
                                    or re.fullmatch(r'/profiles/[0-9]+',path) is not None)
         if path=='/media' and isinstance(params,dict) and params.get('search'):
             cacheable=False
+        # Catalog and member directory are reference data: one minute is enough freshness.
+        ttl=NAVIGATION_REFERENCE_TTL if path in ('/media','/profiles') else NAVIGATION_READ_TTL
         key=hashlib.sha256(json.dumps([self._token(),path,params,data,paginate],sort_keys=True).encode()).hexdigest()
         if method!='GET':
             self._invalidate_navigation_reads()
@@ -719,6 +727,10 @@ class SocialState(SessionState):
         except APIError as exc:
             if token!=self._token():
                 raise APIError('Sessão alterada. Atualize a página.',409) from exc
+            # Rate limited: keep showing this session's last copy instead of an error.
+            if (exc.status==429 and cached and len(cached)>2 and cached[2]>time.monotonic()
+                    and generation==self._navigation_generation):
+                return deepcopy(cached[1])
             if exc.status in (401,403):
                 self._invalidate_navigation_reads()
                 self._forget_navigation_validation()
@@ -729,10 +741,12 @@ class SocialState(SessionState):
                 self._invalidate_navigation_reads()
         if cacheable and generation==self._navigation_generation and token==self._token():
             now=time.monotonic()
-            self._navigation_reads={k:v for k,v in self._navigation_reads.items() if v[0]>now}
+            self._navigation_reads={k:v for k,v in self._navigation_reads.items()
+                                    if (v[2] if len(v)>2 else v[0])>now}
+            self._navigation_reads.pop(key,None)
             if len(self._navigation_reads)>=32:
                 self._navigation_reads.pop(next(iter(self._navigation_reads)))
-            self._navigation_reads[key]=(now+15,deepcopy(result))
+            self._navigation_reads[key]=(now+ttl,deepcopy(result),now+NAVIGATION_STALE_TTL)
         return result
 
     async def _request_pages(self, method, path, data=None, params=None, *, paginate=True, expected_token=None):

@@ -19,6 +19,8 @@ services:
         sync: false
       - key: COOKIE_SECURE
         value: "true"
+      - key: XANO_RATE_LIMIT_PER_20S
+        value: "10"
       - key: XANO_AUTH_URL
         sync: false
       - key: XANO_BASE_URL

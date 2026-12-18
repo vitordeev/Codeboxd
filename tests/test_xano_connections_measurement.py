@@ -22,6 +22,10 @@ class XanoComparisonTests(unittest.IsolatedAsyncioTestCase):
         self.original = httpx.AsyncClient
         self.requests = []
         self.wrong_owner = False
+        # The harness paces itself (pause); the app limiter would refuse 40 unpaced reads.
+        env = patch.dict('os.environ', {'XANO_RATE_LIMIT_PER_20S': '0'})
+        env.start()
+        self.addCleanup(env.stop)
 
     def factory(self, *args, **kwargs):
         def respond(request):
