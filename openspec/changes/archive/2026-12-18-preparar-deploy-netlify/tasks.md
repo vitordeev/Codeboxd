@@ -12,4 +12,4 @@
 ## 3. Validação e limites
 
 - [x] 3.1 `openspec validate preparar-deploy-netlify --type change` passou e `git diff --check` não apontou erros de whitespace (apenas avisos CRLF/LF dos locks já existentes).
-- [ ] 3.2 Exportar/publicar frontend e validar jornadas somente após receber a URL pública do backend; manter pendente enquanto a dependência não existir.
+- [x] 3.2 Exportar/publicar frontend e validar jornadas somente após receber a URL pública do backend; manter pendente enquanto a dependência não existir. 18/12/2026: publicado em `https://codeboxds.netlify.app` apontando para o Render; login, feed, mensagens, perfil e listas carregaram sem erro no navegador. Headers seguem em `publicar-documentos-legais-headers` 2.2. [Evidência](validation/publicacao-netlify-2026-12-18.md).

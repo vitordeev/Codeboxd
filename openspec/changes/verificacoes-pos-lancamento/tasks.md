@@ -12,7 +12,8 @@
 ## 3. Bloqueio (de `bloquear-membros-menu-perfil`)
 
 - [ ] 3.1 Fechar o diálogo de confirmação de bloqueio ao trocar de página (hoje continua aberto quando a ação falhou com 429).
+- [ ] 3.2 Foto de perfil gravada como link de página (ex.: pesquisa do Google Imagens) não carrega no feed (`ERR_BLOCKED_BY_ORB`, visto em produção em 18/12): validar no editor de perfil que o link aponta para uma imagem, ou orientar o membro a enviar a foto pela câmera/galeria.
 
 ## 4. Limite de requisições
 
-- [ ] 4.1 Avaliar o limite de requisições do plano do Xano (429 frequentes em testes seguidos) e o impacto no uso real.
+- [ ] 4.1 Avaliar o limite de requisições do plano do Xano (429 frequentes em testes seguidos) e o impacto no uso real. 18/12: limite medido (10 pedidos por 20 s, `Retry-After: 20`); limitador e cache em `reduzir-429-xano-producao`. Falta decidir se o plano do Xano será trocado quando houver mais usuários.
