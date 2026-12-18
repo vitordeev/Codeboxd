@@ -71,6 +71,11 @@ query "conversations" verb=POST {
               error_type = "accessdenied"
               error = "Esta conta está desativada."
             }
+            // Bloqueio em qualquer sentido: mesma recusa genérica do seguir mútuo.
+            precondition ($eligibility.blocked == false) {
+              error_type = "accessdenied"
+              error = "Vocês precisam se seguir mutuamente para conversar."
+            }
             precondition ($eligibility.mutual) {
               error_type = "accessdenied"
               error = "Vocês precisam se seguir mutuamente para conversar."

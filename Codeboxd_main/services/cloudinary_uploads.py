@@ -48,7 +48,9 @@ def upload_config() -> CloudinaryConfig:
 
 def managed_upload_config(flag: str) -> CloudinaryConfig:
     """Load credentials for narrowly scoped profile/catalog image uploads."""
-    if flag not in ('CLOUDINARY_PROFILE_IMAGES_ENABLED', 'CLOUDINARY_MANUAL_COVERS_ENABLED'):
+    # CLOUDINARY_UPLOADS_ENABLED também liga as fotos de mensagens (mesma flag dos posts).
+    if flag not in ('CLOUDINARY_PROFILE_IMAGES_ENABLED', 'CLOUDINARY_MANUAL_COVERS_ENABLED',
+                    'CLOUDINARY_UPLOADS_ENABLED'):
         raise APIError('A configuração da hospedagem de imagens é inválida.')
     if os.getenv(flag, 'false').strip().lower() != 'true':
         raise APIError('O envio de imagens para este recurso ainda não está ativado.')
@@ -157,7 +159,7 @@ async def _upload_managed_image(*, flag: str, public_id: str, content: bytes, mi
     if not kind or not any(content.startswith(signature) for signature in kind[1]) or (
             mime == 'image/webp' and content[8:12] != b'WEBP'):
         raise APIError('Envie uma imagem PNG, JPG, WEBP ou GIF válida.')
-    if not re.fullmatch(r'codeboxd/(?:avatars|banners|manual-covers)/[a-z0-9_-]+/[a-f0-9]{32}', public_id):
+    if not re.fullmatch(r'codeboxd/(?:avatars|banners|manual-covers|messages)/[a-z0-9_-]+/[a-f0-9]{32}', public_id):
         raise APIError('A identidade da imagem não é válida.')
     params = {'overwrite': 'false', 'public_id': public_id, 'timestamp': str(int(time.time()))}
     canonical = '&'.join(f'{key}={params[key]}' for key in sorted(params))
@@ -191,6 +193,17 @@ async def upload_profile_banner_image(*, owner_id: int, content: bytes, mime: st
         raise APIError('Entre na sua conta antes de enviar um banner.')
     return await _upload_managed_image(flag='CLOUDINARY_PROFILE_IMAGES_ENABLED',
         public_id=f'codeboxd/banners/u{owner_id}/{uuid.uuid4().hex}', content=content, mime=mime)
+
+
+async def upload_message_image(*, owner_id: int, content: bytes, mime: str) -> CloudinaryImage:
+    """Foto de mensagem privada: namespace do remetente, ligada pela flag dos posts.
+
+    O Xano só aceita a URL resultante se ela estiver em codeboxd/messages/u{remetente}.
+    """
+    if type(owner_id) is not int or owner_id <= 0:
+        raise APIError('Entre na sua conta antes de enviar uma foto.')
+    return await _upload_managed_image(flag='CLOUDINARY_UPLOADS_ENABLED',
+        public_id=f'codeboxd/messages/u{owner_id}/{uuid.uuid4().hex}', content=content, mime=mime)
 
 
 async def upload_manual_cover(*, admin_id: int, content: bytes, mime: str) -> CloudinaryImage:

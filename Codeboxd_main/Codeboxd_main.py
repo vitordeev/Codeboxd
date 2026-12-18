@@ -35,24 +35,32 @@ app = rx.App(head_components=HEAD_COMPONENTS, html_lang="pt-BR")
 app.register_lifespan_task(catalog_connection_pool)
 app.register_lifespan_task(api_connection_pool)
 app.add_page(discovery_page, route="/", on_load=SocialState.visit('home'))
+# load_relations: bloqueios (e seguir, quando o menu da foto precisa) para o menu
+# de ações da foto de perfil (bloquear-membros-menu-perfil, 18/12/2026).
 app.add_page(login_page, route="/login")
 app.add_page(admin_login_page, route="/admin/login", title="Acesso administrativo | Codeboxd",
              on_load=AuthState.guard_admin_login)
 app.add_page(signup_page, route="/cadastro")
 app.add_page(password_reset_page, route="/redefinir-senha",
              on_load=AuthState.enter_password_reset_page)
-app.add_page(profile_page, route="/perfil/[profile_id]", on_load=SocialState.visit('profile'))
-app.add_page(profile_page, route="/conta", on_load=SocialState.visit('profile'))
+app.add_page(profile_page, route="/perfil/[profile_id]",
+             on_load=[SocialState.visit('profile'), SocialState.load_relations(False)])
+app.add_page(profile_page, route="/conta",
+             on_load=[SocialState.visit('profile'), SocialState.load_relations(False)])
 app.add_page(media_page, route="/obra/[media_id]", on_load=SocialState.visit('media'))
 app.add_page(media_page, route="/obra", on_load=SocialState.visit('external'))
 app.add_page(library_page, route="/biblioteca", on_load=SocialState.visit('library'))
-app.add_page(community_page, route="/comunidade", on_load=SocialState.visit('community'))
-app.add_page(feed_page, route="/feed", on_load=SocialState.visit('feed'))
+app.add_page(community_page, route="/comunidade",
+             on_load=[SocialState.visit('community'), SocialState.load_relations(False)])
+app.add_page(feed_page, route="/feed",
+             on_load=[SocialState.visit('feed'), SocialState.load_relations(True)])
 app.add_page(lists_page, route="/listas", on_load=SocialState.visit('lists'))
-app.add_page(inbox_page, route="/mensagens", on_load=MessagesState.load_inbox,
+app.add_page(inbox_page, route="/mensagens",
+             on_load=[MessagesState.load_inbox, SocialState.load_relations(True)],
              title="Mensagens | Codeboxd")
 app.add_page(conversation_page, route="/mensagens/[conversa_id]",
-             on_load=[MessagesState.load_conversation, MessagesState.load_inbox],
+             on_load=[MessagesState.load_conversation, MessagesState.load_inbox,
+                      SocialState.load_relations(True)],
              title="Conversa | Codeboxd")
 app.add_page(protected_admin, route="/admin", on_load=AdminState.load_dashboard)
 app.add_page(admin_users_page, route="/admin/users", on_load=AdminState.guard_users_page,

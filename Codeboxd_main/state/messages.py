@@ -6,6 +6,8 @@ são apagados, e respostas que chegam depois disso são descartadas.
 """
 import hashlib
 import math
+import os
+from pathlib import Path
 import time
 
 import reflex as rx
@@ -13,6 +15,7 @@ import reflex as rx
 from .session import SessionState
 from ..services import messages as api
 from ..services.api import APIError
+from ..services.cloudinary_uploads import MAX_BYTES as MAX_IMAGE_BYTES, MIMES, upload_message_image
 
 EMPTY_CONVERSATION = {
     'id': '', 'other_user_id': '', 'other_status': 'active', 'other_display_name': '',
@@ -24,8 +27,30 @@ BLOCKED_REASONS = {
     'not_mutual': 'Vocês não se seguem mutuamente. O histórico continua disponível, mas novas mensagens estão bloqueadas.',
     'not_found': 'Este membro não está mais disponível.',
 }
+MESSAGE_IMAGE_UPLOAD = 'message_image_upload'
 SCROLL_TO_END = ("(() => { const e = document.getElementById('message-history');"
                  " if (e) e.scrollTop = e.scrollHeight; })()")
+
+
+def message_images_enabled() -> bool:
+    """Fotos em mensagens usam a mesma flag das fotos de posts (sem configuração nova)."""
+    return os.getenv('CLOUDINARY_UPLOADS_ENABLED', 'false').strip().lower() == 'true'
+
+
+def _image_kind(content: bytes) -> str:
+    """Tipo real pela assinatura dos bytes, nunca pela extensão informada."""
+    for mime, (_extension, signatures) in MIMES.items():
+        if any(content.startswith(signature) for signature in signatures):
+            if mime == 'image/webp' and content[8:12] != b'WEBP':
+                return ''
+            return mime
+    return ''
+
+
+def _size_label(size: int) -> str:
+    if size >= 1024 * 1024:
+        return f'{size / (1024 * 1024):.1f} MB'.replace('.', ',')
+    return f'{max(1, round(size / 1024))} KB'
 
 
 class MessagesState(SessionState):
@@ -50,6 +75,10 @@ class MessagesState(SessionState):
     send_error: str = ''
     send_status: str = ''
 
+    # Foto anexada ao compositor: bytes só em memória até o envio.
+    message_image_name: str = ''
+    message_image_size: str = ''
+
     opening_user: str = ''
     open_error: str = ''
     open_error_user: str = ''
@@ -70,6 +99,11 @@ class MessagesState(SessionState):
     # Operação ainda não confirmada por conversa: {'key': ..., 'body': ...}.
     _pending: dict[str, dict[str, str]] = {}
     _send_retry_at: float = 0.0
+    _message_image_content: bytes = b''
+    _message_image_mime: str = ''
+    _message_image_digest: str = ''
+    # Foto já hospedada para o anexo atual: {'url', 'width', 'height'}.
+    _message_image_uploaded: dict[str, str] = {}
     _report_retry_at: float = 0.0
 
     # ----- vars derivadas -------------------------------------------------
@@ -80,6 +114,14 @@ class MessagesState(SessionState):
     @rx.var
     def show_counter(self) -> bool:
         return len(self.draft) >= api.COUNTER_THRESHOLD
+
+    @rx.var(cache=False)
+    def images_enabled(self) -> bool:
+        return message_images_enabled()
+
+    @rx.var
+    def has_attachment(self) -> bool:
+        return self.message_image_name != ''
 
     @rx.var
     def can_send(self) -> bool:
@@ -110,6 +152,7 @@ class MessagesState(SessionState):
         self._cursor_ts = 0; self._cursor_id = 0
         self.draft = ''; self.sending = False; self.send_error = ''; self.send_status = ''
         self._drafts = {}; self._pending = {}; self._send_retry_at = 0.0
+        self._discard_message_image()
         self.opening_user = ''; self.open_error = ''; self.open_error_user = ''
         self._reset_message_report()
         self.message_report_notice = ''; self._report_retry_at = 0.0
@@ -217,7 +260,7 @@ class MessagesState(SessionState):
             if self.conversation.get('id') != conversation_id:
                 return
             current = dict(self.conversation)
-        updated = {**current, 'last_message_preview': api.preview(message['body']),
+        updated = {**current, 'last_message_preview': api.preview(message['body'], bool(message.get('image_url'))),
                    'last_activity_at': message['created_at'], 'time_label': message['time_label']}
         self.inbox = [updated, *[row for row in self.inbox if row['id'] != conversation_id]]
 
@@ -235,6 +278,8 @@ class MessagesState(SessionState):
         # O rascunho de cada conversa fica guardado enquanto a sessão durar.
         self.draft = self._drafts.get(conversation_id, '')
         self.sending = False; self.send_error = ''; self.send_status = ''
+        # A foto escolhida pertence à conversa aberta; trocar de conversa a descarta.
+        self._discard_message_image()
         self._reset_message_report()
 
     @rx.event
@@ -355,21 +400,65 @@ class MessagesState(SessionState):
             self.draft = form['body'][:api.MAX_BODY_CHARS + 500]
             self._drafts = {**self._drafts, conversation_id: self.draft}
         body = api.normalize_body(self.draft)
-        problem = api.body_error(body)
+        content, mime = self._message_image_content, self._message_image_mime
+        digest = self._message_image_digest if content else ''
+        problem = api.body_error(body, bool(content))
         if problem:
             self.send_error = problem
             return
+        if content and not message_images_enabled():
+            self.send_error = 'O envio de fotos não está disponível agora. Remova a foto para enviar só o texto.'
+            return
         pending = self._pending.get(conversation_id)
-        # Repetir o mesmo texto reaproveita a chave original; texto novo é outra operação.
-        key = pending['key'] if pending and pending.get('body') == body else api.new_operation_key()
-        self._pending = {**self._pending, conversation_id: {'key': key, 'body': body}}
+        # Repetir o mesmo texto e a mesma foto reaproveita a chave original; qualquer
+        # mudança é outra operação.
+        same = bool(pending) and pending.get('body') == body and pending.get('digest', '') == digest
+        key = pending['key'] if same else api.new_operation_key()
+        entry = {'key': key, 'body': body, 'digest': digest}
+        # A foto já hospedada é reaproveitada: nunca sobe duas vezes para a mesma tentativa.
+        uploaded = dict(self._message_image_uploaded) if content else {}
+        if content and not uploaded and same and pending.get('image_url'):
+            uploaded = {name: pending[name] for name in ('url', 'width', 'height') if name in pending}
+            uploaded['url'] = pending['image_url']
+        if uploaded:
+            entry.update(image_url=uploaded['url'], width=uploaded.get('width', ''),
+                         height=uploaded.get('height', ''))
+        self._pending = {**self._pending, conversation_id: entry}
         self.sending = True
         self.send_error = ''
-        self.send_status = 'Enviando…'
+        self.send_status = 'Enviando foto…' if content and not uploaded else 'Enviando…'
         yield
         snapshot = self._snapshot()
+        if content and not uploaded:
+            try:
+                image = await upload_message_image(owner_id=self.user_id, content=content, mime=mime)
+            except APIError as exc:
+                if not self._still(snapshot):
+                    return
+                if self.active_conversation_id == conversation_id:
+                    self.sending = False
+                    self.send_status = ''
+                    self.send_error = (str(exc) or 'Não foi possível enviar a foto.') + ' Sua mensagem foi mantida.'
+                return
+            if not self._still(snapshot):
+                return
+            uploaded = {'url': image.secure_url, 'width': str(image.width), 'height': str(image.height)}
+            if self._message_image_digest == digest:
+                self._message_image_uploaded = uploaded
+            if self._pending.get(conversation_id, {}).get('key') == key:
+                self._pending = {**self._pending, conversation_id: {
+                    **self._pending[conversation_id], 'image_url': uploaded['url'],
+                    'width': uploaded['width'], 'height': uploaded['height']}}
+            if self.active_conversation_id == conversation_id:
+                self.send_status = 'Enviando…'
+        image_payload = None
+        if uploaded:
+            image_payload = {'url': uploaded['url'], 'width': int(uploaded.get('width') or 0),
+                             'height': int(uploaded.get('height') or 0)}
         try:
-            message = await api.send_message(self._token(), int(conversation_id), body, key, self.user_id)
+            extra = {'image': image_payload} if image_payload else {}
+            message = await api.send_message(self._token(), int(conversation_id), body, key, self.user_id,
+                                             **extra)
         except APIError as exc:
             if not self._still(snapshot):
                 return
@@ -385,7 +474,7 @@ class MessagesState(SessionState):
             return
         if not self._still(snapshot):
             return
-        self._confirm_sent(conversation_id, key, body, message)
+        self._confirm_sent(conversation_id, key, body, message, digest)
         if self.active_conversation_id == conversation_id:
             self.sending = False
             self.send_status = 'Mensagem enviada.'
@@ -410,15 +499,18 @@ class MessagesState(SessionState):
         if exc.status in (400, 409, 422):
             # Recusa definitiva: a próxima tentativa será uma nova operação.
             self._drop_pending(conversation_id, key)
-            return ('A mensagem não foi aceita. Confira o texto (de 1 a 2000 caracteres); '
+            return ('A mensagem não foi aceita. Confira o texto (até 2000 caracteres) e a foto; '
                     'seu rascunho foi mantido.')
         # Erro de rede, tempo esgotado ou falha do serviço: o envio pode ter
         # sido registrado. A chave fica guardada para repetir sem duplicar.
         return ('Não foi possível confirmar o envio. Seu rascunho foi mantido; tente novamente '
                 'e a mensagem não será duplicada.')
 
-    def _confirm_sent(self, conversation_id: str, key: str, body: str, message: dict[str, str]):
+    def _confirm_sent(self, conversation_id: str, key: str, body: str, message: dict[str, str],
+                      digest: str = ''):
         self._drop_pending(conversation_id, key)
+        if digest and self._message_image_digest == digest and self.active_conversation_id == conversation_id:
+            self._discard_message_image()
         if api.normalize_body(self._drafts.get(conversation_id, '')) == body:
             self._drafts = {k: v for k, v in self._drafts.items() if k != conversation_id}
             if self.active_conversation_id == conversation_id:
@@ -427,6 +519,50 @@ class MessagesState(SessionState):
             self.messages = api.merge_messages(self.messages, [message])
             self.send_error = ''
         self._touch_inbox(conversation_id, message)
+
+    # ----- foto anexada ---------------------------------------------------
+    def _discard_message_image(self):
+        self._message_image_content = b''; self._message_image_mime = ''
+        self._message_image_digest = ''; self._message_image_uploaded = {}
+        self.message_image_name = ''; self.message_image_size = ''
+
+    @rx.event
+    async def stage_message_image(self, files: list[rx.UploadFile]):
+        """Valida a foto e a guarda em memória; o envio ao Cloudinary acontece ao enviar."""
+        clear = rx.clear_selected_files(MESSAGE_IMAGE_UPLOAD)
+        if self.sending or not self.active_conversation_id:
+            return clear
+        self._sync_owner()
+        if self.user_id <= 0 or not self._token():
+            return self._lose_session()
+        if not message_images_enabled():
+            self.send_error = 'O envio de fotos não está disponível agora.'
+            return clear
+        if self.conversation.get('can_send') != 'true':
+            self.send_error = self.blocked_notice or 'Não é possível enviar mensagens nesta conversa.'
+            return clear
+        if len(files) != 1:
+            self.send_error = 'Escolha uma foto por mensagem.'
+            return clear
+        content = await files[0].read()
+        mime = _image_kind(content) if isinstance(content, bytes) else ''
+        if not mime or not 0 < len(content) <= MAX_IMAGE_BYTES:
+            self.send_error = 'Envie uma foto PNG, JPG, WEBP ou GIF de até 5 MB.'
+            return clear
+        self._discard_message_image()
+        name = Path(str(getattr(files[0], 'name', '') or getattr(files[0], 'filename', '') or '')).name
+        self._message_image_content = content
+        self._message_image_mime = mime
+        self._message_image_digest = hashlib.sha256(content).hexdigest()
+        self.message_image_name = name[:80] or 'foto.' + MIMES[mime][0]
+        self.message_image_size = _size_label(len(content))
+        self.send_error = ''
+        return clear
+
+    @rx.event
+    def remove_message_image(self):
+        if not self.sending:
+            self._discard_message_image()
 
     # ----- iniciar a partir do perfil -------------------------------------
     @rx.event

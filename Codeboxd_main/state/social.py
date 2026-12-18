@@ -16,6 +16,7 @@ from typing import TypedDict
 import reflex as rx
 from reflex.constants import Endpoint
 from .session import SessionState
+from .messages import MessagesState
 from ..services import catalog
 from ..services.api import APIError, base_url, request, rows
 from ..services.uploads import upload_file
@@ -239,6 +240,15 @@ class SocialState(SessionState):
     following_ids: list[str] = []
     following_pending: list[str] = []
     _follow_generation: int = 0
+    # Bloqueio de membros e menu da foto de perfil (bloquear-membros-menu-perfil, 18/12/2026).
+    blocked_ids: list[str] = []
+    block_pending: list[str] = []
+    block_confirm_user: str = ''
+    block_confirm_name: str = ''
+    block_confirm_action: str = ''
+    block_error: str = ''
+    profile_menu_key: str = ''
+    _block_generation: int = 0
     posts: list[dict[str,str]] = []
     feed_error: str = ''
     feed_warning: str = ''
@@ -609,6 +619,8 @@ class SocialState(SessionState):
         self._list_status_generation+=1; self._follow_generation+=1; self._feed_generation+=1
         self.selected_list_status=''; self.list_status_error=''; self.list_status_loading=False
         self.following_pending=[]; self.feed_error=''; self.feed_warning=''; self.feed_loading=False
+        self._block_generation+=1; self.blocked_ids=[]; self.block_pending=[]; self.profile_menu_key=''
+        self._close_block_confirm()
         self._library_generation+=1
         self._library_cursor=0; self._library_owner=''; self._library_retry_at=0.0
         self.library_loading=False; self.library_has_more=False; self.library_error=''
@@ -1900,6 +1912,8 @@ class SocialState(SessionState):
             self.notice='Escolha um perfil válido.'; return
         if uid in self.following_pending: return
         if uid==str(self.user_id): self.notice='Este é o seu perfil.'; return
+        if uid in self.blocked_ids and uid not in self.following_ids:
+            self.notice='Você bloqueou este membro. Desbloqueie para voltar a segui-lo.'; return
         stamp=self._route_stamp(); owner=self.user_id
         self.following_pending=[*self.following_pending,uid]
         yield
@@ -1934,6 +1948,136 @@ class SocialState(SessionState):
         finally:
             self._follow_generation+=1
             self.following_pending=[item for item in self.following_pending if item!=uid]
+
+    # ----- bloqueio e menu da foto de perfil --------------------------------
+    @staticmethod
+    def _member_id(uid) -> str:
+        if isinstance(uid,bool): return ''
+        text=str(uid if uid is not None else '').strip()
+        return str(int(text)) if text.isdigit() and int(text)>0 else ''
+
+    @rx.event
+    async def load_relations(self, include_following: bool = False):
+        """Carrega quem a sessão bloqueou (e, se pedido, quem ela segue) para o menu da foto."""
+        await self._validate_navigation_session()
+        owner=self.user_id; token=self._token()
+        if owner<=0 or not token:
+            self.blocked_ids=[]; return
+        block_generation=self._block_generation; follow_generation=self._follow_generation
+        def current():
+            return owner==self.user_id and token==self._token()
+        try:
+            data=await self._call('GET','/blocks',paginate=False)
+        except APIError as exc:
+            if not current(): return
+            if exc.status==401: self._failure(exc); return
+            # Rota ainda não publicada (404) ou falha transitória: mantém o estado
+            # atual; o Xano continua recusando ações proibidas pelo bloqueio.
+            data=None
+        if (current() and block_generation==self._block_generation and isinstance(data,dict)
+                and isinstance(data.get('blocked_ids'),list)):
+            ids=[self._member_id(i) for i in data['blocked_ids']]
+            self.blocked_ids=list(dict.fromkeys(i for i in ids if i))
+        if not include_following or not current(): return
+        try:
+            profile=await self._call('GET',f'/profiles/{owner}')
+        except APIError as exc:
+            if current() and exc.status==401: self._failure(exc)
+            return
+        if (current() and follow_generation==self._follow_generation and isinstance(profile,dict)
+                and isinstance(profile.get('following'),list)):
+            self.following_ids=[str(f['followed_id']) for f in rows(profile['following'])
+                                if isinstance(f,dict) and self._member_id(f.get('followed_id'))]
+
+    @rx.event
+    def open_profile_menu(self, key: str):
+        self.profile_menu_key=str(key or '')[:120]
+
+    @rx.event
+    def set_profile_menu(self, key: str, opened: bool):
+        key=str(key or '')[:120]
+        if opened is True: self.profile_menu_key=key
+        elif self.profile_menu_key==key: self.profile_menu_key=''
+
+    @rx.event
+    def close_profile_menu(self):
+        self.profile_menu_key=''
+
+    def _close_block_confirm(self):
+        self.block_confirm_user=''; self.block_confirm_name=''; self.block_confirm_action=''; self.block_error=''
+
+    @rx.event
+    def ask_block(self, uid: str, name: str = ''):
+        """Abre a confirmação de bloquear ou desbloquear, conforme o estado atual."""
+        uid=self._member_id(uid)
+        self.profile_menu_key=''
+        if not uid:
+            self.notice='Escolha um perfil válido.'; return
+        if self.user_id<=0 or not self._token():
+            return rx.redirect('/login')
+        if uid==str(self.user_id):
+            self.notice='Você não pode bloquear a si mesmo.'; return
+        if uid in self.block_pending: return
+        self.block_confirm_user=uid
+        self.block_confirm_name=str(name or '').strip()[:80] or 'este membro'
+        self.block_confirm_action='unblock' if uid in self.blocked_ids else 'block'
+        self.block_error=''
+
+    @rx.event
+    def set_block_confirm_open(self, opened: bool):
+        if not opened and self.block_confirm_user not in self.block_pending:
+            self._close_block_confirm()
+
+    @rx.event
+    async def confirm_block(self):
+        uid=self._member_id(self.block_confirm_user); action=self.block_confirm_action
+        if not uid or action not in ('block','unblock') or uid==str(self.user_id):
+            self._close_block_confirm(); return
+        if uid in self.block_pending: return
+        owner=self.user_id
+        self.block_pending=[*self.block_pending,uid]; self.block_error=''
+        yield
+        def current():
+            return owner==self.user_id and owner>0
+        try:
+            if not await self._require_user():
+                self._close_block_confirm()
+                yield rx.redirect('/login'); return
+            if not current(): return
+            self._block_generation+=1; self._follow_generation+=1
+            method='PUT' if action=='block' else 'DELETE'
+            result=await self._call(method,f'/blocks/{uid}')
+            if not current(): return
+            expected=action=='block'
+            if not (isinstance(result,dict) and str(result.get('blocked_id'))==uid
+                    and type(result.get('blocked')) is bool and result['blocked'] is expected):
+                raise APIError('Não foi possível confirmar o bloqueio. Atualize a página.')
+            ids=[i for i in self.blocked_ids if i!=uid]
+            if expected:
+                self.blocked_ids=[*ids,uid]
+                # O Xano desfez o seguir nos dois sentidos na mesma transação.
+                self.following_ids=[i for i in self.following_ids if i!=uid]
+                self.notice='Membro bloqueado. Vocês deixaram de se seguir e não podem trocar mensagens.'
+            else:
+                self.blocked_ids=ids
+                self.notice='Membro desbloqueado. O seguir anterior não é restaurado automaticamente.'
+            self._close_block_confirm()
+            path=self.router.url.path.rstrip('/')
+            if path=='/mensagens' or path.startswith('/mensagens/'):
+                yield MessagesState.load_inbox
+                if path!='/mensagens': yield MessagesState.refresh_conversation
+            elif path==f'/perfil/{uid}':
+                yield SocialState.visit('profile')
+        except APIError as exc:
+            if not current(): return
+            if exc.status==401:
+                self._close_block_confirm(); self._failure(exc)
+                yield rx.redirect('/login'); return
+            self.block_error={403:'Operação não permitida.',404:'Membro não encontrado.',
+                              400:'Você não pode bloquear a si mesmo.'}.get(exc.status,str(exc) or 'Não foi possível atualizar o bloqueio.')
+        finally:
+            self._block_generation+=1; self._follow_generation+=1
+            self.block_pending=[i for i in self.block_pending if i!=uid]
 
     async def _refresh_posts(self):
         stamp=self._route_stamp()

@@ -1,5 +1,7 @@
-// Mensagem de texto de uma conversa privada. identity_key =
-// "<conversation_id>:<sender_id>:<operation_key>" torna o envio idempotente.
+// Mensagem de uma conversa privada: texto, foto ou foto com legenda.
+// identity_key = "<conversation_id>:<sender_id>:<operation_key>" torna o envio
+// idempotente. A foto (opcional) é uma URL Cloudinary do namespace
+// codeboxd/messages/u{sender_id}; linhas antigas ficam sem imagem.
 table private_message {
   auth = false
   schema {
@@ -7,7 +9,10 @@ table private_message {
     timestamp created_at?=now
     int conversation_id { table = "conversation" }
     int sender_id { table = "user" }
-    text body filters=min:1|max:2000
+    text body? filters=max:2000
+    text image_url? filters=trim|max:500
+    int image_width?=0 filters=min:0
+    int image_height?=0 filters=min:0
     text operation_key filters=trim|min:16|max:64
     text identity_key filters=trim|min:5|max:160
   }
