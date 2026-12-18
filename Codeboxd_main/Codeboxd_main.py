@@ -51,7 +51,8 @@ app.add_page(feed_page, route="/feed", on_load=SocialState.visit('feed'))
 app.add_page(lists_page, route="/listas", on_load=SocialState.visit('lists'))
 app.add_page(inbox_page, route="/mensagens", on_load=MessagesState.load_inbox,
              title="Mensagens | Codeboxd")
-app.add_page(conversation_page, route="/mensagens/[conversa_id]", on_load=MessagesState.load_conversation,
+app.add_page(conversation_page, route="/mensagens/[conversa_id]",
+             on_load=[MessagesState.load_conversation, MessagesState.load_inbox],
              title="Conversa | Codeboxd")
 app.add_page(protected_admin, route="/admin", on_load=AdminState.load_dashboard)
 app.add_page(admin_users_page, route="/admin/users", on_load=AdminState.guard_users_page,

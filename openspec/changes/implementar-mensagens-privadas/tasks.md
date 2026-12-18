@@ -43,6 +43,7 @@
 - [x] 2.16 Conciliar a mensagem confirmada com o histórico e a prévia da caixa de entrada sem linhas duplicadas.
 - [x] 2.17 Limpar caixa de entrada, histórico e rascunhos na troca ou perda de sessão. Descartar respostas que chegarem após trocar de sessão ou conversa.
 - [ ] 2.18 Conferir layout em desktop e celular, textos longos sem overflow, ordem de foco e rótulos de acessibilidade.
+- [x] 2.21 A pedido do usuário (18/12/2026), dar às mensagens o layout de app de conversa: lista à esquerda e conversa à direita no computador, uma tela por vez no celular com botão de voltar, balões com hora, cabeçalho com foto e nome, campo de digitar fixo com botão de enviar; cores do Codeboxd, sem copiar a identidade visual de outro app. 18/12/2026: navegador headless com a conta do usuário em 1440×900 e 390×844 — lista e conversa renderizadas, lista oculta na conversa no celular, sem rolagem horizontal, sem erro de página; testes de mensagens 51 OK.
 
   18/12/2026 — `services/messages.py`, `state/messages.py` (`MessagesState`), `pages/messages.py`, rotas
   `/mensagens` e `/mensagens/[conversa_id]`, link "Mensagens" na navegação autenticada, "Enviar mensagem" no
