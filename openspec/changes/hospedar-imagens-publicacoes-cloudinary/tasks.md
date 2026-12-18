@@ -78,7 +78,7 @@ validar o conjunto; aprovação documental não autoriza seus passos remotos.
 - [ ] 2.2.2 Validar no navegador posts mistos/legados e externos, ausência de imagem, edição/substituição/remoção, foco/rascunho e feedback em 390/1440px; verificar imagem recuperada após nova sessão e rollback de uploads, distinguindo frontend, API e CDN.
 - [ ] 2.2.3 Revisar cotas e pendências duráveis, confirmar limpeza autorizada/retidos, obter aprovação específica de ativação e aplicar flags somente após critérios completos; testar rollback preservando leitura/journal, revisar diff e validar esta change antes de recomendar conclusão.
 
-- [ ] 2.1.10 Publicar e validar em leitura independente o endpoint administrativo de candidatos de reconciliação e as versões atualizadas dos contratos de claim/result na branch Xano aprovada. **Pendente por restrição explícita:** nenhum contrato foi publicado nesta etapa.
+- [x] 2.1.10 Publicar e validar em leitura independente o endpoint administrativo de candidatos de reconciliação e as versões atualizadas dos contratos de claim/result na branch Xano aprovada. **Pendente por restrição explícita:** nenhum contrato foi publicado nesta etapa. **17/12/2026: publicado e lido de volta** em [registrar-pacote-publicacao-xano-cloudinary](../registrar-pacote-publicacao-xano-cloudinary/validation/publicacao-xano-2026-12-17.md).
 
 ## Workflow follow-up
 

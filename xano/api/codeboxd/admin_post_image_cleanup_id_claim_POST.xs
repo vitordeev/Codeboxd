@@ -71,7 +71,7 @@ query "admin/post-image-cleanup/{id}/claim" verb=POST {
               error = "A retenção ou os metadados do asset ainda não permitem limpeza."
             }
           }
-          if ($input.cleanup_kind == "reconciliation") {
+          elseif ($input.cleanup_kind == "reconciliation") {
             precondition (($input.source_state == "reconciliation_required" || $input.source_state == "cleanup_claimed") && $input.updated_at == $asset.updated_at && $asset.updated_at <= (now|add_secs_to_timestamp:-86400)) {
               error_type = "inputerror"
               error = "A reserva ainda não atingiu a janela segura de reconciliação."

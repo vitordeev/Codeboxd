@@ -59,7 +59,7 @@ query "admin/post-image-cleanup/{id}/result" verb=POST {
             var.update $next_state { value = "deleted" }
             var.update $next_code { value = "cleanup_ok:" ~ $input.approval_sha256 }
           }
-          if ($input.result == "absent") {
+          elseif ($input.result == "absent") {
             var.update $next_state { value = "deleted" }
             var.update $next_code { value = "cleanup_absent:" ~ $input.approval_sha256 }
           }
