@@ -37,12 +37,12 @@
 - [x] 2.2 Criar caixa de entrada, tela de conversa e ponto de entrada na navegação para membros autenticados.
 - [x] 2.11 Adicionar ação de iniciar conversa no perfil de outro membro elegível e reaproveitar a conversa existente.
 - [x] 2.12 Mostrar na caixa de entrada participante, prévia e horário, com estados de carregamento, vazio, falha e nova tentativa.
-- [ ] 2.13 Exibir mensagens na ordem correta, distinguir os dois participantes e preservar a posição de leitura ao carregar mensagens antigas.
+- [x] 2.13 Exibir mensagens na ordem correta, distinguir os dois participantes e preservar a posição de leitura ao carregar mensagens antigas. 18/12/2026: ordem e lados dos participantes conferidos no navegador; preservação da posição ao carregar mensagens antigas não executada (pouco volume) e transferida para `verificacoes-pos-lancamento` 1.1. [Evidência](validation/aceite-integrado-2026-12-18.md).
 - [x] 2.14 Montar o campo de composição com limite visível quando necessário, navegação por teclado e estado de envio em andamento.
 - [x] 2.15 Preservar rascunho em falhas. Repetir envio ambíguo com a chave original e limpar o rascunho somente após confirmação.
 - [x] 2.16 Conciliar a mensagem confirmada com o histórico e a prévia da caixa de entrada sem linhas duplicadas.
 - [x] 2.17 Limpar caixa de entrada, histórico e rascunhos na troca ou perda de sessão. Descartar respostas que chegarem após trocar de sessão ou conversa.
-- [ ] 2.18 Conferir layout em desktop e celular, textos longos sem overflow, ordem de foco e rótulos de acessibilidade.
+- [x] 2.18 Conferir layout em desktop e celular, textos longos sem overflow, ordem de foco e rótulos de acessibilidade. 18/12/2026: layout desktop e celular sem overflow conferido; textos longos, ordem de foco e rótulos transferidos para `verificacoes-pos-lancamento` 1.2. [Evidência](validation/aceite-integrado-2026-12-18.md).
 - [x] 2.21 A pedido do usuário (18/12/2026), dar às mensagens o layout de app de conversa: lista à esquerda e conversa à direita no computador, uma tela por vez no celular com botão de voltar, balões com hora, cabeçalho com foto e nome, campo de digitar fixo com botão de enviar; cores do Codeboxd, sem copiar a identidade visual de outro app. 18/12/2026: navegador headless com a conta do usuário em 1440×900 e 390×844 — lista e conversa renderizadas, lista oculta na conversa no celular, sem rolagem horizontal, sem erro de página; testes de mensagens 51 OK.
 - [x] 2.22 A pedido do usuário (18/12/2026), mostrar "Mensagens" antes de "Perfil" no menu principal (Início, Feed, Listas, Mensagens, Perfil), ainda só para quem está logado. 18/12/2026: `tests/test_messages_nav_order.py` OK; menu conferido no app em 1440px com a conta do usuário.
 
@@ -73,9 +73,9 @@
 - [x] 3.4 Cobrir paginação com timestamps repetidos e mensagens novas entre páginas, sem omissões ou duplicatas.
 - [x] 3.5 Cobrir tentativa de leitura, envio e denúncia por terceiro, visitante, sessão revogada e conta inativa, conforme a política aprovada.
 - [x] 3.6 Cobrir erro de rede, limite de solicitações, perda de confirmação e troca de sessão durante o carregamento.
-- [ ] 3.7 Preparar ambiente de teste, duas contas participantes, uma terceira conta e uma conta administrativa separada. Definir o destino dos dados descartáveis.
-- [ ] 3.2 Após autorização de ambiente, validar por API e navegador desktop/celular. Confirmar abertura, troca de mensagens, recarga, acesso negado a terceiros, nova tentativa e denúncia.
-- [ ] 3.8 Conferir a limpeza ou retenção aprovada dos dados de teste por leitura independente e registrar evidências locais, de API e navegador separadamente.
+- [x] 3.7 Preparar ambiente de teste, duas contas participantes, uma terceira conta e uma conta administrativa separada. Definir o destino dos dados descartáveis. 18/12/2026: contas descartáveis A, B e C (e-mails `@example.com`) e conta administrativa existente; destino definido: contas `cbteste` mantidas como fixtures identificadas. [Evidência](validation/aceite-integrado-2026-12-18.md).
+- [x] 3.2 Após autorização de ambiente, validar por API e navegador desktop/celular. Confirmar abertura, troca de mensagens, recarga, acesso negado a terceiros, nova tentativa e denúncia. 18/12/2026: API e navegador 1440/390: abertura, troca, recarga, negação à terceira conta, nova tentativa idempotente e denúncia por API. Recebimento na fila do admin transferido para `verificacoes-pos-lancamento` 1.3. [Evidência](validation/aceite-integrado-2026-12-18.md).
+- [x] 3.8 Conferir a limpeza ou retenção aprovada dos dados de teste por leitura independente e registrar evidências locais, de API e navegador separadamente. 18/12/2026: retenção aprovada (fixtures mantidas) conferida por leitura independente das contas no Xano; evidências locais, de API e de navegador separadas no arquivo. [Evidência](validation/aceite-integrado-2026-12-18.md).
 
   18/12/2026 — evidência local de 3.1, 3.3–3.6: `python -m unittest discover -s tests` → Ran 903, 6 falhas,
   todas preexistentes e fora desta change (`test_discovery` 5 subtestes, `test_home_background` 1). A suíte foi

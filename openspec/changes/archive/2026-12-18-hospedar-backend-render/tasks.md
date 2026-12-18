@@ -6,4 +6,4 @@
 
 ## 2. Publicação
 
-- [ ] 2.1 Com o serviço criado pelo usuário no Render, confirmar `/ping` 200 na URL pública e registrar a URL do backend para `preparar-deploy-netlify` 3.2.
+- [x] 2.1 Com o serviço criado pelo usuário no Render, confirmar `/ping` 200 na URL pública e registrar a URL do backend para `preparar-deploy-netlify` 3.2. 18/12/2026: `https://codeboxd-backend.onrender.com/ping` 200 `"pong"`; WebSocket aceito só da origem Netlify. [Evidência](validation/publicacao-render-2026-12-18.md).

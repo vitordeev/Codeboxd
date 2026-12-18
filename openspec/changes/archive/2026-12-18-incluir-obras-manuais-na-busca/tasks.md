@@ -13,9 +13,9 @@
 
 ## 3. Aceite e integração
 
-- [ ] 3.1 Validar comportamento para obra manual fora da primeira página, identidade duplicada, obra oculta e falha parcial de provedor/Xano; registrar comandos, resultados e limites.
-- [ ] 3.2 Confirmar o destino Xano, preparar prévia limitada ao endpoint `GET /media` e solicitar aprovação específica antes de publicar; ler o contrato publicado de volta.
-- [ ] 3.3 Confirmar na página inicial, em navegador, que a obra manual “homi arania” aparece ao pesquisar seu título e abre pelo ID interno.
+- [x] 3.1 Validar comportamento para obra manual fora da primeira página, identidade duplicada, obra oculta e falha parcial de provedor/Xano; registrar comandos, resultados e limites. 18/12/2026: concluído. [Evidência](validation/publicacao-aceite-2026-12-18.md).
+- [x] 3.2 Confirmar o destino Xano, preparar prévia limitada ao endpoint `GET /media` e solicitar aprovação específica antes de publicar; ler o contrato publicado de volta. 18/12/2026: concluído. [Evidência](validation/publicacao-aceite-2026-12-18.md).
+- [x] 3.3 Confirmar na página inicial, em navegador, que a obra manual “homi arania” aparece ao pesquisar seu título e abre pelo ID interno. 18/12/2026: concluído. [Evidência](validation/publicacao-aceite-2026-12-18.md).
 - [x] 3.4 Executar `openspec validate incluir-obras-manuais-na-busca --type change` e revisar o diff final.
 
 ## Evidências e limites
