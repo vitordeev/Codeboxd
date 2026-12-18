@@ -12,6 +12,7 @@ from .state.social import SocialState
 from .services.catalog import catalog_connection_pool
 from .services.api import api_connection_pool
 from .pages.messages import inbox_page, conversation_page
+from .pages.legal import terms_page, privacy_page
 from .state.messages import MessagesState
 from .pages.social import discovery_page, media_page, library_page, community_page, profile_page, feed_page, lists_page
 
@@ -41,6 +42,8 @@ app.add_page(login_page, route="/login")
 app.add_page(admin_login_page, route="/admin/login", title="Acesso administrativo | Codeboxd",
              on_load=AuthState.guard_admin_login)
 app.add_page(signup_page, route="/cadastro")
+app.add_page(terms_page, route="/termos", title="Termos de Uso | Codeboxd")
+app.add_page(privacy_page, route="/privacidade", title="Política de Privacidade | Codeboxd")
 app.add_page(password_reset_page, route="/redefinir-senha",
              on_load=AuthState.enter_password_reset_page)
 app.add_page(profile_page, route="/perfil/[profile_id]",

@@ -150,7 +150,9 @@ def shell(title, subtitle, *children):
             rx.fragment(*children),
             class_name='site-main space-y-8'),
         rx.el.footer(rx.el.p('Codeboxd · Suas histórias, sua comunidade.'),
-            rx.el.div(rx.el.a('Biblioteca', href='/biblioteca'), rx.el.a('Comunidade', href='/comunidade'), class_name='flex gap-6'),
+            rx.el.div(rx.el.a('Biblioteca', href='/biblioteca'), rx.el.a('Comunidade', href='/comunidade'),
+                     rx.el.a('Termos de Uso', href='/termos'), rx.el.a('Privacidade', href='/privacidade'),
+                     class_name='flex flex-wrap gap-6'),
             class_name='site-footer'),
         class_name='site-shell')
 
