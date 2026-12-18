@@ -38,6 +38,7 @@ class HomeBackgroundTests(unittest.IsolatedAsyncioTestCase):
             await self.gate.wait()
             return [self.movie]
         self.patches = [patch.object(SocialState, '_validate_navigation_session', new=AsyncMock()),
+            patch('Codeboxd_main.state.social.request', new=AsyncMock(return_value=[])),
             patch.object(SocialState, '_load_media', new=AsyncMock()),
             patch.object(catalog, 'search', new=AsyncMock(return_value=([self.movie], []))),
             patch.object(catalog, 'series_highlights', new=AsyncMock(return_value=[])),
@@ -200,9 +201,12 @@ class HomeBackgroundTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(self.state._home_media_pending)
 
     async def test_search_joins_pending_media_once_and_preserves_saved_results(self):
-        started, release = asyncio.Event(), asyncio.Event()
+        started, searching, release = asyncio.Event(), asyncio.Event(), asyncio.Event()
         saved = dict(catalog.media('tmdb', 'movie', '7', 'Saved'), id=7)
         async def request(*args, **kwargs):
+            if kwargs['params'].get('search'):
+                searching.set()
+                return []
             started.set(); await release.wait(); return [saved]
         original = self.original_load_media
         with patch.object(SocialState, '_load_media', new=original), \
@@ -212,13 +216,15 @@ class HomeBackgroundTests(unittest.IsolatedAsyncioTestCase):
             with patch.object(catalog, 'search', new=AsyncMock(return_value=([], []))):
                 query = asyncio.create_task(drain(self.state.search({'query': 'Saved'})))
                 self.jobs.append(query)
-                await asyncio.sleep(.02)
-                self.assertEqual(transport.await_count, 1)
+                await asyncio.wait_for(searching.wait(), 2)
                 self.assertTrue(self.state.busy)
                 release.set(); await query
             self.assertEqual(self.state.search_results[0]['title'], 'Saved')
             self.gate.set(); await home
-            self.assertEqual(transport.await_count, 1)
+            self.assertEqual([(call.args, call.kwargs['params']) for call in transport.await_args_list], [
+                (('GET', '/media'), {'per_page': 20}),
+                (('GET', '/media'), {'search': 'Saved', 'page': 1, 'per_page': 50}),
+            ])
             self.assertTrue(self.state._navigation_reads)
 
     async def test_current_community_401_clears_session_and_pending_flags(self):

@@ -3,11 +3,13 @@ from unittest.mock import AsyncMock, patch
 import reflex as rx
 from Codeboxd_main.state.social import SocialState
 from Codeboxd_main.services import catalog
+from Codeboxd_main.services.api import APIError
 
 
 class DiscoveryTests(unittest.IsolatedAsyncioTestCase):
     def setUp(self):
         self.state = rx.State(_reflex_internal_init=True).get_substate(SocialState.get_full_name().split('.'))
+        self.transport = self.enterContext(patch('Codeboxd_main.state.social.request', new=AsyncMock(return_value=[])))
         collections = patch.object(catalog, 'home_collection', new=AsyncMock(return_value=[]))
         self.collection_fetch = collections.start()
         self.addCleanup(collections.stop)
@@ -46,6 +48,45 @@ class DiscoveryTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(len(self.state.search_results), 2)
             await self.drain(self.state.more_results())
             self.assertFalse(self.state.has_more_results)
+
+    async def test_manual_search_paginates_candidates_after_provider_failure(self):
+        candidates = [dict(catalog.media('manual', 'movie', str(i), 'Arania'), id=i) for i in range(1, 51)]
+        manual = dict(catalog.media('manual', 'movie', '51', 'homi arania'), id=51)
+        self.transport.side_effect = [candidates, [manual]]
+        with patch.object(catalog, 'search', return_value=([], ['TMDB indisponível'])):
+            await self.drain(self.state.search({'query': 'homi arania'}))
+            self.assertFalse(self.state.search_results)
+            self.assertTrue(self.state.has_more_results)
+            self.state.update_search_term('rascunho')
+            await self.drain(self.state.more_results())
+        self.assertEqual([call.kwargs['params'] for call in self.transport.await_args_list], [
+            {'search': 'homi arania', 'page': page, 'per_page': 50} for page in (1, 2)
+        ])
+        result, = self.state.search_results
+        self.assertEqual((result['id'], result['title'], result['kind']), ('51', 'homi arania', 'Filme'))
+        self.assertIn('TMDB indisponível', self.state.notice)
+
+    async def test_local_identity_wins_over_provider_duplicate(self):
+        movie = catalog.media('tmdb', 'movie', '1', 'Batman')
+        self.transport.return_value = [dict(movie, id=42)]
+        with patch.object(catalog, 'search', return_value=([movie], [])):
+            await self.drain(self.state.search({'query': 'Batman'}))
+        self.assertEqual([item['id'] for item in self.state.search_results], ['42'])
+
+    async def test_local_failure_keeps_provider_and_retries_same_local_page(self):
+        movie = catalog.media('tmdb', 'movie', '1', 'Batman')
+        manual = dict(catalog.media('manual', 'book', '2', 'Batman'), id=2)
+        self.transport.side_effect = [APIError('indisponível'), [manual]]
+        with patch.object(catalog, 'search', side_effect=[([movie], []), ([], [])]):
+            await self.drain(self.state.search({'query': 'Batman'}))
+            self.assertEqual([item['key'] for item in self.state.search_results], [movie['identity_key']])
+            self.assertIn('Catálogo local', self.state.notice)
+            self.assertTrue(self.state.has_more_results)
+            await self.drain(self.state.more_results())
+        self.assertEqual([call.kwargs['params']['page'] for call in self.transport.await_args_list], [1, 1])
+        self.assertEqual(len(self.state.search_results), 2)
+        self.assertFalse(self.state.has_more_results)
+        self.assertFalse(self.state.notice)
 
     async def test_categories_keep_saved_works_when_provider_is_unavailable(self):
         saved = [dict(catalog.media('tmdb', 'movie', '11', 'Filme salvo'), id=1),
@@ -88,7 +129,6 @@ class DiscoveryTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(len(self.state.failed_covers), 1)
 
     async def test_home_collections_keep_other_providers_when_one_fails(self):
-        from Codeboxd_main.services.api import APIError
         async def provider(key):
             if key == 'books_fantasy': raise APIError('Unavailable')
             kind=catalog.HOME_COLLECTIONS[key][0]
