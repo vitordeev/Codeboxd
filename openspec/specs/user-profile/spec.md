@@ -82,3 +82,29 @@ The system SHALL prevent users from modifying the profile information of another
 
 - **WHEN** an authenticated user attempts to modify another user's profile
 - **THEN** the system SHALL deny the modification
+
+### Requirement: Banner de perfil persistido
+O sistema SHALL armazenar o banner do perfil em hospedagem externa de imagens e persistir sua URL no perfil do usuário, de modo que ele continue disponível após reinícios ou novas publicações do servidor da aplicação.
+
+#### Scenario: Dono envia um banner
+- **WHEN** o dono do perfil envia uma imagem válida de até 5 MB como banner e salva o perfil
+- **THEN** a imagem é hospedada externamente, a URL é gravada no perfil e o banner aparece após recarregar a página
+
+#### Scenario: Dono remove o banner
+- **WHEN** o dono do perfil remove o banner e salva
+- **THEN** o perfil passa a exibir o fundo padrão e a URL do banner fica vazia
+
+#### Scenario: Visitante abre o perfil
+- **WHEN** outra pessoa abre um perfil com banner
+- **THEN** o banner é exibido a partir da URL persistida
+
+### Requirement: Editor de perfil fecha após salvar
+O sistema SHALL fechar o diálogo "Editar perfil" automaticamente quando o perfil for salvo com sucesso e SHALL mantê-lo aberto, com a mensagem de erro, quando o salvamento falhar.
+
+#### Scenario: Salvamento bem-sucedido
+- **WHEN** o dono do perfil clica em "Salvar perfil" e a API confirma a atualização
+- **THEN** o diálogo fecha e a página exibe os dados atualizados do perfil
+
+#### Scenario: Salvamento com erro
+- **WHEN** o nome de usuário é inválido ou a API recusa a atualização
+- **THEN** o diálogo permanece aberto exibindo a mensagem de erro

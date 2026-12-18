@@ -441,7 +441,15 @@ def profile_page():
             class_name='profile-upload-dropzone'),
         rx.cond(rx.selected_files('profile_banner_upload').length()>0,
             rx.el.p(rx.selected_files('profile_banner_upload')[0],class_name='text-sm text-gray-400')),
-        button('Enviar banner',S.upload_profile_banner(rx.upload_files(upload_id='profile_banner_upload'))),
+        rx.cond(S.profile_banner_filename!='',rx.el.p('Banner selecionado: '+S.profile_banner_filename,class_name='text-sm text-gray-400')),
+        rx.el.div(
+            rx.cond(
+                S.profile_banner_filename!='',
+                button('Remover seleção',S.remove_staged_profile_banner),
+                button(rx.cond(S.profile_banner_remove_requested,'Manter banner atual','Remover banner atual'),
+                    S.request_profile_banner_removal,disabled=S.profile['banner_url']=='')),
+            button('Preparar banner',S.stage_profile_banner(rx.upload_files(upload_id='profile_banner_upload'))),
+            class_name='profile-edit-actions'),
         class_name='profile-banner-editor'),rx.fragment())
     avatar_uploader=rx.cond(S.owns_profile,rx.el.div(
         rx.upload(rx.el.div(rx.icon('image-up',size=18),rx.el.span('Escolher foto de perfil'),
@@ -476,7 +484,8 @@ def profile_page():
                     rx.dialog.trigger(rx.el.button('Editar perfil',class_name='quiet-button')),
                     rx.dialog.content(rx.dialog.title('Editar perfil'),rx.dialog.description('Conte um pouco sobre você.'),
                         rx.el.p(S.notice,role='status'),banner_uploader,profile_form,
-                        class_name='codeboxd-dialog profile-edit-dialog')),
+                        class_name='codeboxd-dialog profile-edit-dialog'),
+                    open=S.profile_editor_open,on_open_change=S.set_profile_editor_open),
                     rx.cond(S.is_authenticated,button(rx.cond(S.following_ids.contains(S.profile['user_id']),'Deixar de seguir','Seguir'),S.follow(S.profile['user_id']),disabled=S.profile_people_loading | (S.profile_people_error!='') | S.following_pending.contains(S.profile['user_id'])))),
                 class_name='profile-summary'),class_name='profile-panel'),
         rx.cond(S.profile['user_id']!=S.user_id.to_string(),button('Denunciar perfil',S.open_report('profile',S.profile['user_id']))),

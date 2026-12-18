@@ -20,7 +20,7 @@ from ..services import catalog
 from ..services.api import APIError, base_url, request, rows
 from ..services.uploads import upload_file
 from ..services.post_image_flow import prepare_image
-from ..services.cloudinary_uploads import upload_profile_image
+from ..services.cloudinary_uploads import upload_profile_banner_image, upload_profile_image
 
 
 class PublicListGroup(TypedDict):
@@ -220,6 +220,13 @@ class SocialState(SessionState):
     _profile_avatar_path: str = ''
     _profile_avatar_uploaded_url: str = ''
     profile_avatar_remove_requested: bool = False
+    # Banner preparado só em memória do backend: nunca é gravado no diretório de uploads.
+    profile_banner_filename: str = ''
+    profile_banner_mime: str = ''
+    _profile_banner_content: bytes = b''
+    _profile_banner_uploaded_url: str = ''
+    profile_banner_remove_requested: bool = False
+    profile_editor_open: bool = False
     profile_stats: str = ''
     profile_activity_loading: bool = False
     profile_people_loading: bool = False
@@ -1735,11 +1742,17 @@ class SocialState(SessionState):
                 self.profile_activity_loading=False; self.profile_people_loading=False
 
     @rx.event
+    def set_profile_editor_open(self, value: bool):
+        if value: self.notice=''
+        self.profile_editor_open=bool(value)
+
+    @rx.event
     async def save_profile(self, form: dict):
         if not await self._require_user(): return rx.redirect('/login')
         username=str(form.get('username','')).strip().lower()
         if not re.fullmatch(r'[a-z0-9_]{3,30}',username): self.notice='Nome de usuário inválido.'; return
         avatar='' if self.profile_avatar_remove_requested else str(self.profile.get('avatar_url','')).strip()
+        banner='' if self.profile_banner_remove_requested else str(self.profile.get('banner_url','')).strip()
         owner=self.user_id; token=self._token()
         try:
             if self._profile_avatar_path:
@@ -1751,12 +1764,26 @@ class SocialState(SessionState):
                         return
                     self._profile_avatar_uploaded_url=uploaded.secure_url
                 avatar=self._profile_avatar_uploaded_url
+            if self._profile_banner_content:
+                # O banner vai direto da memória para o Cloudinary; a URL recebida
+                # é reaproveitada se o PUT falhar, evitando reenvio duplicado.
+                if not self._profile_banner_uploaded_url:
+                    uploaded=await upload_profile_banner_image(owner_id=owner,
+                        content=self._profile_banner_content,mime=self.profile_banner_mime)
+                    if self._token()!=token or self.user_id!=owner:
+                        self.notice='A sessão mudou durante o envio. O banner anterior foi preservado.'
+                        return
+                    self._profile_banner_uploaded_url=uploaded.secure_url
+                banner=self._profile_banner_uploaded_url
             result=await self._call('PUT','/profile',dict(username=username,display_name=str(form.get('display_name','')).strip(),
-                bio=str(form.get('bio','')).strip(),avatar_url=avatar,banner_url=self.profile.get('banner_url','')))
+                bio=str(form.get('bio','')).strip(),avatar_url=avatar,banner_url=banner))
             if self._token()!=token or self.user_id!=owner: return
             self.profile={k:str(v or '') for k,v in result.items()}; self.user_name=username; self.notice='Perfil atualizado.'
             self._discard_profile_avatar()
             self.profile_avatar_remove_requested=False
+            self._discard_profile_banner()
+            self.profile_banner_remove_requested=False
+            self.profile_editor_open=False
         except APIError as exc: self._failure(exc)
 
     @rx.event
@@ -1803,6 +1830,7 @@ class SocialState(SessionState):
 
     @rx.var
     def profile_banner_src(self) -> str:
+        """Exibe o banner persistido; URLs locais legadas valem apenas para leitura."""
         stored = self.profile.get('banner_url', '')
         try:
             parsed = urlsplit(stored)
@@ -1821,37 +1849,46 @@ class SocialState(SessionState):
         return catalog.safe_url(stored)
 
     @rx.event
-    async def upload_profile_banner(self, files: list[rx.UploadFile]):
-        """Save a validated profile banner and persist its public upload URL."""
+    async def stage_profile_banner(self, files: list[rx.UploadFile]):
+        """Valida e prepara o banner em memória; o envio ao Cloudinary ocorre ao salvar."""
         if not await self._require_user(): return rx.redirect('/login')
         if not self.owns_profile:
             self.notice='Somente o dono do perfil pode trocar o banner.'; return
-        if len(files) != 1:
+        if len(files)!=1:
             self.notice='Selecione uma imagem para o banner.'; return
-        file=files[0]
-        content=await file.read()
-        if len(content)>5*1024*1024:
-            self.notice='A imagem deve ter no máximo 5 MB.'; return
-        signatures=((b'\x89PNG\r\n\x1a\n','png'),(b'\xff\xd8\xff','jpg'),
-                    (b'RIFF','webp'),(b'GIF87a','gif'),(b'GIF89a','gif'))
-        extension=next((ext for signature,ext in signatures if content.startswith(signature)),None)
-        if extension=='webp' and content[8:12]!=b'WEBP': extension=None
-        if not extension:
-            self.notice='Envie uma imagem PNG, JPG, WEBP ou GIF válida.'; return
-        relative=f'profiles/{self.user_id}/banner-{uuid.uuid4().hex}.{extension}'
-        path=rx.get_upload_dir()/relative
-        path.parent.mkdir(parents=True,exist_ok=True)
-        path.write_bytes(content)
-        banner_url=Endpoint.UPLOAD.get_url().rstrip('/')+'/'+relative
-        try:
-            result=await self._call('PUT','/profile',dict(username=self.profile['username'],
-                display_name=self.profile['display_name'],bio=self.profile['bio'],
-                avatar_url=self.profile['avatar_url'],banner_url=banner_url))
-            self.profile={k:str(v or '') for k,v in result.items()}
-            self.notice='Banner atualizado.'
-        except APIError as exc:
-            path.unlink(missing_ok=True)
-            self._failure(exc)
+        content=await files[0].read()
+        match=next(((ext,mime) for signature,ext,mime in ((b'\x89PNG\r\n\x1a\n','png','image/png'),
+            (b'\xff\xd8\xff','jpg','image/jpeg'),(b'GIF87a','gif','image/gif'),
+            (b'GIF89a','gif','image/gif'),(b'RIFF','webp','image/webp')) if content.startswith(signature)),None)
+        if match and match[0]=='webp' and content[8:12]!=b'WEBP': match=None
+        if not match or not 0<len(content)<=5*1024*1024:
+            self.notice='Envie uma imagem PNG, JPG, WEBP ou GIF válida de até 5 MB.'; return
+        self._discard_profile_banner()
+        self.profile_banner_remove_requested=False
+        extension,mime=match
+        name=Path(str(getattr(files[0],'name','') or getattr(files[0],'filename','') or '')).name
+        self._profile_banner_content=content
+        self.profile_banner_filename=name or f'banner.{extension}'
+        self.profile_banner_mime=mime
+        self.notice='Banner selecionado. Ele será enviado ao Cloudinary ao salvar o perfil.'
+        return rx.clear_selected_files('profile_banner_upload')
+
+    def _discard_profile_banner(self):
+        self._profile_banner_content=b''; self.profile_banner_filename=''; self.profile_banner_mime=''
+        self._profile_banner_uploaded_url=''
+
+    @rx.event
+    def remove_staged_profile_banner(self):
+        self._discard_profile_banner()
+        self.notice='Seleção de banner removida.'
+
+    @rx.event
+    def request_profile_banner_removal(self):
+        if not self.owns_profile:
+            self.notice='Somente o dono do perfil pode trocar o banner.'
+            return
+        self.profile_banner_remove_requested=not self.profile_banner_remove_requested
+        self.notice='O banner atual será removido ao salvar.' if self.profile_banner_remove_requested else 'Remoção do banner cancelada.'
 
     @rx.event
     async def follow(self, uid: str):

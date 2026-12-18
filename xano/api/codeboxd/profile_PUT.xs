@@ -27,11 +27,11 @@ db.query profile {
  return = {type: "single"}
 } as $current_profile
 api.lambda {
- code = "if (!/^[a-z0-9_]{3,30}$/.test($input.username)) return false; if (!$input.avatar_url || $input.avatar_url === ($var.current_profile ? $var.current_profile.avatar_url : '')) return true; try { const u = new URL($input.avatar_url); const p = new RegExp('^/' + $env.CLOUDINARY_CLOUD_NAME + '/image/upload/v[1-9][0-9]*/codeboxd/avatars/u' + $auth.id + '/[a-f0-9]{32}\\.(png|jpg|jpeg|gif|webp)$'); return u.protocol === 'https:' && u.hostname === 'res.cloudinary.com' && !u.username && !u.password && !u.search && !u.hash && p.test(u.pathname); } catch { return false; }"
+ code = "if (!/^[a-z0-9_]{3,30}$/.test($input.username)) return false; const c = $var.current_profile; const ok = (value, current, folder) => { if (!value || value === current) return true; try { const u = new URL(value); const p = new RegExp('^/' + $env.CLOUDINARY_CLOUD_NAME + '/image/upload/v[1-9][0-9]*/codeboxd/' + folder + '/u' + $auth.id + '/[a-f0-9]{32}\\.(png|jpg|jpeg|gif|webp)$'); return u.protocol === 'https:' && u.hostname === 'res.cloudinary.com' && !u.username && !u.password && !u.search && !u.hash && p.test(u.pathname); } catch { return false; } }; return ok($input.avatar_url, (c && c.avatar_url) || '', 'avatars') && ok($input.banner_url, (c && c.banner_url) || '', 'banners');"
 } as $valid_profile
 precondition ($valid_profile) {
  error_type = "inputerror"
- error = "Nome de usuario ou URL de foto Cloudinary invalida."
+ error = "Nome de usuario ou URL de foto/banner Cloudinary invalida."
 }
 db.query profile {
  where = $db.profile.username == $input.username
