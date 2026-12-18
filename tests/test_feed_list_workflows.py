@@ -36,7 +36,8 @@ class FeedListWorkflowTests(unittest.IsolatedAsyncioTestCase):
 
     def test_post_image_picker_starts_upload_on_selection(self):
         picker=post_image_picker()
-        upload=picker.children[1].children[0]
+        # image_picker: div(StyledUpload oculto, Tirar foto, Galeria); o dropzone fica dentro do upload.
+        upload=picker.children[1].children[0].children[0]
         hooks=' '.join(upload.special_props[0]._var_data.hooks)
         self.assertIn('stage_post_image',hooks)
         self.assertIn('on_drop_',hooks)

@@ -5,6 +5,7 @@ from reflex_components_core.el.elements.media import Img
 from ..state.auth_state import AuthState
 from ..state.admin import AdminState
 from .login import _logo_icon
+from ..components.image_picker import image_picker
 
 
 class AdminImage(Img):
@@ -600,11 +601,7 @@ def admin_catalog_page(media_type: str) -> rx.Component:
                         rx.cond(
                             AdminState.catalog_create_source == "manual",
                             rx.el.div(
-                                rx.upload(rx.el.div(rx.icon("image-up", size=18), rx.el.span("Selecionar capa para Cloudinary"),
-                                    class_name="profile-upload-prompt"), id="catalog_cover_create_upload",
-                                    accept={"image/png": [".png"], "image/jpeg": [".jpg", ".jpeg"],
-                                        "image/webp": [".webp"], "image/gif": [".gif"]},
-                                    max_files=1, max_size=5 * 1024 * 1024, class_name="profile-upload-dropzone"),
+                                image_picker("catalog_cover_create_upload", label="Capa para Cloudinary", show_selected=True),
                                 rx.cond(AdminState.catalog_create_cover_filename != "",
                                     rx.el.p("Selecionada: " + AdminState.catalog_create_cover_filename,
                                         class_name="admin-page-description")),
@@ -700,11 +697,7 @@ def admin_catalog_page(media_type: str) -> rx.Component:
                         rx.el.div(
                             rx.el.p("A capa atual será mantida se nenhuma nova imagem for selecionada.",
                                 class_name="admin-dialog-copy"),
-                            rx.upload(rx.el.div(rx.icon("image-up", size=18), rx.el.span("Selecionar nova capa para Cloudinary"),
-                                class_name="profile-upload-prompt"), id="catalog_cover_edit_upload",
-                                accept={"image/png": [".png"], "image/jpeg": [".jpg", ".jpeg"],
-                                    "image/webp": [".webp"], "image/gif": [".gif"]},
-                                max_files=1, max_size=5 * 1024 * 1024, class_name="profile-upload-dropzone"),
+                            image_picker("catalog_cover_edit_upload", label="Nova capa para Cloudinary", show_selected=True),
                             rx.cond(AdminState.catalog_edit_cover_filename != "",
                                 rx.el.p("Selecionada: " + AdminState.catalog_edit_cover_filename,
                                     class_name="admin-dialog-copy")),
