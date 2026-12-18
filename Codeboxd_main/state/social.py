@@ -226,6 +226,7 @@ class SocialState(SessionState):
     _profile_banner_content: bytes = b''
     _profile_banner_uploaded_url: str = ''
     profile_banner_remove_requested: bool = False
+    profile_editor_open: bool = False
     profile_stats: str = ''
     profile_activity_loading: bool = False
     profile_people_loading: bool = False
@@ -1741,6 +1742,11 @@ class SocialState(SessionState):
                 self.profile_activity_loading=False; self.profile_people_loading=False
 
     @rx.event
+    def set_profile_editor_open(self, value: bool):
+        if value: self.notice=''
+        self.profile_editor_open=bool(value)
+
+    @rx.event
     async def save_profile(self, form: dict):
         if not await self._require_user(): return rx.redirect('/login')
         username=str(form.get('username','')).strip().lower()
@@ -1777,6 +1783,7 @@ class SocialState(SessionState):
             self.profile_avatar_remove_requested=False
             self._discard_profile_banner()
             self.profile_banner_remove_requested=False
+            self.profile_editor_open=False
         except APIError as exc: self._failure(exc)
 
     @rx.event
