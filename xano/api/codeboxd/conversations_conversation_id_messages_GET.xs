@@ -64,7 +64,7 @@ query "conversations/{conversation_id}/messages" verb=GET {
     db.query private_message {
       where = $db.private_message.conversation_id == $conversation.id && ($input.before_id == 0 || $db.private_message.created_at < $input.before_ts || ($db.private_message.created_at == $input.before_ts && $db.private_message.id < $input.before_id))
       sort = {private_message.created_at: "desc", private_message.id: "desc"}
-      output = ["id", "conversation_id", "sender_id", "body", "created_at"]
+      output = ["id", "conversation_id", "sender_id", "body", "image_url", "image_width", "image_height", "created_at"]
       return = {type: "list", paging: {page: 1, per_page: $fetch_size, metadata: false}}
     } as $rows
 

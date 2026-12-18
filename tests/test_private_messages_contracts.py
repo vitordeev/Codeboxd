@@ -47,7 +47,9 @@ class PrivateMessagesSchemaTests(unittest.TestCase):
         self.assertIn('{type: "btree|unique", field: [{name: "identity_key", op: "asc"}]}', table)
         self.assertIn('{name: "conversation_id", op: "asc"}, {name: "created_at", op: "desc"}, {name: "id", op: "desc"}', table)
         self.assertIn('{name: "sender_id", op: "asc"}, {name: "created_at", op: "desc"}', table)
-        self.assertIn('text body filters=min:1|max:2000', table)
+        # Texto opcional desde enviar-fotos-mensagens: mensagem só com foto é válida.
+        self.assertIn('text body? filters=max:2000', table)
+        self.assertIn('text image_url? filters=trim|max:500', table)
 
     def test_every_new_document_has_a_unique_guid(self):
         documents = ['table/conversation.xs', 'table/private_message.xs', 'function/messages/eligibility.xs',
@@ -114,7 +116,8 @@ class PrivateMessagesEndpointTests(unittest.TestCase):
         order = ['field_value = $auth.id\n          lock = true', 'field_value = $input.conversation_id\n          lock = true',
                  'var $identity_key { value = $conversation.id ~ ":" ~ $auth.id ~ ":" ~ $input.operation_key }',
                  '$db.private_message.identity_key == $identity_key',
-                 'precondition ($existing.body == $normalized.body)',
+                 "String(e.body || '') === $var.normalized.body && String(e.image_url || '') === $var.normalized.image_url",
+                 'precondition ($same_operation)',
                  '$eligibility.other_active', '$eligibility.mutual',
                  'var $window_start { value = now|add_secs_to_timestamp:-60 }',
                  'precondition ($recent_sends < 20)', 'db.add private_message', 'db.edit conversation']
@@ -169,7 +172,8 @@ class PrivateMessagesLambdaTests(unittest.TestCase):
                  {'input': {'body': 'oi', 'operation_key': '../' + 'a' * 20}},
                  {'input': {'body': 'linha 1\n\n   linha 2 ' + 'y' * 200, 'operation_key': key}}]
         result = run_lambda(code, cases)
-        self.assertEqual(result[0], {'body': 'olá\nmundo', 'preview': 'olá mundo'})
+        self.assertEqual(result[0], {'body': 'olá\nmundo', 'image_url': '', 'image_width': 0, 'image_height': 0,
+                                     'preview': 'olá mundo'})
         self.assertEqual(result[1], False)
         self.assertEqual(len(result[2]['body']), 2000)
         self.assertEqual(result[3], False)
@@ -241,7 +245,7 @@ class PrivateMessagesLambdaTests(unittest.TestCase):
         previous = [{'id': 19 - i, 'sender_id': 7, 'body': f'p{i}', 'created_at': 400 - i, 'extra': 'x'} for i in range(7)]
         result = run_lambda(code, [{'var': {'target': target, 'previous_messages': previous,
                                             'target_conversation': {'user_low_id': 7, 'user_high_id': 9}}}])[0]
-        self.assertEqual(result['message'], {'id': 20, 'sender_id': 9, 'body': 'ofensa', 'created_at': 500})
+        self.assertEqual(result['message'], {'id': 20, 'sender_id': 9, 'body': 'ofensa', 'image_url': '', 'created_at': 500})
         self.assertEqual([m['id'] for m in result['previous']], [15, 16, 17, 18, 19])
         self.assertNotIn('extra', result['previous'][0])
         self.assertEqual(result['participants'], [7, 9])

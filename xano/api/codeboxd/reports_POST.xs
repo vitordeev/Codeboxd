@@ -33,7 +33,7 @@ query "reports" verb=POST {
     conditional {
       if ($input.target_type == "message") {
         // Snapshot montado no servidor a partir do registro persistido: a
-        // mensagem denunciada e até 5 anteriores da mesma conversa. O
+        // mensagem denunciada (com a foto, se houver) e até 5 anteriores da mesma conversa. O
         // target_snapshot enviado pelo cliente é ignorado.
         precondition ($numeric_target_id > 0) {
           error_type = "inputerror"
@@ -42,7 +42,7 @@ query "reports" verb=POST {
         db.get private_message {
           field_name = "id"
           field_value = $numeric_target_id
-          output = ["id", "conversation_id", "sender_id", "body", "created_at"]
+          output = ["id", "conversation_id", "sender_id", "body", "image_url", "created_at"]
         } as $target
         precondition ($target != null) {
           error_type = "notfound"
@@ -65,11 +65,11 @@ query "reports" verb=POST {
         db.query private_message {
           where = $db.private_message.conversation_id == $target.conversation_id && ($db.private_message.created_at < $target.created_at || ($db.private_message.created_at == $target.created_at && $db.private_message.id < $target.id))
           sort = {private_message.created_at: "desc", private_message.id: "desc"}
-          output = ["id", "sender_id", "body", "created_at"]
+          output = ["id", "sender_id", "body", "image_url", "created_at"]
           return = {type: "list", paging: {page: 1, per_page: 5, metadata: false}}
         } as $previous_messages
         api.lambda {
-          code = "const pick = m => ({id: m.id, sender_id: m.sender_id, body: String(m.body || '').slice(0, 2000), created_at: m.created_at}); const previous = (Array.isArray($var.previous_messages) ? $var.previous_messages : []).slice(0, 5).map(pick).reverse(); return {conversation_id: $var.target.conversation_id, participants: [$var.target_conversation.user_low_id, $var.target_conversation.user_high_id], message: pick($var.target), previous: previous};"
+          code = "const pick = m => ({id: m.id, sender_id: m.sender_id, body: String(m.body || '').slice(0, 2000), image_url: String(m.image_url || '').slice(0, 500), created_at: m.created_at}); const previous = (Array.isArray($var.previous_messages) ? $var.previous_messages : []).slice(0, 5).map(pick).reverse(); return {conversation_id: $var.target.conversation_id, participants: [$var.target_conversation.user_low_id, $var.target_conversation.user_high_id], message: pick($var.target), previous: previous};"
         } as $safe_snapshot
       }
       else {

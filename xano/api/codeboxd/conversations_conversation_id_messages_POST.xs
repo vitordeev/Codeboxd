@@ -1,15 +1,20 @@
-// Envia uma mensagem de texto. O remetente vem da sessão; o texto é
-// normalizado (\r\n -> \n, pontas aparadas) e precisa ter 1–2000 caracteres.
-// A chave de operação torna a repetição idempotente: mesma chave e mesmo texto
-// devolvem a mensagem já registrada; mesma chave com outro texto é conflito.
+// Envia uma mensagem com texto, foto ou foto com legenda. O remetente vem da
+// sessão; o texto é normalizado (\r\n -> \n, pontas aparadas) e pode ter até
+// 2000 caracteres (vazio só quando há foto). A foto é opcional e só é aceita
+// como URL Cloudinary do namespace codeboxd/messages/u{remetente}.
+// A chave de operação torna a repetição idempotente: mesma chave, mesmo texto e
+// mesma foto devolvem a mensagem já registrada; qualquer diferença é conflito.
 query "conversations/{conversation_id}/messages" verb=POST {
   api_group = "Codeboxd"
   auth = "user"
 
   input {
     int conversation_id filters=min:1
-    text body filters=max:8000
+    text body? filters=max:8000
     text operation_key filters=trim|min:16|max:64
+    text image_url? filters=trim|max:500
+    int image_width?=0 filters=min:0
+    int image_height?=0 filters=min:0
   }
 
   stack {
@@ -18,12 +23,12 @@ query "conversations/{conversation_id}/messages" verb=POST {
     }
 
     api.lambda {
-      code = "const key = String($input.operation_key || ''); if (!/^[A-Za-z0-9_-]{16,64}$/.test(key)) return false; const raw = typeof $input.body === 'string' ? $input.body : ''; const text = raw.replace(/\\r\\n?/g, '\\n').trim(); const size = Array.from(text).length; if (size < 1 || size > 2000) return false; const preview = Array.from(text.replace(/\\s+/g, ' ')).slice(0, 140).join(''); return {body: text, preview: preview};"
+      code = "const key = String($input.operation_key || ''); if (!/^[A-Za-z0-9_-]{16,64}$/.test(key)) return false; const raw = typeof $input.body === 'string' ? $input.body : ''; const text = raw.replace(/\\r\\n?/g, '\\n').trim(); const size = Array.from(text).length; const image = typeof $input.image_url === 'string' ? $input.image_url.trim() : ''; if (size > 2000 || (size < 1 && !image)) return false; if (image) { let ok = false; try { const u = new URL(image); const p = new RegExp('^/' + $env.CLOUDINARY_CLOUD_NAME + '/image/upload/v[1-9][0-9]*/codeboxd/messages/u' + $auth.id + '/[a-f0-9]{32}\\\\.(png|jpg|jpeg|gif|webp)$'); ok = image.length <= 500 && u.href === image && u.protocol === 'https:' && u.hostname === 'res.cloudinary.com' && !u.port && !u.username && !u.password && !u.search && !u.hash && p.test(u.pathname); } catch (e) { ok = false; } if (!ok) return false; } const dim = v => { const n = Number(v); return image && Number.isInteger(n) && n > 0 && n <= 20000 ? n : 0; }; const summary = text.replace(/\\s+/g, ' '); const preview = Array.from(image ? '📷 ' + (summary || 'Foto') : summary).slice(0, 140).join(''); return {body: text, image_url: image, image_width: dim($input.image_width), image_height: dim($input.image_height), preview: preview};"
     } as $normalized
 
     precondition ($normalized != false) {
       error_type = "inputerror"
-      error = "A mensagem precisa ter de 1 a 2000 caracteres."
+      error = "Escreva até 2000 caracteres ou anexe uma foto válida."
     }
 
     var $result { value = null }
@@ -66,9 +71,14 @@ query "conversations/{conversation_id}/messages" verb=POST {
 
         conditional {
           if ($existing != null) {
-            precondition ($existing.body == $normalized.body) {
+            // Linhas antigas não têm imagem: null e "" contam como sem foto.
+            api.lambda {
+              code = "const e = $var.existing || {}; return String(e.body || '') === $var.normalized.body && String(e.image_url || '') === $var.normalized.image_url;"
+            } as $same_operation
+
+            precondition ($same_operation) {
               error_type = "inputerror"
-              error = "Conflito: esta operação já foi usada com outro texto."
+              error = "Conflito: esta operação já foi usada com outro texto ou outra foto."
             }
             var.update $result { value = $existing }
             var.update $replayed { value = true }
@@ -112,7 +122,7 @@ query "conversations/{conversation_id}/messages" verb=POST {
             }
 
             db.add private_message {
-              data = {conversation_id: $conversation.id, sender_id: $auth.id, body: $normalized.body, operation_key: $input.operation_key, identity_key: $identity_key, created_at: now}
+              data = {conversation_id: $conversation.id, sender_id: $auth.id, body: $normalized.body, image_url: $normalized.image_url, image_width: $normalized.image_width, image_height: $normalized.image_height, operation_key: $input.operation_key, identity_key: $identity_key, created_at: now}
             } as $created
 
             db.edit conversation {
@@ -128,6 +138,6 @@ query "conversations/{conversation_id}/messages" verb=POST {
     }
   }
 
-  response = {id: $result.id, conversation_id: $result.conversation_id, sender_id: $result.sender_id, body: $result.body, created_at: $result.created_at, operation_key: $result.operation_key, replayed: $replayed}
+  response = {id: $result.id, conversation_id: $result.conversation_id, sender_id: $result.sender_id, body: $result.body, image_url: $result.image_url, image_width: $result.image_width, image_height: $result.image_height, created_at: $result.created_at, operation_key: $result.operation_key, replayed: $replayed}
   guid = "CBConversationSend20261218"
 }
