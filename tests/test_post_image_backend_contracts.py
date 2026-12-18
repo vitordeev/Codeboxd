@@ -155,7 +155,8 @@ class BackendImageContractTests(unittest.TestCase):
         self.assertIn('$input.source_state == "reconciliation_required"', source)
         self.assertIn('state: "cleanup_claimed"', source)
         self.assertIn('enum cleanup_kind { values = ["detached", "reconciliation"] }', source)
-        self.assertIn('int updated_at? filters=min:1', source)
+        # Claim desanexado não envia updated_at; com min:1 o Xano recusava (18/12/2026).
+        self.assertIn('int updated_at?=0 filters=min:0', source)
         self.assertIn('$input.updated_at == $asset.updated_at', source)
         self.assertIn('$asset.asset_id == $input.asset_id && $asset.version == $input.version', source)
         self.assertIn('$db.post.image_asset_record_id == $asset.id', source)
@@ -185,7 +186,12 @@ class BackendImageContractTests(unittest.TestCase):
         self.assertIn('$actor.account_status == "active" && $actor.role == "admin"', source)
         self.assertIn('state == "reconciliation_required"', source)
         self.assertIn('state == "cleanup_claimed"', source)
-        self.assertIn('add_secs_to_timestamp:-86400', source)
+        self.assertIn('var $cutoff { value = now|add_secs_to_timestamp:-86400 }', source)
+        self.assertIn('$db.post_image_asset.updated_at <= $cutoff', source)
+        # Xano não resolve filtros de data dentro de `where` (ERROR_FATAL em 18/12/2026).
+        for line in source.splitlines():
+            if line.strip().startswith('where ='):
+                self.assertNotIn('add_secs_to_timestamp', line)
         self.assertIn('$db.post.image_asset_record_id == $asset.id', source)
         self.assertIn('if ($references == 0)', source)
         self.assertNotIn('db.edit ', source)
