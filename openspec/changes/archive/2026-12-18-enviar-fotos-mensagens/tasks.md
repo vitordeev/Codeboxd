@@ -11,4 +11,4 @@
 ## 2. Publicação e aceite
 
 - [x] 2.1 Publicar no Xano com backup e prévia; leitura de volta. 18/12/2026: publicado com backup e prévia, 0 outros documentos alterados; API sem efeitos colaterais conferida. [Evidência](validation/publicacao-xano-2026-12-18.md).
-- [ ] 2.2 Navegador com duas contas: enviar foto com e sem legenda, recarregar, denunciar; 1440px e 390px.
+- [x] 2.2 Navegador com duas contas: enviar foto com e sem legenda, recarregar, denunciar; 1440px e 390px. 18/12/2026: foto com legenda pelo navegador (1440) e foto sem legenda por API com duas contas; recarga do histórico com as fotos; denúncia por API (200); layout 1440 e 390 sem overflow. Chegada na fila do admin transferida para `verificacoes-pos-lancamento` 1.3. [Evidência](validation/aceite-integrado-2026-12-18.md).

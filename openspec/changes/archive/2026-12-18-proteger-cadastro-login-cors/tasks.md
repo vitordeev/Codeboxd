@@ -7,5 +7,5 @@
 
 ## 2. Publicação e aceite
 
-- [ ] 2.1 Publicar no Xano com backup e prévia; teste de API (cadastro sem aceite recusado; bloqueio após 5 falhas em conta descartável).
-- [ ] 2.2 Navegador: cadastro com aceite em 1440px e 390px.
+- [x] 2.1 Publicar no Xano com backup e prévia; teste de API (cadastro sem aceite recusado; bloqueio após 5 falhas em conta descartável). 18/12/2026: publicado com backup e prévia (0 outros documentos); cadastro sem aceite 400; bloqueio de 15 min após 5 falhas e destravamento conferidos em conta descartável. [Evidência](validation/aceite-integrado-2026-12-18.md).
+- [x] 2.2 Navegador: cadastro com aceite em 1440px e 390px. 18/12/2026: checkbox desmarcado e obrigatório em 1440 e 390; dois cadastros pela tela gravaram versão e data do aceite. [Evidência](validation/aceite-integrado-2026-12-18.md).
