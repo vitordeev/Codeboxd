@@ -35,10 +35,10 @@ class SessionNavigationTests(unittest.IsolatedAsyncioTestCase):
         with patch('Codeboxd_main.state.session.request',new=AsyncMock(return_value=self.member)) as request, \
              patch('Codeboxd_main.state.session.time.monotonic',return_value=100) as clock:
             self.assertTrue(await self.session._validate_session())
-            clock.return_value=114.9
+            clock.return_value=159.9
             self.assertTrue(await self.social._validate_navigation_session())
             request.assert_awaited_once()
-            clock.return_value=115
+            clock.return_value=160
             self.assertTrue(await self.social._validate_navigation_session())
             self.assertEqual(request.await_count,2)
 

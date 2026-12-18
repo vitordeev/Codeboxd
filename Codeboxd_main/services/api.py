@@ -2,6 +2,9 @@
 import os
 import asyncio
 import math
+import time
+import weakref
+from collections import deque
 from contextlib import asynccontextmanager
 from http.cookiejar import CookieJar, DefaultCookiePolicy
 from datetime import datetime, timezone
@@ -15,6 +18,14 @@ load_dotenv()
 
 _connection_clients: dict = {}
 API_REQUEST_DEADLINE_SECONDS = 20
+# O plano atual do Xano responde 429 (Retry-After: 20) a partir do 11º pedido em
+# 20 s. Todo o tráfego sai deste processo (um worker no Render), então o ritmo é
+# controlado aqui. XANO_RATE_LIMIT_PER_20S=0 desliga (plano sem limite).
+RATE_LIMIT_WINDOW_SECONDS = 20
+RATE_LIMIT_MAX_WAIT_SECONDS = 8
+RATE_LIMIT_DEFAULT = 10
+# Estado por event loop: o processo do Reflex tem um loop; cada teste assíncrono, o seu.
+_rate_states: 'weakref.WeakKeyDictionary' = weakref.WeakKeyDictionary()
 
 
 class _NoCookies(DefaultCookiePolicy):
@@ -77,6 +88,48 @@ def retry_after_seconds(value: str) -> int:
             return 30
 
 
+def rate_limit_per_window() -> int:
+    try:
+        return max(0, int(os.getenv('XANO_RATE_LIMIT_PER_20S', str(RATE_LIMIT_DEFAULT)).strip()))
+    except ValueError:
+        return RATE_LIMIT_DEFAULT
+
+
+def _now() -> float:
+    return time.monotonic()
+
+
+def _rate_state() -> dict:
+    loop = asyncio.get_running_loop()
+    state = _rate_states.get(loop)
+    if state is None:
+        state = _rate_states[loop] = {'slots': deque()}
+    return state
+
+
+def _limited_error(seconds: float) -> 'APIError':
+    wait = max(1, math.ceil(seconds))
+    return APIError(f'Muitas solicitações. Tente novamente em {wait} segundos.', 429, wait)
+
+
+async def _reserve_slot() -> None:
+    """Espera a vaga na janela deslizante ou falha localmente, sem chamar o provedor."""
+    limit = rate_limit_per_window()
+    if not limit:
+        return
+    now = _now()
+    slots = _rate_state()['slots']
+    while slots and slots[0] <= now - RATE_LIMIT_WINDOW_SECONDS:
+        slots.popleft()
+    at = now if len(slots) < limit else max(now, slots[-limit] + RATE_LIMIT_WINDOW_SECONDS)
+    if at - now > RATE_LIMIT_MAX_WAIT_SECONDS:
+        raise _limited_error(at - now)
+    # Reserva sem await entre o cálculo e o registro: seguro entre corrotinas.
+    slots.append(at)
+    if at > now:
+        await asyncio.sleep(at - now)
+
+
 def base_url(group: str) -> str:
     key = {'auth': 'XANO_AUTH_URL', 'social': 'XANO_SOCIAL_URL', 'legacy': 'XANO_BASE_URL'}[group]
     url = os.getenv(key, '').strip().rstrip('/')
@@ -98,6 +151,7 @@ async def request(method: str, path: str, *, group: str = 'social', token: str =
         async with asyncio.timeout(API_REQUEST_DEADLINE_SECONDS):
             async with _api_client() as client:
                 for attempt in range(3):
+                    await _reserve_slot()
                     response = await client.request(method, base_url(group) + path,
                                                     headers=headers, json=data, params=params)
                     # This legacy GET sends email and is not a safe read.

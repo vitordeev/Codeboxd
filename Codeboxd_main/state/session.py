@@ -9,6 +9,8 @@ from ..services.api import APIError, request
 
 # Versão dos documentos legais aceita no cadastro. Deve ser igual a LEGAL_VERSION
 # em Codeboxd_main/pages/legal.py (change publicar-documentos-legais-headers).
+# Members' UI identity is reused for this long; writes and admin guards validate fresh.
+NAVIGATION_IDENTITY_TTL = 60
 TERMS_VERSION = '2026-12-18'
 TERMS_REQUIRED_MESSAGE = 'Para criar a conta, aceite os Termos de Uso e a Política de Privacidade.'
 
@@ -98,7 +100,7 @@ class SessionState(rx.State):
             self._session_identity_token=fingerprint
             self._navigation_verified_token=fingerprint
             self._navigation_verified_user=self.user_id
-            self._navigation_verified_until=time.monotonic()+15
+            self._navigation_verified_until=time.monotonic()+NAVIGATION_IDENTITY_TTL
             self._auth_retry_at=0.0; self._auth_retry_token=''
             self.error_message=''
             return True
