@@ -44,6 +44,14 @@ class RateLimiterTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(len(self.calls), 4)
         self.assertEqual(self.sleeps, [5])
 
+    async def test_wait_up_to_fifteen_seconds_still_sends(self):
+        for _ in range(3):
+            await api.request('GET', '/media')
+        self.clock += 5
+        await api.request('GET', '/feed')
+        self.assertEqual(self.sleeps, [15])
+        self.assertEqual(len(self.calls), 4)
+
     async def test_long_wait_fails_locally_without_calling_provider(self):
         for _ in range(3):
             await api.request('GET', '/media')

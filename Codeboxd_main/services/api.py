@@ -22,7 +22,7 @@ API_REQUEST_DEADLINE_SECONDS = 20
 # 20 s. Todo o tráfego sai deste processo (um worker no Render), então o ritmo é
 # controlado aqui. XANO_RATE_LIMIT_PER_20S=0 desliga (plano sem limite).
 RATE_LIMIT_WINDOW_SECONDS = 20
-RATE_LIMIT_MAX_WAIT_SECONDS = 8
+RATE_LIMIT_MAX_WAIT_SECONDS = 15
 RATE_LIMIT_DEFAULT = 10
 # Estado por event loop: o processo do Reflex tem um loop; cada teste assíncrono, o seu.
 _rate_states: 'weakref.WeakKeyDictionary' = weakref.WeakKeyDictionary()
