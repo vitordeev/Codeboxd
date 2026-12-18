@@ -4,7 +4,6 @@
 
 | Change | Concluídas | Próximo critério |
 | --- | ---: | --- |
-| [Banner de perfil (exibição)](changes/corrigir-imagens-feed-banner-perfil/tasks.md) | 2/3 | Confirmar banner no perfil autenticado; o banner Cloudinary já foi aceito no navegador em 18/12/2026 ([persistência](changes/archive/2026-12-17-persistir-banner-perfil-cloudinary/tasks.md)). |
 | [Pacote Xano e Cloudinary](changes/registrar-pacote-publicacao-xano-cloudinary/tasks.md) | 9/10 | Teste do claim de limpeza com asset descartável (3.4). |
 | [Imagens de publicações](changes/hospedar-imagens-publicacoes-cloudinary/tasks.md) | 14/19 | Aceites integrados 2.2.x; flags já ligadas no app local. |
 | [Piloto Cloudinary](changes/planejar-piloto-cloudinary-publicacoes/tasks.md) | 2/3 | Acompanhar o mesmo ciclo do pacote Xano e Cloudinary. |
