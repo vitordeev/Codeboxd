@@ -12,3 +12,9 @@
 Revis?o de escopo: usu?rio solicitou apenas o banner. Altera??es locais de feed e respectivos testes foram revertidos. Os resultados acima s?o da rodada anterior.
 
 Validação após restringir ao banner: quatro testes de perfil aprovados, Reflex compilou, OpenSpec 37/37. GET direto de um banner existente retornou HTTP 200 image/png na porta 8030. Confirmação no perfil autenticado permanece pendente.
+
+## Diagnóstico com Xano real — 17/12/2026
+
+- A Metadata API mostrou a tabela `profile` publicada sem a coluna `banner_url` (`id`, `created_at`, `user_id`, `username`, `display_name`, `bio`, `avatar_url`), e `GET /profiles/{user_id}` não devolve esse campo. O contrato do repositório (`xano/table/profile.xs` e `xano/api/codeboxd/profile_PUT.xs`) nunca foi publicado.
+- O upload grava o arquivo em `uploaded_files/profiles/...` no servidor Reflex e envia uma URL desse servidor. Num host de produção, o disco não é persistente.
+- Por isso o aceite 1.3 não pode ser concluído só com a correção de exibição. Nenhum upload de banner foi feito nesta rodada. A persistência real foi planejada em `persistir-banner-perfil-cloudinary`; esta tarefa continua aberta até lá.

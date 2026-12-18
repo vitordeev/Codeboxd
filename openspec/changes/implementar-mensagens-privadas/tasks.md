@@ -1,10 +1,12 @@
 ﻿## 1. Produto e privacidade
 
-- [ ] 1.1 Definir quais membros podem iniciar uma conversa, inclusive com ou sem vínculo de seguir, e impedir conversa consigo mesmo.
-- [ ] 1.2 Definir o efeito de bloqueio e desbloqueio sobre início, envio e acesso ao histórico das duas partes.
-- [ ] 1.3 Definir como conta desativada, sessão revogada e exclusão de conta afetam leitura, envio e apresentação do participante.
-- [ ] 1.4 Aprovar tamanho máximo do texto, regras para espaços e quebras de linha, frequência de envio e resposta a limite excedido.
-- [ ] 1.5 Definir retenção de mensagens, tratamento de solicitações de exclusão e o contexto que a moderação está autorizada a consultar.
+- [x] 1.1 Definir quais membros podem iniciar uma conversa, inclusive com ou sem vínculo de seguir, e impedir conversa consigo mesmo.
+- [x] 1.2 Definir o efeito de bloqueio e desbloqueio sobre início, envio e acesso ao histórico das duas partes.
+- [x] 1.3 Definir como conta desativada, sessão revogada e exclusão de conta afetam leitura, envio e apresentação do participante.
+- [x] 1.4 Aprovar tamanho máximo do texto, regras para espaços e quebras de linha, frequência de envio e resposta a limite excedido.
+- [x] 1.5 Definir retenção de mensagens, tratamento de solicitações de exclusão e o contexto que a moderação está autorizada a consultar.
+
+  Decisões 1.1–1.5 tomadas em 17/12/2026 sob autonomia delegada pelo usuário; ver "Decisões de política" em `design.md` e os requisitos acrescentados à spec.
 
 ## 2. Xano, Reflex e moderação
 

@@ -71,7 +71,7 @@ relatou não conseguir criar outro workspace pelo painel.
 
 Homologação está em 4/8; administração, 33/34. Sem usar live como fallback e sem
 provisionar/mutar dados administrativos nesta continuação. Ver
-[evidência de preparação e bloqueio](../changes/preparar-homologacao-xano-admin/validation.md).
+[evidência de preparação e bloqueio](../changes/archive/2026-12-17-preparar-homologacao-xano-admin/validation.md).
 
 ## 4. Cloudinary: capacidade e integração
 

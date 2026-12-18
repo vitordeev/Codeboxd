@@ -24,4 +24,14 @@
 ## 5. Integração e fechamento local
 
 - [x] 5.1 Executar reflex compile --dry e os testes relevantes para todos os lotes, revisar o diff para confirmar que state/, upload/Cloudinary, contratos/endpoints Xano, lógica/fallback de imagens e assets/catalog-rail-drag.js não foram alterados; registrar resultados e limitações. Evidência: compilação .venv bem-sucedida; resultados em validation/visual-20261130/results.md. Diff final revisado: alterações de implementação limitadas a Codeboxd_main/pages/login.py e assets/codeboxd-visual.css; nenhum arquivo reservado foi alterado.
-- [ ] 5.2 Fazer aceite manual de todas as telas afetadas em 1440px e 390px e atualizar evidências/tarefas desta change; validar a change com openspec validate refinar-interface-visual-codeboxd --type change, mantendo abertas tarefas sem validação real. Evidência parcial: openspec validate refinar-interface-visual-codeboxd --type change passou; skip_specs aceitou zero deltas. Capturas e automação estão anexadas, mas o aceite manual final permanece pendente.
+- [x] 5.2 Fazer aceite manual de todas as telas afetadas em 1440px e 390px e atualizar evidências/tarefas desta change; validar a change com openspec validate refinar-interface-visual-codeboxd --type change, mantendo abertas tarefas sem validação real. Evidência parcial: openspec validate refinar-interface-visual-codeboxd --type change passou; skip_specs aceitou zero deltas. Capturas e automação estão anexadas, mas o aceite manual final permanece pendente.
+### Aceite em navegador — 17/12/2026
+
+- App local em produção (porta 3030) sobre `origin/main` `04c5595`, com Chrome controlado por Playwright. As sessões de usuário e de admin são reais; os logins foram feitos pelo usuário.
+- 34 capturas de página inteira (17 rotas × 1440px e 390px), com rolagem antes de capturar para carregar as imagens lazy:
+  - deslogado: `/login`, `/cadastro`, `/redefinir-senha`, `/admin/login` e `/`;
+  - usuário: `/`, `/feed`, `/listas`, `/biblioteca`, `/comunidade`, `/conta` e `/obra/279`;
+  - admin: `/admin`, `/admin/users`, os quatro catálogos, `/admin/reports` e `/admin/demo`.
+- Resultado: zero imagens quebradas, nenhuma rolagem horizontal e nenhum erro de console de aplicação. O único erro é o 404 do documento em rotas dinâmicas, registrado em `PENDENCIAS.md`. Imagens pendentes só nos carrosséis horizontais da Home e, no 1440px, em capas lentas da Open Library.
+- Inspeção visual dos screenshots de login, cadastro, feed, Home, perfil e admin (usuários) em 390px: hierarquia, foco amarelo, cards e barra de abas do admin consistentes; no cadastro em 390px o mascote fica oculto e o formulário vem primeiro.
+- Os screenshots ficaram fora do repositório porque mostram dados reais de contas.

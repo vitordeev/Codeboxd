@@ -1,0 +1,794 @@
+[
+ {
+  "jornada": "home-anonima",
+  "dispositivo": "desktop",
+  "cache": "vazio",
+  "amostras": 5,
+  "falhas": 0,
+  "mediana_ms": 1182,
+  "pior_ms": 1425,
+  "reqs_mediana": {
+   "app": 40,
+   "outros": 1,
+   "tmdb": 24
+  },
+  "ws_frames_in_mediana": 13,
+  "ws_kb_in_mediana": 187.2,
+  "http_429": 0,
+  "http_5xx": 0
+ },
+ {
+  "jornada": "home-anonima",
+  "dispositivo": "desktop",
+  "cache": "aquecido",
+  "amostras": 5,
+  "falhas": 0,
+  "mediana_ms": 819,
+  "pior_ms": 904,
+  "reqs_mediana": {
+   "app": 40,
+   "outros": 1,
+   "tmdb": 24
+  },
+  "ws_frames_in_mediana": 10,
+  "ws_kb_in_mediana": 200.0,
+  "http_429": 0,
+  "http_5xx": 0
+ },
+ {
+  "jornada": "home-anonima",
+  "dispositivo": "celular",
+  "cache": "vazio",
+  "amostras": 5,
+  "falhas": 0,
+  "mediana_ms": 802,
+  "pior_ms": 944,
+  "reqs_mediana": {
+   "app": 40,
+   "outros": 1,
+   "tmdb": 16
+  },
+  "ws_frames_in_mediana": 13,
+  "ws_kb_in_mediana": 187.2,
+  "http_429": 0,
+  "http_5xx": 0
+ },
+ {
+  "jornada": "home-anonima",
+  "dispositivo": "celular",
+  "cache": "aquecido",
+  "amostras": 5,
+  "falhas": 0,
+  "mediana_ms": 455,
+  "pior_ms": 615,
+  "reqs_mediana": {
+   "app": 40,
+   "outros": 1,
+   "tmdb": 16
+  },
+  "ws_frames_in_mediana": 10,
+  "ws_kb_in_mediana": 200.0,
+  "http_429": 0,
+  "http_5xx": 0
+ },
+ {
+  "jornada": "home",
+  "dispositivo": "desktop",
+  "cache": "vazio",
+  "amostras": 5,
+  "falhas": 0,
+  "mediana_ms": 1592,
+  "pior_ms": 2491,
+  "reqs_mediana": {
+   "app": 40,
+   "outros": 1,
+   "tmdb": 24
+  },
+  "ws_frames_in_mediana": 14,
+  "ws_kb_in_mediana": 188.6,
+  "http_429": 0,
+  "http_5xx": 0
+ },
+ {
+  "jornada": "home",
+  "dispositivo": "desktop",
+  "cache": "aquecido",
+  "amostras": 5,
+  "falhas": 0,
+  "mediana_ms": 1024,
+  "pior_ms": 1272,
+  "reqs_mediana": {
+   "app": 39,
+   "outros": 1,
+   "tmdb": 24
+  },
+  "ws_frames_in_mediana": 11,
+  "ws_kb_in_mediana": 198.8,
+  "http_429": 0,
+  "http_5xx": 0
+ },
+ {
+  "jornada": "home",
+  "dispositivo": "celular",
+  "cache": "vazio",
+  "amostras": 5,
+  "falhas": 0,
+  "mediana_ms": 1347,
+  "pior_ms": 2012,
+  "reqs_mediana": {
+   "app": 40,
+   "outros": 1,
+   "tmdb": 16
+  },
+  "ws_frames_in_mediana": 14,
+  "ws_kb_in_mediana": 188.6,
+  "http_429": 0,
+  "http_5xx": 0
+ },
+ {
+  "jornada": "home",
+  "dispositivo": "celular",
+  "cache": "aquecido",
+  "amostras": 5,
+  "falhas": 0,
+  "mediana_ms": 640,
+  "pior_ms": 1168,
+  "reqs_mediana": {
+   "app": 39,
+   "outros": 1,
+   "tmdb": 16
+  },
+  "ws_frames_in_mediana": 11,
+  "ws_kb_in_mediana": 198.8,
+  "http_429": 0,
+  "http_5xx": 0
+ },
+ {
+  "jornada": "ficha-obra",
+  "dispositivo": "desktop",
+  "cache": "vazio",
+  "amostras": 5,
+  "falhas": 0,
+  "mediana_ms": 1943,
+  "pior_ms": 2151,
+  "reqs_mediana": {
+   "app": 36,
+   "outros": 28,
+   "tmdb": 9
+  },
+  "ws_frames_in_mediana": 15,
+  "ws_kb_in_mediana": 30.4,
+  "http_429": 0,
+  "http_5xx": 0
+ },
+ {
+  "jornada": "ficha-obra",
+  "dispositivo": "desktop",
+  "cache": "aquecido",
+  "amostras": 5,
+  "falhas": 0,
+  "mediana_ms": 556,
+  "pior_ms": 1618,
+  "reqs_mediana": {
+   "outros": 43,
+   "app": 35,
+   "tmdb": 9
+  },
+  "ws_frames_in_mediana": 13,
+  "ws_kb_in_mediana": 39.6,
+  "http_429": 0,
+  "http_5xx": 0
+ },
+ {
+  "jornada": "ficha-obra",
+  "dispositivo": "celular",
+  "cache": "vazio",
+  "amostras": 5,
+  "falhas": 1,
+  "mediana_ms": 2156,
+  "pior_ms": 2477,
+  "reqs_mediana": {
+   "app": 35,
+   "outros": 34,
+   "tmdb": 1
+  },
+  "ws_frames_in_mediana": 14,
+  "ws_kb_in_mediana": 25.2,
+  "http_429": 0,
+  "http_5xx": 0
+ },
+ {
+  "jornada": "ficha-obra",
+  "dispositivo": "celular",
+  "cache": "aquecido",
+  "amostras": 5,
+  "falhas": 0,
+  "mediana_ms": 418,
+  "pior_ms": 450,
+  "reqs_mediana": {
+   "outros": 31,
+   "app": 35,
+   "tmdb": 1
+  },
+  "ws_frames_in_mediana": 12,
+  "ws_kb_in_mediana": 39.4,
+  "http_429": 0,
+  "http_5xx": 0
+ },
+ {
+  "jornada": "feed",
+  "dispositivo": "desktop",
+  "cache": "vazio",
+  "amostras": 5,
+  "falhas": 0,
+  "mediana_ms": 339,
+  "pior_ms": 366,
+  "reqs_mediana": {
+   "app": 37,
+   "outros": 1
+  },
+  "ws_frames_in_mediana": 8,
+  "ws_kb_in_mediana": 16.8,
+  "http_429": 0,
+  "http_5xx": 0
+ },
+ {
+  "jornada": "feed",
+  "dispositivo": "desktop",
+  "cache": "aquecido",
+  "amostras": 5,
+  "falhas": 0,
+  "mediana_ms": 244,
+  "pior_ms": 276,
+  "reqs_mediana": {
+   "app": 36,
+   "outros": 1
+  },
+  "ws_frames_in_mediana": 6,
+  "ws_kb_in_mediana": 13.1,
+  "http_429": 0,
+  "http_5xx": 0
+ },
+ {
+  "jornada": "feed",
+  "dispositivo": "celular",
+  "cache": "vazio",
+  "amostras": 5,
+  "falhas": 0,
+  "mediana_ms": 244,
+  "pior_ms": 372,
+  "reqs_mediana": {
+   "app": 37,
+   "outros": 1
+  },
+  "ws_frames_in_mediana": 8,
+  "ws_kb_in_mediana": 16.8,
+  "http_429": 0,
+  "http_5xx": 0
+ },
+ {
+  "jornada": "feed",
+  "dispositivo": "celular",
+  "cache": "aquecido",
+  "amostras": 5,
+  "falhas": 0,
+  "mediana_ms": 216,
+  "pior_ms": 283,
+  "reqs_mediana": {
+   "app": 36,
+   "outros": 1
+  },
+  "ws_frames_in_mediana": 6,
+  "ws_kb_in_mediana": 13.1,
+  "http_429": 0,
+  "http_5xx": 0
+ },
+ {
+  "jornada": "biblioteca",
+  "dispositivo": "desktop",
+  "cache": "vazio",
+  "amostras": 5,
+  "falhas": 0,
+  "mediana_ms": 250,
+  "pior_ms": 313,
+  "reqs_mediana": {
+   "app": 35,
+   "outros": 1,
+   "tmdb": 7.0,
+   "anime": 1.0
+  },
+  "ws_frames_in_mediana": 8,
+  "ws_kb_in_mediana": 66.4,
+  "http_429": 0,
+  "http_5xx": 0
+ },
+ {
+  "jornada": "biblioteca",
+  "dispositivo": "desktop",
+  "cache": "aquecido",
+  "amostras": 5,
+  "falhas": 0,
+  "mediana_ms": 214,
+  "pior_ms": 293,
+  "reqs_mediana": {
+   "app": 34,
+   "outros": 1,
+   "tmdb": 7,
+   "anime": 1
+  },
+  "ws_frames_in_mediana": 8,
+  "ws_kb_in_mediana": 121.0,
+  "http_429": 0,
+  "http_5xx": 0
+ },
+ {
+  "jornada": "biblioteca",
+  "dispositivo": "celular",
+  "cache": "vazio",
+  "amostras": 5,
+  "falhas": 0,
+  "mediana_ms": 288,
+  "pior_ms": 345,
+  "reqs_mediana": {
+   "app": 35,
+   "outros": 1
+  },
+  "ws_frames_in_mediana": 8,
+  "ws_kb_in_mediana": 66.4,
+  "http_429": 0,
+  "http_5xx": 0
+ },
+ {
+  "jornada": "biblioteca",
+  "dispositivo": "celular",
+  "cache": "aquecido",
+  "amostras": 5,
+  "falhas": 0,
+  "mediana_ms": 359,
+  "pior_ms": 382,
+  "reqs_mediana": {
+   "app": 34,
+   "outros": 1,
+   "tmdb": 7,
+   "anime": 1
+  },
+  "ws_frames_in_mediana": 8,
+  "ws_kb_in_mediana": 121.0,
+  "http_429": 0,
+  "http_5xx": 0
+ },
+ {
+  "jornada": "listas",
+  "dispositivo": "desktop",
+  "cache": "vazio",
+  "amostras": 5,
+  "falhas": 0,
+  "mediana_ms": 374,
+  "pior_ms": 540,
+  "reqs_mediana": {
+   "app": 35,
+   "outros": 1
+  },
+  "ws_frames_in_mediana": 8,
+  "ws_kb_in_mediana": 52.8,
+  "http_429": 0,
+  "http_5xx": 0
+ },
+ {
+  "jornada": "listas",
+  "dispositivo": "desktop",
+  "cache": "aquecido",
+  "amostras": 5,
+  "falhas": 0,
+  "mediana_ms": 239,
+  "pior_ms": 532,
+  "reqs_mediana": {
+   "app": 34,
+   "outros": 1
+  },
+  "ws_frames_in_mediana": 8,
+  "ws_kb_in_mediana": 87.2,
+  "http_429": 0,
+  "http_5xx": 0
+ },
+ {
+  "jornada": "listas",
+  "dispositivo": "celular",
+  "cache": "vazio",
+  "amostras": 5,
+  "falhas": 0,
+  "mediana_ms": 355,
+  "pior_ms": 584,
+  "reqs_mediana": {
+   "app": 35,
+   "outros": 1
+  },
+  "ws_frames_in_mediana": 8,
+  "ws_kb_in_mediana": 52.8,
+  "http_429": 0,
+  "http_5xx": 0
+ },
+ {
+  "jornada": "listas",
+  "dispositivo": "celular",
+  "cache": "aquecido",
+  "amostras": 5,
+  "falhas": 0,
+  "mediana_ms": 306,
+  "pior_ms": 2878,
+  "reqs_mediana": {
+   "app": 34,
+   "outros": 1
+  },
+  "ws_frames_in_mediana": 8,
+  "ws_kb_in_mediana": 87.2,
+  "http_429": 0,
+  "http_5xx": 0
+ },
+ {
+  "jornada": "perfil",
+  "dispositivo": "desktop",
+  "cache": "vazio",
+  "amostras": 5,
+  "falhas": 0,
+  "mediana_ms": 470,
+  "pior_ms": 2657,
+  "reqs_mediana": {
+   "app": 36,
+   "outros": 1,
+   "cloudinary": 1.0,
+   "tmdb": 6,
+   "anime": 1
+  },
+  "ws_frames_in_mediana": 11,
+  "ws_kb_in_mediana": 26.6,
+  "http_429": 0,
+  "http_5xx": 0
+ },
+ {
+  "jornada": "perfil",
+  "dispositivo": "desktop",
+  "cache": "aquecido",
+  "amostras": 5,
+  "falhas": 0,
+  "mediana_ms": 308,
+  "pior_ms": 463,
+  "reqs_mediana": {
+   "app": 35,
+   "outros": 1,
+   "cloudinary": 1,
+   "tmdb": 6,
+   "anime": 1
+  },
+  "ws_frames_in_mediana": 10,
+  "ws_kb_in_mediana": 33.7,
+  "http_429": 0,
+  "http_5xx": 0
+ },
+ {
+  "jornada": "perfil",
+  "dispositivo": "celular",
+  "cache": "vazio",
+  "amostras": 5,
+  "falhas": 0,
+  "mediana_ms": 433,
+  "pior_ms": 546,
+  "reqs_mediana": {
+   "app": 36,
+   "outros": 1,
+   "cloudinary": 1
+  },
+  "ws_frames_in_mediana": 11,
+  "ws_kb_in_mediana": 26.6,
+  "http_429": 0,
+  "http_5xx": 0
+ },
+ {
+  "jornada": "perfil",
+  "dispositivo": "celular",
+  "cache": "aquecido",
+  "amostras": 5,
+  "falhas": 0,
+  "mediana_ms": 248,
+  "pior_ms": 433,
+  "reqs_mediana": {
+   "app": 35,
+   "outros": 1,
+   "cloudinary": 1,
+   "tmdb": 6,
+   "anime": 1
+  },
+  "ws_frames_in_mediana": 10,
+  "ws_kb_in_mediana": 33.7,
+  "http_429": 0,
+  "http_5xx": 0
+ },
+ {
+  "jornada": "comunidade",
+  "dispositivo": "desktop",
+  "cache": "vazio",
+  "amostras": 5,
+  "falhas": 0,
+  "mediana_ms": 342,
+  "pior_ms": 977,
+  "reqs_mediana": {
+   "app": 35,
+   "outros": 1
+  },
+  "ws_frames_in_mediana": 8,
+  "ws_kb_in_mediana": 26.2,
+  "http_429": 0,
+  "http_5xx": 0
+ },
+ {
+  "jornada": "comunidade",
+  "dispositivo": "desktop",
+  "cache": "aquecido",
+  "amostras": 5,
+  "falhas": 0,
+  "mediana_ms": 259,
+  "pior_ms": 302,
+  "reqs_mediana": {
+   "app": 34,
+   "outros": 1
+  },
+  "ws_frames_in_mediana": 8,
+  "ws_kb_in_mediana": 36.0,
+  "http_429": 0,
+  "http_5xx": 0
+ },
+ {
+  "jornada": "comunidade",
+  "dispositivo": "celular",
+  "cache": "vazio",
+  "amostras": 5,
+  "falhas": 0,
+  "mediana_ms": 352,
+  "pior_ms": 938,
+  "reqs_mediana": {
+   "app": 35,
+   "outros": 1
+  },
+  "ws_frames_in_mediana": 8,
+  "ws_kb_in_mediana": 26.2,
+  "http_429": 0,
+  "http_5xx": 0
+ },
+ {
+  "jornada": "comunidade",
+  "dispositivo": "celular",
+  "cache": "aquecido",
+  "amostras": 5,
+  "falhas": 0,
+  "mediana_ms": 396,
+  "pior_ms": 5477,
+  "reqs_mediana": {
+   "app": 34,
+   "outros": 1
+  },
+  "ws_frames_in_mediana": 8,
+  "ws_kb_in_mediana": 36.0,
+  "http_429": 0,
+  "http_5xx": 0
+ },
+ {
+  "jornada": "admin-dashboard",
+  "dispositivo": "desktop",
+  "cache": "vazio",
+  "amostras": 5,
+  "falhas": 0,
+  "mediana_ms": 1682,
+  "pior_ms": 2339,
+  "reqs_mediana": {
+   "app": 36,
+   "outros": 1,
+   "cloudinary": 1
+  },
+  "ws_frames_in_mediana": 8,
+  "ws_kb_in_mediana": 14.8,
+  "http_429": 0,
+  "http_5xx": 0
+ },
+ {
+  "jornada": "admin-dashboard",
+  "dispositivo": "desktop",
+  "cache": "aquecido",
+  "amostras": 5,
+  "falhas": 0,
+  "mediana_ms": 1273,
+  "pior_ms": 2090,
+  "reqs_mediana": {
+   "app": 35,
+   "outros": 1,
+   "cloudinary": 1
+  },
+  "ws_frames_in_mediana": 8,
+  "ws_kb_in_mediana": 15.0,
+  "http_429": 0,
+  "http_5xx": 0
+ },
+ {
+  "jornada": "admin-dashboard",
+  "dispositivo": "celular",
+  "cache": "vazio",
+  "amostras": 5,
+  "falhas": 0,
+  "mediana_ms": 2057,
+  "pior_ms": 6287,
+  "reqs_mediana": {
+   "app": 36,
+   "outros": 1,
+   "cloudinary": 1
+  },
+  "ws_frames_in_mediana": 8,
+  "ws_kb_in_mediana": 14.8,
+  "http_429": 0,
+  "http_5xx": 0
+ },
+ {
+  "jornada": "admin-dashboard",
+  "dispositivo": "celular",
+  "cache": "aquecido",
+  "amostras": 5,
+  "falhas": 0,
+  "mediana_ms": 1224,
+  "pior_ms": 2798,
+  "reqs_mediana": {
+   "app": 35,
+   "outros": 1,
+   "cloudinary": 1
+  },
+  "ws_frames_in_mediana": 8,
+  "ws_kb_in_mediana": 15.0,
+  "http_429": 0,
+  "http_5xx": 0
+ },
+ {
+  "jornada": "admin-usuarios",
+  "dispositivo": "desktop",
+  "cache": "vazio",
+  "amostras": 5,
+  "falhas": 0,
+  "mediana_ms": 1730,
+  "pior_ms": 4147,
+  "reqs_mediana": {
+   "app": 31,
+   "outros": 1,
+   "cloudinary": 1
+  },
+  "ws_frames_in_mediana": 7,
+  "ws_kb_in_mediana": 17.6,
+  "http_429": 0,
+  "http_5xx": 0
+ },
+ {
+  "jornada": "admin-usuarios",
+  "dispositivo": "desktop",
+  "cache": "aquecido",
+  "amostras": 5,
+  "falhas": 0,
+  "mediana_ms": 286,
+  "pior_ms": 387,
+  "reqs_mediana": {
+   "app": 30,
+   "outros": 1,
+   "cloudinary": 1
+  },
+  "ws_frames_in_mediana": 7,
+  "ws_kb_in_mediana": 20.8,
+  "http_429": 0,
+  "http_5xx": 0
+ },
+ {
+  "jornada": "admin-usuarios",
+  "dispositivo": "celular",
+  "cache": "vazio",
+  "amostras": 5,
+  "falhas": 0,
+  "mediana_ms": 1678,
+  "pior_ms": 1972,
+  "reqs_mediana": {
+   "app": 31,
+   "outros": 1,
+   "cloudinary": 1
+  },
+  "ws_frames_in_mediana": 7,
+  "ws_kb_in_mediana": 17.6,
+  "http_429": 0,
+  "http_5xx": 0
+ },
+ {
+  "jornada": "admin-usuarios",
+  "dispositivo": "celular",
+  "cache": "aquecido",
+  "amostras": 5,
+  "falhas": 0,
+  "mediana_ms": 292,
+  "pior_ms": 358,
+  "reqs_mediana": {
+   "app": 30,
+   "outros": 1,
+   "cloudinary": 1
+  },
+  "ws_frames_in_mediana": 7,
+  "ws_kb_in_mediana": 20.8,
+  "http_429": 0,
+  "http_5xx": 0
+ },
+ {
+  "jornada": "admin-filmes",
+  "dispositivo": "desktop",
+  "cache": "vazio",
+  "amostras": 5,
+  "falhas": 0,
+  "mediana_ms": 291,
+  "pior_ms": 382,
+  "reqs_mediana": {
+   "app": 34,
+   "outros": 1,
+   "cloudinary": 2,
+   "tmdb": 29
+  },
+  "ws_frames_in_mediana": 8,
+  "ws_kb_in_mediana": 29.5,
+  "http_429": 0,
+  "http_5xx": 0
+ },
+ {
+  "jornada": "admin-filmes",
+  "dispositivo": "desktop",
+  "cache": "aquecido",
+  "amostras": 5,
+  "falhas": 0,
+  "mediana_ms": 212,
+  "pior_ms": 1716,
+  "reqs_mediana": {
+   "app": 33,
+   "outros": 1,
+   "cloudinary": 2,
+   "tmdb": 29
+  },
+  "ws_frames_in_mediana": 8,
+  "ws_kb_in_mediana": 43.9,
+  "http_429": 0,
+  "http_5xx": 0
+ },
+ {
+  "jornada": "admin-filmes",
+  "dispositivo": "celular",
+  "cache": "vazio",
+  "amostras": 5,
+  "falhas": 0,
+  "mediana_ms": 318,
+  "pior_ms": 621,
+  "reqs_mediana": {
+   "app": 34,
+   "outros": 1,
+   "cloudinary": 2.0,
+   "tmdb": 29.0
+  },
+  "ws_frames_in_mediana": 8,
+  "ws_kb_in_mediana": 29.5,
+  "http_429": 0,
+  "http_5xx": 0
+ },
+ {
+  "jornada": "admin-filmes",
+  "dispositivo": "celular",
+  "cache": "aquecido",
+  "amostras": 5,
+  "falhas": 0,
+  "mediana_ms": 226,
+  "pior_ms": 309,
+  "reqs_mediana": {
+   "app": 33,
+   "outros": 1,
+   "cloudinary": 2,
+   "tmdb": 29
+  },
+  "ws_frames_in_mediana": 8,
+  "ws_kb_in_mediana": 43.9,
+  "http_429": 0,
+  "http_5xx": 0
+ }
+]

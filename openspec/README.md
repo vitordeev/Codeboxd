@@ -2,11 +2,11 @@
 
 01/12/2026 — O [inventário vigente de pendências](PENDENCIAS.md#inventário-vigente--01122026)
 registra os aceites em aberto e a decisão de manter Netlify em espera. A
-[normalização da base](changes/normalizar-base-projeto/tasks.md) registra a
+[normalização da base](changes/archive/2026-12-17-normalizar-base-projeto/tasks.md) registra a
 situação das branches e das alterações locais antes de nova implementação.
 
 01/12/2026 — Oito changes com pendências vigentes voltaram ao inventário
-ativo com seus IDs originais. Consulte o [registro da reativação](changes/reativar-pendencias-release/tasks.md)
+ativo com seus IDs originais. Consulte o [registro da reativação](changes/archive/2026-12-17-reativar-pendencias-release/tasks.md)
 para o mapeamento dos snapshots e a evidência de validação.
 
 12/11/2026 — Oito changes concluídas foram arquivadas em
@@ -45,18 +45,18 @@ preta/amarela e mascotes ativos preservados; Lume segue revertido. Apenas
 documentação, sem implementação/ativação/publicação. Histórico abaixo mantido.
 
 11/11/2026 — **Passagem para outra máquina:** usar a branch
-`handoff/retomada-20261111` e ler [instruções de continuação](changes/preparar-homologacao-xano-admin/passagem-equipe-2026-11-11.md).
+`handoff/retomada-20261111` e ler [instruções de continuação](changes/archive/2026-12-17-preparar-homologacao-xano-admin/passagem-equipe-2026-11-11.md).
 Conjunto desta sessão consolidado sem merge em develop/main; performance
 pré-existente preservada à parte em `wip/performance-preservada-20261111`.
 Configurações privadas, credenciais, ZIPs e capturas reais não são publicados.
 
-11/11/2026 — [Ponto de retomada salvo a pedido do usuário](changes/preparar-homologacao-xano-admin/retomada-2026-11-11.md):
+11/11/2026 — [Ponto de retomada salvo a pedido do usuário](changes/archive/2026-12-17-preparar-homologacao-xano-admin/retomada-2026-11-11.md):
 diretórios/branches, evidências, testes e bloqueio Xano consolidados. Continuar
 na worktree homologacao-xano-20261111; trabalhos de e-mail, admin, Cloudinary e
 performance permanecem separados e não commitados. Checkpoint privado indicado
 no ponto de retomada. Aguardar retorno do usuário, sem novas operações remotas.
 
-11/11/2026 — [Preparação de homologação Xano](changes/preparar-homologacao-xano-admin/validation.md):
+11/11/2026 — [Preparação de homologação Xano](changes/archive/2026-12-17-preparar-homologacao-xano-admin/validation.md):
 pacote local com 32 contratos e configuração separada, sete testes específicos e
 573 na suíte aprovados. Obtenção remota bloqueada: sandbox 500, novo workspace
 403/ACCESS_DENIED e ausência confirmada após tentativa. Change 4/8; sem ambiente

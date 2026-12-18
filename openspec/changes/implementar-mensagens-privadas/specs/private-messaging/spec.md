@@ -24,3 +24,21 @@ O sistema MUST permitir que um participante denuncie uma mensagem acessível. O 
 #### Scenario: Participante denuncia uma mensagem
 - **WHEN** um participante envia uma denúncia válida
 - **THEN** a fila recebe o contexto mínimo da mensagem sem disponibilizar a conversa na área pública
+
+### Requirement: Elegibilidade para conversar
+O sistema MUST permitir iniciar conversa e enviar mensagens somente entre dois membros ativos que se seguem mutuamente, e MUST recusar conversa consigo mesmo. Se a condição deixar de valer, o histórico MUST continuar legível pelos participantes ativos, mas novos envios MUST ser recusados.
+
+#### Scenario: Seguir mútuo desfeito
+- **WHEN** um dos participantes deixa de seguir o outro e alguém tenta enviar uma mensagem
+- **THEN** o envio é recusado e o histórico continua disponível para os dois
+
+#### Scenario: Participante desativado
+- **WHEN** a conta de um participante é desativada
+- **THEN** ela não lê nem envia, e o outro participante vê o histórico com o participante marcado como desativado, sem poder enviar
+
+### Requirement: Limites de texto e de frequência
+O sistema MUST aceitar mensagens de 1 a 2.000 caracteres após remover os espaços das pontas, preservando as quebras de linha, e MUST limitar cada remetente a 20 envios por minuto.
+
+#### Scenario: Limite de frequência excedido
+- **WHEN** um remetente tenta o 21º envio dentro de um minuto
+- **THEN** o servidor responde 429 com o tempo de espera e o cliente preserva o rascunho

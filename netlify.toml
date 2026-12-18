@@ -4,3 +4,11 @@ publish = ".web/build/client"
 
 [build.environment]
 PYTHON_VERSION = "3.12"
+
+# Rotas dinâmicas (/obra/<id>, /perfil/<id>) não têm arquivo estático.
+# Sem `force`, a reescrita só vale quando nenhum arquivo corresponde ao caminho.
+# O Reflex copia o fallback SPA para 404.html em toda exportação.
+[[redirects]]
+from = "/*"
+to = "/404.html"
+status = 200

@@ -5,8 +5,8 @@
 | Change | Concluídas | Próximo critério |
 | --- | ---: | --- |
 | [Banner de perfil](changes/corrigir-imagens-feed-banner-perfil/tasks.md) | 2/3 | Confirmar banner no perfil autenticado com navegador e Xano real. É a menor change funcional aberta. |
-| [Avatar e capas manuais](changes/hospedar-avatar-e-capas-manuais-cloudinary/tasks.md) | 10/11 | Aceitar upload, recarga e fallback no navegador. |
-| [Cadastro manual de obras](changes/permitir-cadastro-manual-obras-admin/tasks.md) | 9/11 | Confirmar criação, listagem e detalhe por ID interno. |
+| [Avatar e capas manuais](changes/archive/2026-12-17-hospedar-avatar-e-capas-manuais-cloudinary/tasks.md) | 11/11 | Concluída e arquivada em 17/12/2026. |
+| [Cadastro manual de obras](changes/archive/2026-12-17-permitir-cadastro-manual-obras-admin/tasks.md) | 11/11 | Concluída e arquivada em 17/12/2026. |
 | [Imagens de publicações](changes/hospedar-imagens-publicacoes-cloudinary/tasks.md) | 13/19 | Reconciliar contratos, confirmar gates e completar aceites integrados. |
 | [Pacote Xano e Cloudinary](changes/registrar-pacote-publicacao-xano-cloudinary/tasks.md) | 4/10 | Conferir o estado publicado antes dos ensaios e da ativação. |
 | [Piloto Cloudinary](changes/planejar-piloto-cloudinary-publicacoes/tasks.md) | 2/3 | Acompanhar o mesmo ciclo do pacote Xano e Cloudinary. |
@@ -14,9 +14,22 @@
 | [Mensagens privadas](changes/implementar-mensagens-privadas/tasks.md) | 0/33 | Backlog proposto para depois do primeiro deploy. |
 | [Netlify](changes/preparar-deploy-netlify/tasks.md) | 6/7 | Em espera por decisão do usuário sobre a hospedagem. |
 
-A [normalização da base](changes/normalizar-base-projeto/tasks.md) registra os commits locais, as worktrees e as branches protegidas. Os registros a seguir preservam o acompanhamento de novembro.
+A [normalização da base](changes/archive/2026-12-17-normalizar-base-projeto/tasks.md) registra os commits locais, as worktrees e as branches protegidas. Os registros a seguir preservam o acompanhamento de novembro.
 
 17/12/2026 — A [consolidação da base](changes/archive/2026-12-17-consolidar-base-limpeza/tasks.md) levou o mascote de autenticação, as ações do editor de perfil e a exibição do banner legado para uma branch sobre `origin/main`. Também arquivou `corrigir-regressoes-validacao-local` e `documentar-manual-uso-readme`, ambas 4/4. `preparar-homologacao-xano-admin` segue ativa, com 4/8. **Regressão já existente no `main` (`098ed9d`):** 6 falhas em `test_discovery` e `test_home_background`, ligadas à busca local do PR #46. Cabem na tarefa 3.1 de [incluir-obras-manuais-na-busca](changes/incluir-obras-manuais-na-busca/tasks.md), ainda aberta.
+
+17/12/2026 — [Fase 0 do fechamento](changes/arquivar-changes-encerradas/tasks.md): arquivadas as changes completas `atualizar-relatorio-agente`, `normalizar-base-projeto` e `reativar-pendencias-release`. Também arquivada `preparar-homologacao-xano-admin`, substituída em 17/11 com 4/8 e as caixas remotas preservadas abertas. Seus requisitos não foram incorporados às specs principais. Decisão do usuário: finalizar todas as changes antes de publicar.
+
+17/12/2026 — [Aceites em navegador com Xano real](changes/registrar-aceites-navegador/tasks.md): concluídas e arquivadas `permitir-cadastro-manual-obras-admin` (obra manual 279 criada, listada e aberta pelo ID interno) e `hospedar-avatar-e-capas-manuais-cloudinary` (avatar e capa no Cloudinary, fallback e imagens de provedores preservadas). Telas sociais, Home e Conta, em 1440px e 390px, sem imagem quebrada, rolagem horizontal ou erro de console; Com as telas deslogadas e de admin, `refinar-interface-visual-codeboxd` também foi concluída e arquivada (34 capturas).
+
+**Descobertas para a publicação (17/12/2026):**
+
+- Banner de perfil não persiste: a tabela `profile` no Xano não tem `banner_url`, e o arquivo fica no disco do servidor. Planejado em [persistir-banner-perfil-cloudinary](changes/persistir-banner-perfil-cloudinary/tasks.md).
+- As imagens de publicações servidas pelo armazenamento do Xano aparecem com a marca "POWERED BY XANO". A cadeia Cloudinary de publicações (`registrar-pacote-publicacao-xano-cloudinary`, `hospedar-imagens-publicacoes-cloudinary`) passa a ser necessária para publicar.
+- A busca pública `GET /media?search=` não encontra obras manuais (ex.: id 279), o que confirma a pendência 3.2 de `incluir-obras-manuais-na-busca`.
+- Rotas dinâmicas como `/obra/{id}` respondem HTTP 404 no documento em produção e são montadas no navegador. O host precisa de uma regra de fallback para SPA (avaliar em `preparar-deploy-netlify`).
+- A produção precisa de `CLOUDINARY_PROFILE_IMAGES_ENABLED=true` e `CLOUDINARY_MANUAL_COVERS_ENABLED=true` no ambiente.
+- O Xano real tem contas de fixture de testes antigos (`cbshared_… fixture`, `Perfil de teste`, `Codeboxd teste 2` e outras) e as obras manuais de teste "Teste" (277) e "Aceite manual 17-12-2026" (279). Limpeza feita em 17/12/2026 em [limpar-dados-teste-producao](changes/archive/2026-12-17-limpar-dados-teste-producao/tasks.md): contas de fixture suspensas e obras 277 e 279 excluídas; as personas `cbvideo20261121_*` foram mantidas como demonstração.
 
 ## Histórico de 18/11/2026
 
@@ -84,7 +97,7 @@ Aguardar aprovação das duas changes antes de implementar. Xano, limpeza real
 e ativação exigem autorizações específicas posteriores. Nenhum aceite funcional
 novo, commit, push, merge ou mudança no trabalho local de performance.
 
-11/11/2026 — [Homologação preparada localmente, obtenção remota recusada](changes/preparar-homologacao-xano-admin/validation.md):
+11/11/2026 — [Homologação preparada localmente, obtenção remota recusada](changes/archive/2026-12-17-preparar-homologacao-xano-admin/validation.md):
 4/8, pacote 32 documentos/573 testes. Sandbox HTTP 500; criação de workspace vazio
 HTTP 403/ERROR_CODE_ACCESS_DENIED, nome ausente após tentativa. A conta/credencial
 atual não permite a obtenção; motivo plano/permissão não confirmado. Proprietário
@@ -269,7 +282,7 @@ Bloqueios com dependências externas:
   [Diagnóstico](changes/archive/2026-11-17-melhorar-email-recuperacao/diagnostico-entrega-2026-11-11.md).
 - **Homologação:** sandbox HTTP 500 e criação de workspace HTTP 403; publicação
   e piloto integrado aguardam destino isolado.
-  [Validação Xano](changes/preparar-homologacao-xano-admin/validation.md).
+  [Validação Xano](changes/archive/2026-12-17-preparar-homologacao-xano-admin/validation.md).
 
 Performance, UI/UX e Cloudinary ainda têm critérios locais, integrados e de
 navegador em aberto; conferir seus checklists e evidências antes de iniciar cada
