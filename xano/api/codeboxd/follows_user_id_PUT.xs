@@ -37,6 +37,17 @@ db.get user {
  field_value = $auth.id
  lock = true
 } as $actor_lock
+// Bloqueio em qualquer sentido impede seguir (bloquear-membros-menu-perfil,
+// 18/12/2026). Recusa genérica: não revela quem bloqueou. A verificação fica
+// depois da trava para serializar com blocks PUT, que trava as duas contas.
+db.query user_block {
+ where = ($db.user_block.blocker_id == $auth.id && $db.user_block.blocked_id == $input.user_id) || ($db.user_block.blocker_id == $input.user_id && $db.user_block.blocked_id == $auth.id)
+ return = {type: "count"}
+} as $blocks
+precondition ($blocks == 0) {
+  error_type = "accessdenied"
+  error = "Operação não permitida."
+}
 db.query user_follow {
  where = $db.user_follow.follower_id == $auth.id && $db.user_follow.followed_id == $input.user_id
  return = {type: "list"}

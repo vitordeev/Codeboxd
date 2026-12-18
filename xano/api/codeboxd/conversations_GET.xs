@@ -1,5 +1,7 @@
 // Caixa de entrada paginada da sessão atual, ordenada pela atividade mais
 // recente. Só lista conversas com ao menos uma mensagem e onde a sessão participa.
+// Conversas com membros que a sessão bloqueou não aparecem (a página pode vir
+// com menos itens que per_page; next_page continua indicando a próxima).
 query "conversations" verb=GET {
   api_group = "Codeboxd"
   auth = "user"
@@ -53,11 +55,22 @@ query "conversations" verb=GET {
           output = ["user_id", "username", "display_name", "avatar_url"]
         } as $other_profile
 
+        // A caixa de entrada de quem bloqueou omite a conversa com o bloqueado
+        // (o histórico não é apagado; o outro membro continua vendo-o).
+        db.query user_block {
+          where = $db.user_block.blocker_id == $auth.id && $db.user_block.blocked_id == $other_id
+          return = {type: "count"}
+        } as $blocked_by_me
+
         api.lambda {
           code = "const r = $var.row; const u = $var.other_user; const p = $var.other_profile || {}; const disabled = !u || u.account_status === 'disabled'; return {id: r.id, other_user_id: $var.other_id, other_status: disabled ? 'disabled' : 'active', other_display_name: disabled ? 'Conta desativada' : String(p.display_name || p.username || 'Membro'), other_username: disabled ? '' : String(p.username || ''), other_avatar_url: disabled ? '' : String(p.avatar_url || ''), last_message_preview: String(r.last_message_preview || ''), last_activity_at: r.last_activity_at, last_sender_id: r.last_sender_id || 0};"
         } as $presented
 
-        var.update $items { value = $items|push:$presented }
+        conditional {
+          if ($blocked_by_me == 0) {
+            var.update $items { value = $items|push:$presented }
+          }
+        }
       }
     }
   }

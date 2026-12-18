@@ -3,7 +3,8 @@ import reflex as rx
 
 from ..services.messages import MAX_BODY_CHARS
 from ..state.messages import MessagesState as M
-from .social import BUTTON, INPUT, avatar, shell
+from ..state.social import SocialState as S
+from .social import BUTTON, INPUT, avatar, block_confirm_dialog, profile_actions, shell
 
 
 def _login_prompt():
@@ -156,8 +157,13 @@ def conversation_page():
     header = rx.el.header(
         rx.el.a(rx.icon('arrow-left', size=20), href='/mensagens', class_name='message-back-link',
                 aria_label='Voltar para as conversas'),
+        # Foto com o menu de ações (Seguir, Mensagem, Bloquear); o nome leva ao perfil.
+        rx.cond(M.conversation['id'] != '', profile_actions(
+            rx.cond(M.conversation['other_status'] == 'disabled', '', M.conversation['other_user_id']),
+            M.conversation['other_display_name'],
+            avatar(M.conversation['other_avatar_url'], M.conversation['other_display_name']), 'thread',
+            avatar(M.conversation['other_avatar_url'], M.conversation['other_display_name']))),
         rx.cond(M.conversation['id'] != '', rx.el.a(
-            avatar(M.conversation['other_avatar_url'], M.conversation['other_display_name']),
             rx.el.div(
                 rx.el.h2(M.conversation['other_display_name'], class_name='message-thread-name'),
                 rx.cond(M.conversation['other_username'] != '',
@@ -192,10 +198,17 @@ def conversation_page():
             class_name='message-placeholder')),
         rx.cond(M.conversation['id'] != '', rx.fragment(
             history,
-            rx.cond(M.blocked_notice != '', rx.el.p(M.blocked_notice, role='status', class_name='message-notice')),
+            rx.cond(S.blocked_ids.contains(M.conversation['other_user_id']),
+                    rx.el.div(rx.el.p('Você bloqueou este membro. Desbloqueie para voltar a conversar.'),
+                              rx.el.button('Desbloquear', type='button', class_name='quiet-button',
+                                           on_click=S.ask_block(M.conversation['other_user_id'],
+                                                                M.conversation['other_display_name'])),
+                              role='status', class_name='message-notice message-block-notice'),
+                    rx.cond(M.blocked_notice != '',
+                            rx.el.p(M.blocked_notice, role='status', class_name='message-notice'))),
             _composer())),
         class_name='message-pane message-thread')
     return rx.fragment(
         shell('Mensagens', 'Conversas privadas com quem você segue e te segue.',
               rx.cond(M.is_authenticated, _app('is-thread', pane), _login_prompt())),
-        _message_report_dialog())
+        _message_report_dialog(), block_confirm_dialog())

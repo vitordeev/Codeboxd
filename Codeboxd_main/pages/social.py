@@ -58,6 +58,65 @@ def avatar(url, name):
                    rx.el.span(rx.icon('user-round', size=22), class_name='avatar avatar-fallback'))
 
 
+def profile_actions(user_id, name, picture, key, fallback):
+    """Menu da foto de perfil de outro membro (bloquear-membros-menu-perfil, 18/12/2026).
+
+    Abre ao passar o mouse, ao clicar/tocar e pelo teclado (Enter/Espaço no botão;
+    Esc fecha). Nunca aparece na própria foto nem para visitantes: nesses casos
+    mostra `fallback`, o comportamento anterior da foto.
+    """
+    following = S.following_ids.contains(user_id)
+    blocked = S.blocked_ids.contains(user_id)
+    item = 'profile-menu-item'
+    menu = rx.popover.root(
+        rx.popover.trigger(rx.el.button(
+            picture, type='button', class_name='profile-menu-trigger', aria_haspopup='dialog',
+            aria_label='Ações para ' + name, title=name, on_mouse_enter=S.open_profile_menu(key))),
+        rx.popover.content(
+            rx.el.p(name, class_name='profile-menu-name'),
+            rx.cond(blocked, rx.el.p('Você bloqueou este membro.', class_name='profile-menu-status')),
+            rx.el.a(rx.icon('user-round', size=16), rx.el.span('Ver perfil'), href='/perfil/' + user_id,
+                    class_name=item),
+            rx.el.button(rx.cond(following, rx.icon('user-minus', size=16), rx.icon('user-plus', size=16)),
+                         rx.el.span(rx.cond(following, 'Deixar de seguir', 'Seguir')),
+                         type='button', on_click=S.follow(user_id), class_name=item,
+                         disabled=S.following_pending.contains(user_id) | (blocked & ~following)),
+            rx.el.button(rx.icon('message-circle', size=16),
+                         rx.el.span(rx.cond(M.opening_user == user_id, 'Abrindo conversa…', 'Mensagem')),
+                         type='button', on_click=M.start_conversation(user_id), class_name=item,
+                         disabled=(M.opening_user != '') | blocked),
+            rx.el.button(rx.icon('ban', size=16), rx.el.span(rx.cond(blocked, 'Desbloquear', 'Bloquear')),
+                         type='button', on_click=S.ask_block(user_id, name), class_name=item + ' danger',
+                         disabled=S.block_pending.contains(user_id)),
+            rx.cond((M.open_error != '') & (M.open_error_user == user_id),
+                    rx.el.p(M.open_error, role='alert', class_name='profile-menu-error')),
+            side='bottom', align='start', side_offset=6, class_name='profile-menu',
+            aria_label='Ações para ' + name, on_mouse_leave=S.close_profile_menu),
+        open=S.profile_menu_key == key, on_open_change=lambda opened: S.set_profile_menu(key, opened))
+    return rx.cond(S.is_authenticated & (user_id != '') & (user_id != S.user_id.to_string()), menu, fallback)
+
+
+def block_confirm_dialog():
+    """Confirmação única de bloquear/desbloquear, usada por todas as páginas com o menu."""
+    blocking = S.block_confirm_action == 'block'
+    pending = S.block_pending.contains(S.block_confirm_user)
+    return rx.alert_dialog.root(rx.alert_dialog.content(
+        rx.alert_dialog.title(rx.cond(blocking, 'Bloquear ', 'Desbloquear ') + S.block_confirm_name + '?'),
+        rx.alert_dialog.description(rx.cond(
+            blocking,
+            'Vocês deixam de se seguir e nenhum dos dois poderá seguir o outro nem enviar mensagens. '
+            'A conversa sai da sua caixa de entrada; o histórico não é apagado.',
+            'Vocês voltam a poder se seguir e conversar, mas o seguir anterior não é restaurado.')),
+        rx.cond(S.block_error != '', rx.el.p(S.block_error, role='alert', class_name='text-sm text-red-400')),
+        rx.flex(rx.alert_dialog.cancel(rx.button('Cancelar', variant='soft', class_name='confirm-cancel-button',
+                                                 disabled=pending)),
+                rx.button(rx.cond(pending, 'Aguarde…', rx.cond(blocking, 'Bloquear', 'Desbloquear')),
+                          on_click=S.confirm_block, color_scheme=rx.cond(blocking, 'red', 'gray'), disabled=pending),
+                gap='3', justify='end', margin_top='20px', class_name='confirm-dialog-actions'),
+        class_name='codeboxd-dialog confirm-dialog'),
+        open=S.block_confirm_user != '', on_open_change=S.set_block_confirm_open)
+
+
 def editor(title, description, content, **props):
     return rx.dialog.root(rx.dialog.content(
         rx.dialog.title(title), rx.dialog.description(description),
@@ -427,7 +486,15 @@ def library_page():
 
 
 def person(p):
-    return rx.el.article(rx.el.a(p['display_name'],href='/perfil/'+p['user_id'],class_name='text-xl font-semibold'),
+    return person_card(p,'community')
+
+
+def person_card(p, context):
+    return rx.el.article(rx.el.div(
+            profile_actions(p['user_id'],p['display_name'],avatar(p['avatar_url'],p['display_name']),context+'-'+p['user_id'],
+                rx.el.a(avatar(p['avatar_url'],p['display_name']),href='/perfil/'+p['user_id'],aria_label='Ver perfil de '+p['display_name'])),
+            rx.el.a(p['display_name'],href='/perfil/'+p['user_id'],class_name='text-xl font-semibold'),
+            class_name='person-card-head'),
         rx.el.p('@'+p['username'],class_name='text-[#F5B300]'),rx.el.p(p['bio'],class_name='text-gray-400'),
         rx.cond(S.is_authenticated & (p['user_id']!=S.user_id.to_string()),
             button(rx.cond(S.following_ids.contains(p['user_id']),'Deixar de seguir','Seguir'),S.follow(p['user_id']),disabled=S.following_pending.contains(p['user_id']))),class_name=CARD)
@@ -436,7 +503,8 @@ def person(p):
 def community_page():
     return shell('Encontre sua comunidade','Conheça outras bibliotecas e acompanhe novas perspectivas.',
                  grid(S.visible_people,person,'Nenhum perfil disponível por enquanto.'),
-                 rx.cond(S.people.length()>S.visible_count,button('Mostrar mais',S.show_more)))
+                 rx.cond(S.people.length()>S.visible_count,button('Mostrar mais',S.show_more)),
+                 block_confirm_dialog())
 
 
 def profile_page():
@@ -483,7 +551,9 @@ def profile_page():
         rx.el.section(rx.el.div(rx.cond(S.profile_banner_src!='',image_with_fallback(
                 S.profile_banner_src,'Banner de '+S.profile['display_name'],'profile-banner-image','image'),rx.fragment()),
                 class_name='profile-banner'),
-            rx.el.div(avatar(S.profile['avatar_url'],S.profile['display_name']),
+            rx.el.div(profile_actions(S.profile['user_id'],S.profile['display_name'],
+                    avatar(S.profile['avatar_url'],S.profile['display_name']),'profile-header',
+                    avatar(S.profile['avatar_url'],S.profile['display_name'])),
                 rx.el.div(rx.el.h2(S.profile['display_name'],class_name='text-2xl font-bold'),
                     rx.el.p('@'+S.profile['username'],class_name='brand-yellow'),rx.el.p(S.profile['bio'],class_name='profile-bio'),class_name='profile-identity'),
                 rx.cond(S.owns_profile,rx.dialog.root(
@@ -492,9 +562,16 @@ def profile_page():
                         rx.el.p(S.notice,role='status'),banner_uploader,profile_form,
                         class_name='codeboxd-dialog profile-edit-dialog'),
                     open=S.profile_editor_open,on_open_change=S.set_profile_editor_open),
-                    rx.cond(S.is_authenticated,button(rx.cond(S.following_ids.contains(S.profile['user_id']),'Deixar de seguir','Seguir'),S.follow(S.profile['user_id']),disabled=S.profile_people_loading | (S.profile_people_error!='') | S.following_pending.contains(S.profile['user_id'])))),
+                    rx.cond(S.is_authenticated,button(rx.cond(S.following_ids.contains(S.profile['user_id']),'Deixar de seguir','Seguir'),S.follow(S.profile['user_id']),disabled=S.profile_people_loading | (S.profile_people_error!='') | S.following_pending.contains(S.profile['user_id'])
+                        | (S.blocked_ids.contains(S.profile['user_id']) & ~S.following_ids.contains(S.profile['user_id']))))),
                 class_name='profile-summary'),class_name='profile-panel'),
-        rx.cond(S.is_authenticated & (S.profile['user_id']!='') & (S.profile['user_id']!=S.user_id.to_string()),rx.el.div(
+        rx.cond(S.is_authenticated & (S.profile['user_id']!='') & S.blocked_ids.contains(S.profile['user_id']),rx.el.div(
+            rx.el.p('Você bloqueou este membro. Vocês não podem se seguir nem trocar mensagens.',class_name='profile-block-copy'),
+            button('Desbloquear',S.ask_block(S.profile['user_id'],S.profile['display_name']),
+                disabled=S.block_pending.contains(S.profile['user_id'])),
+            role='status',class_name='profile-block-notice')),
+        rx.cond(S.is_authenticated & (S.profile['user_id']!='') & (S.profile['user_id']!=S.user_id.to_string())
+                & ~S.blocked_ids.contains(S.profile['user_id']),rx.el.div(
             button(rx.cond(M.opening_user==S.profile['user_id'],'Abrindo conversa…','Enviar mensagem'),
                 M.start_conversation(S.profile['user_id']),disabled=M.opening_user!='',
                 aria_label='Enviar mensagem para '+S.profile['display_name']),
@@ -511,10 +588,10 @@ def profile_page():
                     rx.cond(S.profile_activity.length()>0,rx.foreach(S.profile_activity,lambda activity:interaction(activity,reportable=True)),rx.el.p('Nenhuma experiência registrada.',class_name='empty-state')))),id='atividades',class_name='space-y-4'),
         rx.el.section(rx.el.h2('Seguidores',class_name='section-title'),
             rx.cond(S.profile_people_loading,rx.el.p('Carregando seguidores…',role='status'),
-                rx.cond(S.profile_people_error!='',rx.el.p(S.profile_people_error,role='alert',class_name='text-red-400'),grid(S.followers,person,'Ainda não há seguidores.'))),id='seguidores'),
+                rx.cond(S.profile_people_error!='',rx.el.p(S.profile_people_error,role='alert',class_name='text-red-400'),grid(S.followers,lambda p:person_card(p,'followers'),'Ainda não há seguidores.'))),id='seguidores'),
         rx.el.section(rx.el.h2('Seguindo',class_name='section-title'),
             rx.cond(S.profile_people_loading,rx.el.p('Carregando conexões…',role='status'),
-                rx.cond(S.profile_people_error!='',rx.el.p(S.profile_people_error,role='alert',class_name='text-red-400'),grid(S.following,person,'Ainda não segue ninguém.'))),id='seguindo')),report_dialog())
+                rx.cond(S.profile_people_error!='',rx.el.p(S.profile_people_error,role='alert',class_name='text-red-400'),grid(S.following,lambda p:person_card(p,'following'),'Ainda não segue ninguém.'))),id='seguindo')),report_dialog(),block_confirm_dialog())
 
 
 def media_select(value='0'):
@@ -581,7 +658,8 @@ def post_image_picker():
 def post(p):
     return rx.el.article(
         rx.el.div(
-            rx.el.div(rx.el.a(avatar(p['avatar'],p['author']),href='/perfil/'+p['user_id']),
+            rx.el.div(profile_actions(p['user_id'],p['author'],avatar(p['avatar'],p['author']),'post-'+p['id'],
+                    rx.el.a(avatar(p['avatar'],p['author']),href='/perfil/'+p['user_id'])),
                 rx.el.div(rx.el.a(p['author'],href='/perfil/'+p['user_id'],class_name='font-semibold'),
                     rx.el.p(p['published_at'],class_name='text-xs text-gray-500')),
                 class_name='flex min-w-0 items-center gap-3 post-author'),
@@ -706,7 +784,7 @@ def feed_page():
                 rx.foreach(S.suggested_people,lambda p:rx.el.a(avatar(p['avatar_url'],p['display_name']),
                     rx.el.div(rx.el.strong(p['display_name']),rx.el.p('@'+p['username'])),href='/perfil/'+p['user_id'],class_name='sidebar-person')),
                 rx.el.a('Explorar comunidade →',href='/comunidade',class_name='brand-yellow'),class_name='feed-sidebar'),class_name='feed-layout')),
-        post_discussion(),report_dialog())
+        post_discussion(),report_dialog(),block_confirm_dialog())
 
 
 def list_card(item):
