@@ -71,11 +71,14 @@ def shell(title, subtitle, *children):
         rx.el.header(
             rx.el.a(_logo_icon(), rx.el.span('code', rx.el.span('boxd', class_name='brand-yellow')),
                     href='/', class_name='brand', aria_label='Codeboxd — início'),
+            # Mensagens fica entre Listas e Perfil (pedido do usuário em 18/12/2026).
             rx.el.nav(*[rx.el.a(label, href=href,
                         class_name=rx.cond(S.router.url.path == href, 'nav-link active', 'nav-link')) for label,href in
-                        [('Início','/'),('Feed','/feed'),('Listas','/listas'),('Perfil','/conta')]],
+                        [('Início','/'),('Feed','/feed'),('Listas','/listas')]],
                       rx.cond(S.is_authenticated,rx.el.a('Mensagens',href='/mensagens',
                         class_name=rx.cond(S.router.url.path.startswith('/mensagens'),'nav-link active','nav-link'))),
+                      rx.el.a('Perfil',href='/conta',
+                        class_name=rx.cond(S.router.url.path == '/conta','nav-link active','nav-link')),
                       class_name='main-nav', aria_label='Navegação principal'),
             rx.cond(S.is_authenticated,
                 rx.el.div(rx.el.a('Meu perfil',href='/conta'), button('Sair',S.logout_social),class_name='flex items-center gap-4'),
