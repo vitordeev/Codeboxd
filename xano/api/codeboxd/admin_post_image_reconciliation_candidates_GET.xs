@@ -22,8 +22,11 @@ query "admin/post-image-reconciliation-candidates" verb=GET {
       error = "Acesso administrativo não permitido."
     }
 
+    // Filtros de data não rodam dentro de `where`; o corte é calculado antes.
+    var $cutoff { value = now|add_secs_to_timestamp:-86400 }
+
     db.query post_image_asset {
-      where = ($db.post_image_asset.state == "reconciliation_required" || $db.post_image_asset.state == "cleanup_claimed") && $db.post_image_asset.updated_at <= (now|add_secs_to_timestamp:-86400)
+      where = ($db.post_image_asset.state == "reconciliation_required" || $db.post_image_asset.state == "cleanup_claimed") && $db.post_image_asset.updated_at <= $cutoff
       sort = {post_image_asset.updated_at: "asc", post_image_asset.id: "asc"}
       return = {type: "list", paging: {page: 1, per_page: $input.per_page, metadata: false}}
     } as $candidates

@@ -16,7 +16,7 @@ query "admin/post-image-cleanup/{id}/claim" verb=POST {
     int bytes? filters=min:1|max:5242880
     int width? filters=min:1
     int height? filters=min:1
-    int updated_at? filters=min:1
+    int updated_at?=0 filters=min:0
     text approval_sha256 filters=trim|min:64|max:64
   }
 
