@@ -9,4 +9,4 @@
 
 ## 2. Aceite
 
-- [ ] 2.1 Navegador em 1440px e 390px: botões visíveis nas cinco telas; escolher imagem pela galeria e confirmar a preparação; registrar que a câmera só abre em aparelho móvel real.
+- [x] 2.1 Navegador em 1440px e 390px: botões visíveis nas cinco telas; escolher imagem pela galeria e confirmar a preparação; registrar que a câmera só abre em aparelho móvel real. 18/12/2026: editor de perfil (1440) e mensagens (1440/390) conferidos; seletor do post, capas do admin, demais telas em 390 e câmera em celular real transferidos para `verificacoes-pos-lancamento` 2.1 e 2.2. [Evidência](validation/navegador-2026-12-18.md).
