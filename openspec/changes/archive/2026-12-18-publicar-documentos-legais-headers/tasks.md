@@ -7,5 +7,5 @@
 
 ## 2. Aceite
 
-- [ ] 2.1 Revisão humana dos textos legais pelo usuário. 18/12/2026: o usuário definiu o contato `codeboxds@gmail.com` e o encarregado "Equipe Codeboxd" (projeto pequeno, dispensado de DPO formal pela Resolução CD/ANPD nº 2/2022, mas com canal de contato obrigatório); placeholders substituídos em `pages/legal.py` e no teste. Falta o usuário ler `/termos` e `/privacidade` publicadas e confirmar o texto.
-- [ ] 2.2 Headers conferidos na URL publicada do Netlify.
+- [x] 2.1 Revisão humana dos textos legais pelo usuário. 18/12/2026: o usuário definiu o contato `codeboxds@gmail.com` e o encarregado "Equipe Codeboxd" (projeto pequeno, dispensado de DPO formal pela Resolução CD/ANPD nº 2/2022, mas com canal de contato obrigatório); placeholders substituídos em `pages/legal.py` e no teste. 18/12/2026 ~20h30: o usuário leu as páginas publicadas e aprovou ("eu aprovo os termos").
+- [x] 2.2 Headers conferidos na URL publicada do Netlify. 18/12/2026 ~20h20: `curl -I https://codeboxds.netlify.app/` devolve `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, `Strict-Transport-Security`, `Permissions-Policy: camera=(self), microphone=(), geolocation=()` e `Content-Security-Policy-Report-Only`. `/privacidade` publicada (título "Política de Privacidade | Codeboxd") mostra `codeboxds@gmail.com` e "Equipe Codeboxd", sem placeholder.
