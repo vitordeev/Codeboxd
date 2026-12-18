@@ -32,14 +32,45 @@ query "reports" verb=POST {
 
     conditional {
       if ($input.target_type == "message") {
-        api.lambda {
-          code = "const s = $input.target_snapshot; if (!s || typeof s !== 'object' || Array.isArray(s) || !String(s.body || '').trim()) return false; return {body: String(s.body || '').slice(0, 2000), sender_name: String(s.sender_name || '').slice(0, 80), sent_at: String(s.sent_at || '').slice(0, 40)};"
-        } as $safe_snapshot
-
-        precondition ($safe_snapshot != false) {
+        // Snapshot montado no servidor a partir do registro persistido: a
+        // mensagem denunciada e até 5 anteriores da mesma conversa. O
+        // target_snapshot enviado pelo cliente é ignorado.
+        precondition ($numeric_target_id > 0) {
           error_type = "inputerror"
-          error = "O contexto mínimo da mensagem é obrigatório."
+          error = "Identificador de mensagem inválido."
         }
+        db.get private_message {
+          field_name = "id"
+          field_value = $numeric_target_id
+          output = ["id", "conversation_id", "sender_id", "body", "created_at"]
+        } as $target
+        precondition ($target != null) {
+          error_type = "notfound"
+          error = "Mensagem não encontrada."
+        }
+        db.get conversation {
+          field_name = "id"
+          field_value = $target.conversation_id
+          output = ["id", "user_low_id", "user_high_id"]
+        } as $target_conversation
+        // Mesma resposta para mensagem inexistente e fora do alcance da sessão.
+        precondition ($target_conversation != null && ($target_conversation.user_low_id == $auth.id || $target_conversation.user_high_id == $auth.id)) {
+          error_type = "notfound"
+          error = "Mensagem não encontrada."
+        }
+        precondition ($target.sender_id != $auth.id) {
+          error_type = "inputerror"
+          error = "Você não pode denunciar a própria mensagem."
+        }
+        db.query private_message {
+          where = $db.private_message.conversation_id == $target.conversation_id && ($db.private_message.created_at < $target.created_at || ($db.private_message.created_at == $target.created_at && $db.private_message.id < $target.id))
+          sort = {private_message.created_at: "desc", private_message.id: "desc"}
+          output = ["id", "sender_id", "body", "created_at"]
+          return = {type: "list", paging: {page: 1, per_page: 5, metadata: false}}
+        } as $previous_messages
+        api.lambda {
+          code = "const pick = m => ({id: m.id, sender_id: m.sender_id, body: String(m.body || '').slice(0, 2000), created_at: m.created_at}); const previous = (Array.isArray($var.previous_messages) ? $var.previous_messages : []).slice(0, 5).map(pick).reverse(); return {conversation_id: $var.target.conversation_id, participants: [$var.target_conversation.user_low_id, $var.target_conversation.user_high_id], message: pick($var.target), previous: previous};"
+        } as $safe_snapshot
       }
       else {
         conditional {
@@ -106,7 +137,7 @@ query "reports" verb=POST {
                       if ($input.target_type == "review") {
                         precondition ($numeric_target_id > 0) {
                           error_type = "inputerror"
-                          error = "Identificador de avaliacao invalido."
+                          error = "Identificador de avaliação inválido."
                         }
                         db.get user_media_interaction {
                           field_name = "id"
@@ -115,7 +146,7 @@ query "reports" verb=POST {
                         } as $target
                         precondition ($target != null && $target.user_id != $auth.id && (($target.rating != null && $target.rating > 0) || ($target.review != null && $target.review != ""))) {
                           error_type = "notfound"
-                          error = "Avaliacao nao encontrada ou nao pode ser denunciada."
+                          error = "Avaliação não encontrada ou não pode ser denunciada."
                         }
                         var $safe_snapshot {
                           value = {media_id: $target.media_id, rating: $target.rating, review: $target.review, spoiler: $target.spoiler}
@@ -124,7 +155,7 @@ query "reports" verb=POST {
                       else {
                         precondition ($numeric_target_id > 0) {
                           error_type = "inputerror"
-                          error = "Identificador de obra invalido."
+                          error = "Identificador de obra inválido."
                         }
                         db.get media {
                           field_name = "id"
@@ -133,7 +164,7 @@ query "reports" verb=POST {
                         } as $target
                         precondition ($target != null) {
                           error_type = "notfound"
-                          error = "Obra nao encontrada."
+                          error = "Obra não encontrada."
                         }
                         var $safe_snapshot {
                           value = {media_type: $target.media_type, title: $target.title, year: $target.year}

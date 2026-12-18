@@ -500,3 +500,42 @@ button:disabled { cursor: wait; }
 
 /* Original Codeboxd mark, shared by all existing brand headers. */
 .brand-icon { display: block; width: 40px; height: 40px; object-fit: contain; flex-shrink: 0; }
+/* Mensagens privadas (implementar-mensagens-privadas, 18/12/2026) */
+.profile-message-action { display: grid; gap: 6px; justify-items: start; }
+.message-empty { display: grid; gap: 12px; justify-items: start; padding: 28px; border: 1px dashed rgba(255,255,255,.15); border-radius: 16px; color: #c9c6cf; }
+.message-inbox { display: grid; gap: 10px; list-style: none; margin: 0; padding: 0; }
+.message-inbox-link { display: flex; gap: 14px; align-items: center; min-width: 0; padding: 14px 16px; border: 1px solid #2c2c31; border-radius: 14px; background: #151517; color: inherit; text-decoration: none; }
+.message-inbox-link:hover, .message-inbox-link:focus-visible { border-color: var(--yellow); outline: none; }
+.message-inbox-copy { display: grid; gap: 3px; min-width: 0; flex: 1; }
+.message-inbox-head { display: flex; gap: 12px; align-items: baseline; justify-content: space-between; min-width: 0; }
+.message-inbox-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.message-inbox-username { color: var(--yellow); font-size: 13px; overflow-wrap: anywhere; }
+.message-inbox-time { flex-shrink: 0; color: #8f8c96; font-size: 12px; }
+.message-inbox-preview { margin: 0; color: #b9b6c0; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.message-thread { display: grid; gap: 14px; width: min(100%, 760px); }
+.message-thread-header { display: flex; flex-wrap: wrap; gap: 14px 22px; align-items: center; }
+.message-back-link { display: inline-flex; gap: 6px; align-items: center; color: #c9c6cf; }
+.message-back-link:hover, .message-back-link:focus-visible { color: var(--yellow); }
+.message-thread-identity { display: flex; gap: 12px; align-items: center; min-width: 0; }
+.message-thread-name { margin: 0; font-size: 20px; font-weight: 700; overflow-wrap: anywhere; }
+/* overflow-anchor mantém a posição de leitura ao inserir mensagens antigas acima. */
+.message-history { display: grid; gap: 10px; max-height: min(62vh, 640px); overflow-y: auto; overflow-anchor: auto; padding: 14px; border: 1px solid #2c2c31; border-radius: 16px; background: #101012; }
+.message-history:focus-visible { outline: 2px solid var(--yellow); outline-offset: 2px; }
+.message-older-button { justify-self: center; }
+.message-list { display: grid; gap: 8px; list-style: none; margin: 0; padding: 0; }
+.message-row { display: flex; min-width: 0; }
+.message-row.mine { justify-content: flex-end; }
+.message-bubble { display: grid; gap: 6px; max-width: min(78%, 560px); min-width: 0; padding: 10px 14px; border-radius: 14px; background: #232327; }
+.message-row.mine .message-bubble { background: #3d3517; border: 1px solid #5a4d1e; }
+.message-body { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; line-height: 1.5; }
+.message-meta { display: flex; gap: 10px; align-items: center; justify-content: flex-end; color: #8f8c96; font-size: 11px; }
+.message-report-button { padding: 0; border: 0; background: none; color: #a6a2ad; font-size: 11px; text-decoration: underline; cursor: pointer; }
+.message-report-button:hover, .message-report-button:focus-visible { color: var(--yellow); }
+.message-notice { margin: 0; padding: 12px 14px; border: 1px solid rgba(245,200,16,.25); border-radius: 12px; background: rgba(245,200,16,.08); color: #e9e4d2; }
+.message-refresh-button { justify-self: start; }
+.message-composer { display: grid; gap: 8px; }
+.message-composer-input { min-height: 84px; resize: vertical; }
+.message-composer-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: flex-end; }
+.message-composer-help { margin: 0 auto 0 0; color: #8f8c96; font-size: 12px; }
+.message-counter { color: #c9c6cf; font-size: 12px; font-variant-numeric: tabular-nums; }
+@media(max-width: 640px) { .message-history { max-height: 58vh; padding: 10px; } .message-bubble { max-width: 88%; } .message-inbox-link { padding: 12px; } .message-composer-help { flex-basis: 100%; } }
