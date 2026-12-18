@@ -25,3 +25,7 @@ Nenhuma.
 - Arquivo: `reflex.lock/package.json`.
 - O manifesto e as 13 dependências de raiz registradas em `reflex.lock/package-lock.json` apresentam constraints correspondentes.
 - Uma instalação ou atualização pode resolver versões compatíveis mais recentes; instalação limpa e execução do app não foram verificadas para esta mudança.
+
+## Resultado — 18/12/2026
+
+A instalação limpa mostrou que o Reflex 0.9 regenera `reflex.lock/package.json` com versões exatas a cada execução, e a main já voltou a esse estado desde `74347c3`. Por isso as faixas `^` não foram mantidas: vale o rollback para pins exatos previsto no design. Instalação limpa, build e smoke test passaram com esses pins. Ver [evidência](validation/instalacao-limpa-20261218.md).

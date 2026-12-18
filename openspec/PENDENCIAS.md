@@ -8,10 +8,11 @@
 | [Imagens de publicações](changes/hospedar-imagens-publicacoes-cloudinary/tasks.md) | 14/19 | Aceites integrados 2.2.x; flags já ligadas no app local. |
 | [Piloto Cloudinary](changes/planejar-piloto-cloudinary-publicacoes/tasks.md) | 2/3 | Acompanhar o mesmo ciclo do pacote Xano e Cloudinary. |
 | [Busca de obras manuais](changes/incluir-obras-manuais-na-busca/tasks.md) | 6/9 | Corrigir as 6 falhas de busca e publicar `GET /media` com obras manuais. |
-| [Faixas semver](changes/permitir-faixas-semver-frontend-reflex/tasks.md) | 2/3 | Instalação limpa (1.3). |
 | [Performance](changes/otimizar-performance-app/tasks.md) | 20/38 | Metas aprovadas em 17/12/2026; otimizar e medir contra elas. |
 | [Mensagens privadas](changes/implementar-mensagens-privadas/tasks.md) | 5/33 | Backend e interface. |
 | [Netlify](changes/preparar-deploy-netlify/tasks.md) | 6/7 | Escolha da hospedagem e deploy; fallback SPA já configurado. |
+
+18/12/2026 — [Faixas semver](changes/archive/2026-12-18-permitir-faixas-semver-frontend-reflex/validation/instalacao-limpa-20261218.md): instalação limpa e build aprovados com as versões exatas que o Reflex gera; as faixas `^` foram abandonadas (o Reflex regenera o manifesto). Change arquivada.
 
 18/12/2026 — [Consolidação pós-merge](changes/archive/2026-12-18-consolidar-changes-pos-merge-banner/tasks.md): após os PRs #50 e #51, removida a cópia ativa duplicada de `persistir-banner-perfil-cloudinary` e arquivadas `registrar-aceites-navegador`, `configurar-fallback-rotas-netlify`, `arquivar-changes-encerradas` e `fechar-editor-perfil-ao-salvar` (esta no próprio PR #51).
 
