@@ -34,6 +34,14 @@ table user {
     }
 
     timestamp? updated_at?
+
+    // Aceite dos Termos de Uso e da Política de Privacidade no cadastro.
+    text terms_version? filters=trim|max:20
+    timestamp? terms_accepted_at?
+
+    // Limite de tentativas de login: 5 falhas seguidas bloqueiam por 15 minutos.
+    int login_failed_attempts?=0 filters=min:0|max:5
+    timestamp? login_locked_until?
   }
 
   index = [

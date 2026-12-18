@@ -7,6 +7,11 @@ import time
 import reflex as rx
 from ..services.api import APIError, request
 
+# Versão dos documentos legais aceita no cadastro. Deve ser igual a LEGAL_VERSION
+# em Codeboxd_main/pages/legal.py (change publicar-documentos-legais-headers).
+TERMS_VERSION = '2026-12-18'
+TERMS_REQUIRED_MESSAGE = 'Para criar a conta, aceite os Termos de Uso e a Política de Privacidade.'
+
 
 class SessionState(rx.State):
     auth_token: str = rx.Cookie(name='codeboxd_auth', max_age=86400,
@@ -304,7 +309,9 @@ class SessionState(rx.State):
                 self.error_message='A senha precisa de 8 caracteres, incluindo letra e número.'; return
             if password!=form.get('confirm_password'):
                 self.error_message='As senhas não coincidem.'; return
-            payload.update(username=username,name=name)
+            if form.get('terms_accepted') not in ('on','true',True):
+                self.error_message=TERMS_REQUIRED_MESSAGE; return
+            payload.update(username=username,name=name,terms_accepted=True,terms_version=TERMS_VERSION)
         self.is_loading=True
         yield
         try:
@@ -321,6 +328,8 @@ class SessionState(rx.State):
                     return
                 yield rx.redirect('/admin' if self.user_role == 'admin' else '/conta')
         except APIError as exc:
+            if signup and exc.status==400 and 'Termos de Uso' in getattr(exc,'detail',''):
+                self.error_message=TERMS_REQUIRED_MESSAGE; return
             self.error_message=('E-mail ou senha inválidos.' if not signup and exc.status in (400,401,403)
                 else 'E-mail ou nome de usuário indisponível.' if signup and exc.status in (400,403,409) else str(exc))
         finally:

@@ -7,9 +7,17 @@ query "auth/signup" verb=POST {
     text username filters=trim|lower|min:3|max:30
     email email filters=trim|lower
     text password filters=min:8
+    bool terms_accepted
+    text terms_version filters=trim|min:1|max:20
   }
 
   stack {
+    // Aceite explícito dos Termos de Uso e da Política de Privacidade.
+    precondition ($input.terms_accepted == true) {
+      error_type = "inputerror"
+      error = "É preciso aceitar os Termos de Uso e a Política de Privacidade."
+    }
+
     api.lambda {
       code = "return /^[a-z0-9_]{3,30}$/.test($input.username);"
     } as $valid_username
@@ -49,6 +57,8 @@ query "auth/signup" verb=POST {
             password      : $input.password
             role          : "member"
             account_status: "active"
+            terms_version : $input.terms_version
+            terms_accepted_at: now
           }
         } as $user
       

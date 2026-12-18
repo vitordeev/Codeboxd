@@ -38,6 +38,13 @@ def signup_page() -> rx.Component:
                 rx.el.p('Use pelo menos 8 caracteres, incluindo letra e número.', class_name='text-xs text-gray-400'),
                 field('Confirme a senha', 'confirm_password', 'password', auto_complete='new-password', min_length=8),
                 rx.el.label(rx.el.input(type='checkbox', name='remember'), ' Manter-me conectado', class_name='text-sm'),
+                rx.el.label(
+                    rx.el.input(type='checkbox', name='terms_accepted', required=True, default_checked=False),
+                    ' Li e aceito os ',
+                    rx.el.a('Termos de Uso', href='/termos', target='_blank', rel='noopener noreferrer', class_name='text-[#F5B300] underline'),
+                    ' e a ',
+                    rx.el.a('Política de Privacidade', href='/privacidade', target='_blank', rel='noopener noreferrer', class_name='text-[#F5B300] underline'),
+                    class_name='text-sm block'),
                 rx.cond(SessionState.error_message != '', rx.el.p(SessionState.error_message, role='alert', class_name='text-red-400')),
                 rx.el.button(rx.cond(SessionState.is_loading, 'Criando conta…', 'Criar conta'),
                              type='submit', disabled=SessionState.is_loading,
