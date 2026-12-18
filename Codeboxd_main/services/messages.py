@@ -81,6 +81,7 @@ def present_message(row: Any, viewer_id: int) -> dict[str, str]:
     return {
         'id': str(message_id), 'sender_id': str(sender_id), 'body': body,
         'created_at': str(created_at), 'time_label': time_label(created_at),
+        'hour_label': time_label(created_at)[-5:],
         'mine': 'true' if sender_id == viewer_id else 'false',
     }
 
