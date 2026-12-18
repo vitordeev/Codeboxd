@@ -7,5 +7,5 @@
 
 ## 2. Aceite
 
-- [ ] 2.1 Revisão humana dos textos legais pelo usuário.
+- [ ] 2.1 Revisão humana dos textos legais pelo usuário. 18/12/2026: o usuário definiu o contato `codeboxds@gmail.com` e o encarregado "Equipe Codeboxd" (projeto pequeno, dispensado de DPO formal pela Resolução CD/ANPD nº 2/2022, mas com canal de contato obrigatório); placeholders substituídos em `pages/legal.py` e no teste. Falta o usuário ler `/termos` e `/privacidade` publicadas e confirmar o texto.
 - [ ] 2.2 Headers conferidos na URL publicada do Netlify.

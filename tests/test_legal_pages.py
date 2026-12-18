@@ -34,7 +34,7 @@ class LegalPagesTest(unittest.TestCase):
         for needle in ('Dados coletados', 'bases legais', 'Xano', 'Cloudinary', 'SendGrid', 'TMDB', 'DeepL',
                        'Netlify', 'Render', 'Transferência internacional', 'Retenção', 'art. 15',
                        'codeboxd_auth', '24 horas', 'art. 18', 'portabilidade', '15 dias',
-                       '[E-MAIL DE CONTATO]', '[NOME DO ENCARREGADO]', 'hash', 'mensagens privadas'):
+                       'codeboxds@gmail.com', 'Equipe Codeboxd', 'hash', 'mensagens privadas'):
             self.assertIn(needle, text)
 
     def test_terms_key_sections(self):

@@ -10,8 +10,8 @@ from .social import shell
 
 LEGAL_VERSION = '2026-12-18'
 LEGAL_DATE = '18/12/2026'
-CONTACT_EMAIL = '[E-MAIL DE CONTATO]'
-DPO_NAME = '[NOME DO ENCARREGADO]'
+CONTACT_EMAIL = 'codeboxds@gmail.com'
+DPO_NAME = 'Equipe Codeboxd'
 
 # Cada seção: (título, parágrafos, itens de lista).
 TERMS_SECTIONS = (
