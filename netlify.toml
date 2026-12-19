@@ -4,6 +4,9 @@ publish = ".web/build/client"
 
 [build.environment]
 PYTHON_VERSION = "3.12"
+# O Reflex compila as opções do cookie de sessão no frontend: sem isto, ele sai sem Secure
+# (corrigir-achados-auditoria-seguranca, 18/12/2026).
+COOKIE_SECURE = "true"
 
 # Rotas dinâmicas (/obra/<id>, /perfil/<id>) não têm arquivo estático.
 # Sem `force`, a reescrita só vale quando nenhum arquivo corresponde ao caminho.

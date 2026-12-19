@@ -24,6 +24,16 @@ precondition ($actor != null && $actor.account_status != "disabled") {
   error_type = "accessdenied"
   error = "Operação não permitida."
 }
+// Limite contra abuso (corrigir-achados-auditoria-seguranca). Filtros de data não funcionam no where.
+var $rate_window_start { value = now|add_secs_to_timestamp:-60 }
+db.query post {
+  where = $db.post.user_id == $auth.id && $db.post.created_at > $rate_window_start
+  return = {type: "count"}
+} as $recent_posts
+precondition ($recent_posts < 5) {
+  error_type = "toomanyrequests"
+  error = "Limite de 5 publicações por minuto atingido. Aguarde até 60 segundos e tente novamente."
+}
 conditional {
  if ($input.media_id > 0) {
 db.get media {

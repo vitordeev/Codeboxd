@@ -27,6 +27,16 @@ precondition ($record != null) {
   error_type = "notfound"
   error = "Registro não encontrado."
 }
+// Limite contra abuso (corrigir-achados-auditoria-seguranca). Filtros de data não funcionam no where.
+var $rate_window_start { value = now|add_secs_to_timestamp:-60 }
+db.query comment {
+  where = $db.comment.user_id == $auth.id && $db.comment.created_at > $rate_window_start
+  return = {type: "count"}
+} as $recent_comments
+precondition ($recent_comments < 10) {
+  error_type = "toomanyrequests"
+  error = "Limite de 10 comentários por minuto atingido. Aguarde até 60 segundos e tente novamente."
+}
 db.add comment {
  data = {user_id: $auth.id, post_id: $input.post_id, body: $input.body, updated_at: now}
 } as $result

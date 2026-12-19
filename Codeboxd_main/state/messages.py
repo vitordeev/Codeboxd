@@ -15,7 +15,7 @@ import reflex as rx
 from .session import SessionState
 from ..services import messages as api
 from ..services.api import APIError
-from ..services.cloudinary_uploads import MAX_BYTES as MAX_IMAGE_BYTES, MIMES, upload_message_image
+from ..services.cloudinary_uploads import MAX_BYTES as MAX_IMAGE_BYTES, MIMES, UPLOAD_READ_LIMIT, upload_message_image
 
 EMPTY_CONVERSATION = {
     'id': '', 'other_user_id': '', 'other_status': 'active', 'other_display_name': '',
@@ -546,7 +546,7 @@ class MessagesState(SessionState):
         if len(files) != 1:
             self.send_error = 'Escolha uma foto por mensagem.'
             return clear
-        content = await files[0].read()
+        content = await files[0].read(UPLOAD_READ_LIMIT)
         mime = _image_kind(content) if isinstance(content, bytes) else ''
         if not mime or not 0 < len(content) <= MAX_IMAGE_BYTES:
             self.send_error = 'Envie uma foto PNG, JPG, WEBP ou GIF de até 5 MB.'

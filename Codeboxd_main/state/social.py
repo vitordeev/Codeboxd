@@ -21,7 +21,7 @@ from ..services import catalog
 from ..services.api import APIError, base_url, request, rows
 from ..services.uploads import upload_file
 from ..services.post_image_flow import prepare_image
-from ..services.cloudinary_uploads import upload_profile_banner_image, upload_profile_image
+from ..services.cloudinary_uploads import UPLOAD_READ_LIMIT, upload_profile_banner_image, upload_profile_image
 
 
 class PublicListGroup(TypedDict):
@@ -509,7 +509,7 @@ class SocialState(SessionState):
             self.notice='Selecione uma imagem.'
             return
         context=(self.user_id,self._token(),self.post_editor_token)
-        content=await files[0].read()
+        content=await files[0].read(UPLOAD_READ_LIMIT)
         if context!=(self.user_id,self._token(),self.post_editor_token): return
         if len(content)>5*1024*1024:
             self.notice='A imagem deve ter no m\u00e1ximo 5 MB.'
@@ -1819,7 +1819,7 @@ class SocialState(SessionState):
             self.notice='Somente o dono do perfil pode trocar a foto.'; return
         if len(files)!=1:
             self.notice='Selecione uma imagem para a foto de perfil.'; return
-        content=await files[0].read()
+        content=await files[0].read(UPLOAD_READ_LIMIT)
         match=next(((ext,mime) for signature,ext,mime in ((b'\x89PNG\r\n\x1a\n','png','image/png'),
             (b'\xff\xd8\xff','jpg','image/jpeg'),(b'GIF87a','gif','image/gif'),
             (b'GIF89a','gif','image/gif'),(b'RIFF','webp','image/webp')) if content.startswith(signature)),None)
@@ -1882,7 +1882,7 @@ class SocialState(SessionState):
             self.notice='Somente o dono do perfil pode trocar o banner.'; return
         if len(files)!=1:
             self.notice='Selecione uma imagem para o banner.'; return
-        content=await files[0].read()
+        content=await files[0].read(UPLOAD_READ_LIMIT)
         match=next(((ext,mime) for signature,ext,mime in ((b'\x89PNG\r\n\x1a\n','png','image/png'),
             (b'\xff\xd8\xff','jpg','image/jpeg'),(b'GIF87a','gif','image/gif'),
             (b'GIF89a','gif','image/gif'),(b'RIFF','webp','image/webp')) if content.startswith(signature)),None)
