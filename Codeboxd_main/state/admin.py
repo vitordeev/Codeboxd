@@ -10,7 +10,7 @@ import reflex as rx
 from .session import SessionState
 from ..services.api import APIError, request
 from ..services import catalog
-from ..services.cloudinary_uploads import upload_manual_cover
+from ..services.cloudinary_uploads import UPLOAD_READ_LIMIT, upload_manual_cover
 
 logger = logging.getLogger(__name__)
 ADMIN_CATALOG_LOAD_DEADLINE_SECONDS = 55
@@ -617,6 +617,10 @@ class AdminState(SessionState):
 
     @rx.event
     async def stage_catalog_cover(self, files: list[rx.UploadFile], mode: str):
+        # Sessão de admin antes de ler ou gravar qualquer arquivo (corrigir-achados-auditoria-seguranca).
+        allowed = await self._require_admin('catalog', load_identity=False)
+        if allowed is not True:
+            return allowed if allowed is not False else None
         if mode not in ('create', 'edit'):
             self.catalog_error = 'A operação de capa é inválida.'
             return
@@ -626,7 +630,7 @@ class AdminState(SessionState):
         if len(files) != 1:
             self.catalog_error = 'Selecione uma imagem para a capa.'
             return
-        content = await files[0].read()
+        content = await files[0].read(UPLOAD_READ_LIMIT)
         formats = ((b'\x89PNG\r\n\x1a\n', 'png', 'image/png'), (b'\xff\xd8\xff', 'jpg', 'image/jpeg'),
                    (b'GIF87a', 'gif', 'image/gif'), (b'GIF89a', 'gif', 'image/gif'), (b'RIFF', 'webp', 'image/webp'))
         match = next(((ext, mime) for signature, ext, mime in formats if content.startswith(signature)), None)

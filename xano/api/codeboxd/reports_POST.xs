@@ -25,6 +25,16 @@ query "reports" verb=POST {
       error_type = "accessdenied"
       error = "Operação não permitida."
     }
+    // Limite contra abuso (corrigir-achados-auditoria-seguranca). Filtros de data não funcionam no where.
+    var $rate_window_start { value = now|add_secs_to_timestamp:-60 }
+    db.query report {
+      where = $db.report.reporter_user_id == $auth.id && $db.report.created_at > $rate_window_start
+      return = {type: "count"}
+    } as $recent_reports
+    precondition ($recent_reports < 5) {
+      error_type = "toomanyrequests"
+      error = "Limite de 5 denúncias por minuto atingido. Aguarde até 60 segundos e tente novamente."
+    }
 
     var $numeric_target_id {
       value = $input.target_id|to_int

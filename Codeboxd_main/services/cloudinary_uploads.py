@@ -60,6 +60,37 @@ def managed_upload_config(flag: str) -> CloudinaryConfig:
 
 logger = logging.getLogger(__name__)
 
+# Lê no máximo 5 MB + 1 byte do arquivo recebido; as validações de tamanho recusam o excesso.
+UPLOAD_READ_LIMIT = 5 * 1024 * 1024 + 1
+UPLOAD_WINDOW_SECONDS = 600
+UPLOAD_DEFAULT_PER_WINDOW = 20
+_upload_history: dict[int, list[float]] = {}
+
+
+def _upload_limit() -> int:
+    try:
+        return max(0, int(os.getenv('CLOUDINARY_UPLOADS_PER_10MIN', str(UPLOAD_DEFAULT_PER_WINDOW))))
+    except ValueError:
+        return UPLOAD_DEFAULT_PER_WINDOW
+
+
+def _recent_uploads(owner_id: int) -> list[float]:
+    cutoff = time.monotonic() - UPLOAD_WINDOW_SECONDS
+    recent = [t for t in _upload_history.get(owner_id, []) if t > cutoff]
+    _upload_history[owner_id] = recent
+    return recent
+
+
+def _check_upload_quota(owner_id: int) -> None:
+    """Até N envios aceitos a cada 10 minutos por membro (processo único, sem Redis)."""
+    limit = _upload_limit()
+    if limit and len(_recent_uploads(owner_id)) >= limit:
+        raise APIError('Você enviou muitas imagens em pouco tempo. Aguarde alguns minutos e tente novamente.', 429)
+
+
+def _record_upload(owner_id: int) -> None:
+    _recent_uploads(owner_id).append(time.monotonic())
+
 
 def _log_rejection(response) -> None:
     """Registra no log do servidor por que o Cloudinary recusou (status e mensagem do
@@ -141,6 +172,7 @@ async def upload_post_image(*, owner_id: int, content: bytes, mime: str,
     config = upload_config()
     if type(owner_id) is not int or owner_id <= 0:
         raise APIError('Entre na sua conta antes de anexar uma imagem.')
+    _check_upload_quota(owner_id)
     if not isinstance(content, bytes) or not 0 < len(content) <= MAX_BYTES:
         raise APIError('A imagem deve ter no máximo 5 MB.')
     kind = MIMES.get(mime)
@@ -164,9 +196,11 @@ async def upload_post_image(*, owner_id: int, content: bytes, mime: str,
         _log_rejection(response)
         raise APIError('O serviço de imagens não aceitou o envio. Tente novamente mais tarde.')
     try:
-        return _read_image(response.json(), config, public_id)
+        image = _read_image(response.json(), config, public_id)
     except (ValueError, TypeError, KeyError):
         raise APIError('O serviço de imagens retornou uma resposta inválida.') from None
+    _record_upload(owner_id)
+    return image
 
 
 async def _upload_managed_image(*, flag: str, public_id: str, content: bytes, mime: str) -> CloudinaryImage:
@@ -202,16 +236,22 @@ async def _upload_managed_image(*, flag: str, public_id: str, content: bytes, mi
 async def upload_profile_image(*, owner_id: int, content: bytes, mime: str) -> CloudinaryImage:
     if type(owner_id) is not int or owner_id <= 0:
         raise APIError('Entre na sua conta antes de enviar uma foto.')
-    return await _upload_managed_image(flag='CLOUDINARY_PROFILE_IMAGES_ENABLED',
+    _check_upload_quota(owner_id)
+    image = await _upload_managed_image(flag='CLOUDINARY_PROFILE_IMAGES_ENABLED',
         public_id=f'codeboxd/avatars/u{owner_id}/{uuid.uuid4().hex}', content=content, mime=mime)
+    _record_upload(owner_id)
+    return image
 
 
 async def upload_profile_banner_image(*, owner_id: int, content: bytes, mime: str) -> CloudinaryImage:
     """Banner de perfil: mesmo flag e salvaguardas do avatar, em namespace próprio."""
     if type(owner_id) is not int or owner_id <= 0:
         raise APIError('Entre na sua conta antes de enviar um banner.')
-    return await _upload_managed_image(flag='CLOUDINARY_PROFILE_IMAGES_ENABLED',
+    _check_upload_quota(owner_id)
+    image = await _upload_managed_image(flag='CLOUDINARY_PROFILE_IMAGES_ENABLED',
         public_id=f'codeboxd/banners/u{owner_id}/{uuid.uuid4().hex}', content=content, mime=mime)
+    _record_upload(owner_id)
+    return image
 
 
 async def upload_message_image(*, owner_id: int, content: bytes, mime: str) -> CloudinaryImage:
@@ -221,15 +261,21 @@ async def upload_message_image(*, owner_id: int, content: bytes, mime: str) -> C
     """
     if type(owner_id) is not int or owner_id <= 0:
         raise APIError('Entre na sua conta antes de enviar uma foto.')
-    return await _upload_managed_image(flag='CLOUDINARY_UPLOADS_ENABLED',
+    _check_upload_quota(owner_id)
+    image = await _upload_managed_image(flag='CLOUDINARY_UPLOADS_ENABLED',
         public_id=f'codeboxd/messages/u{owner_id}/{uuid.uuid4().hex}', content=content, mime=mime)
+    _record_upload(owner_id)
+    return image
 
 
 async def upload_manual_cover(*, admin_id: int, content: bytes, mime: str) -> CloudinaryImage:
     if type(admin_id) is not int or admin_id <= 0:
         raise APIError('Entre como administradora antes de enviar uma capa.')
-    return await _upload_managed_image(flag='CLOUDINARY_MANUAL_COVERS_ENABLED',
+    _check_upload_quota(admin_id)
+    image = await _upload_managed_image(flag='CLOUDINARY_MANUAL_COVERS_ENABLED',
         public_id=f'codeboxd/manual-covers/u{admin_id}/{uuid.uuid4().hex}', content=content, mime=mime)
+    _record_upload(admin_id)
+    return image
 
 
 async def verify_post_image(image: CloudinaryImage, *, owner_id: int,

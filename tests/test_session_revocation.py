@@ -51,7 +51,8 @@ class SessionRevocationTests(unittest.TestCase):
         # Keep the inventory assertion current as authenticated admin/media routes are added.
         # +4 rotas de mensagens privadas (implementar-mensagens-privadas, 18/12/2026).
         # +3 rotas de bloqueio (bloquear-membros-menu-perfil, 18/12/2026).
-        self.assertEqual(count, 60)
+        # +1 boas-vindas passou a exigir admin logado (corrigir-achados-auditoria-seguranca, 18/12/2026).
+        self.assertEqual(count, 61)
 
     def test_guard_insertion_preserves_existing_authorization(self):
         before = 'query "x/{id}" verb=DELETE {\n auth = "user"\n stack {\n precondition ($user.role == "admin") { error_type = "accessdenied" }\n }\n}'

@@ -76,6 +76,16 @@ query "conversations" verb=POST {
               error_type = "accessdenied"
               error = "Não é possível conversar com este membro."
             }
+            // Limite contra abuso (corrigir-achados-auditoria-seguranca). Filtros de data não funcionam no where.
+            var $rate_window_start { value = now|add_secs_to_timestamp:-60 }
+            db.query conversation {
+              where = ($db.conversation.user_low_id == $auth.id || $db.conversation.user_high_id == $auth.id) && $db.conversation.created_at > $rate_window_start
+              return = {type: "count"}
+            } as $recent_conversations
+            precondition ($recent_conversations < 10) {
+              error_type = "toomanyrequests"
+              error = "Limite de 10 novas conversas por minuto atingido. Aguarde até 60 segundos e tente novamente."
+            }
             db.add conversation {
               data = {user_low_id: $pair.low, user_high_id: $pair.high, pair_key: $pair.key, last_activity_at: now, last_message_id: 0, last_sender_id: 0, last_message_preview: ""}
             } as $created

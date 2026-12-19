@@ -27,6 +27,17 @@ query "auth/signup" verb=POST {
       error = "Nome de usuario invalido."
     }
   
+    // Teto global: o cadastro chega pelo IP do Render, então não há limite por IP (corrigir-achados-auditoria-seguranca).
+    var $rate_window_start { value = now|add_secs_to_timestamp:-60 }
+    db.query user {
+      where = $db.user.created_at > $rate_window_start
+      return = {type: "count"}
+    } as $recent_signups
+    precondition ($recent_signups < 20) {
+      error_type = "toomanyrequests"
+      error = "Muitos cadastros neste momento. Aguarde um minuto e tente novamente."
+    }
+
     db.query user {
       where = $db.user.email == $input.email || $db.user.username == $input.username
       return = {type: "single"}

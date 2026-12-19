@@ -1,6 +1,8 @@
-// Use this endpoint to send a welcome email to a user
+// Sobra do modelo inicial do Xano; o app não usa. Restrito a admin logado
+// (corrigir-achados-auditoria-seguranca): antes era público e enviava e-mail para qualquer user_id.
 query "message/send_welcome_email" verb=POST {
   api_group = "Authentication"
+  auth = "user"
 
   input {
     // The ID of the user to send the welcome email to.
@@ -8,6 +10,21 @@ query "message/send_welcome_email" verb=POST {
   }
 
   stack {
+    function.run "Security/require_current_session" {
+      input = {user_id: $auth.id, extras: $auth.extras, allow_reset: false}
+    }
+    // Checagem explícita como nas rotas admin do Codeboxd: o Quick Start/enforce_role
+    // não recusou membro comum no teste publicado de 18/12/2026.
+    db.get user {
+      field_name = "id"
+      field_value = $auth.id
+      output = ["id", "role", "account_status"]
+    } as $actor
+    precondition ($actor != null && $actor.role == "admin" && $actor.account_status == "active") {
+      error_type = "accessdenied"
+      error = "Operação não permitida."
+    }
+
     // Retrieve the user record for the given user ID.
     db.get user {
       field_name = "id"

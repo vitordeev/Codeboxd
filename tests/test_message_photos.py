@@ -83,8 +83,8 @@ class FakeUpload:
     def __init__(self, content, name='foto.png'):
         self.content, self.name = content, name
 
-    async def read(self):
-        return self.content
+    async def read(self, size=-1):
+        return self.content if size < 0 else self.content[:size]
 
 
 async def drain(result):
