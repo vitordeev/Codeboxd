@@ -91,8 +91,9 @@ class PrivateMessagesEndpointTests(unittest.TestCase):
         self.assertIn('field_value = $pair.low\n          lock = true', transaction)
         self.assertIn('where = $db.conversation.pair_key == $pair.key', transaction)
         existing, create = transaction.split('else {', 1)
-        self.assertNotIn('$eligibility.mutual', existing)
-        self.assertLess(create.index('$eligibility.mutual'), create.index('db.add conversation'))
+        self.assertNotIn('$eligibility.mutual', text)
+        self.assertNotIn('$eligibility.blocked', existing)
+        self.assertLess(create.index('$eligibility.blocked == false'), create.index('db.add conversation'))
         self.assertLess(create.index('$eligibility.other_active'), create.index('db.add conversation'))
 
     def test_inbox_is_restricted_to_participant_and_bounded(self):
@@ -118,7 +119,7 @@ class PrivateMessagesEndpointTests(unittest.TestCase):
                  '$db.private_message.identity_key == $identity_key',
                  "String(e.body || '') === $var.normalized.body && String(e.image_url || '') === $var.normalized.image_url",
                  'precondition ($same_operation)',
-                 '$eligibility.other_active', '$eligibility.mutual',
+                 '$eligibility.other_active', '$eligibility.blocked == false',
                  'var $window_start { value = now|add_secs_to_timestamp:-60 }',
                  'precondition ($recent_sends < 20)', 'db.add private_message', 'db.edit conversation']
         positions = [transaction.index(fragment) for fragment in order]
@@ -182,17 +183,21 @@ class PrivateMessagesLambdaTests(unittest.TestCase):
         self.assertEqual(len(result[7]['preview']), 140)
         self.assertNotIn('\n', result[7]['preview'])
 
-    def test_eligibility_requires_active_mutual_follow(self):
+    def test_eligibility_allows_any_active_member_without_follow(self):
+        # Desde 18/12/2026 (corrigir-testes-colaborador-deploy) não se exige seguir mútuo.
         code = lambdas('function/messages/eligibility.xs')[0]
+        text = (XANO / 'function/messages/eligibility.xs').read_text(encoding='utf-8')
+        self.assertNotIn('user_follow', text)
         active = {'id': 9, 'account_status': 'active'}
 
-        def case(other=active, a=1, b=1, actor=7, other_id=9):
+        def case(other=active, actor=7, other_id=9, blocks=0):
             return {'input': {'actor_id': actor, 'other_id': other_id},
-                    'var': {'other': other, 'actor_follows': a, 'other_follows': b}}
-        result = run_lambda(code, [case(), case(b=0), case(a=0), case(other={'id': 9, 'account_status': 'disabled'}),
-                                   case(other=None), case(actor=9, other_id=9)])
+                    'var': {'other': other, 'blocks': blocks}}
+        result = run_lambda(code, [case(), case(other={'id': 9, 'account_status': 'disabled'}),
+                                   case(other=None), case(actor=9, other_id=9), case(blocks=1)])
         self.assertTrue(result[0]['can_send'])
-        self.assertEqual([r['reason'] for r in result[1:]], ['not_mutual', 'not_mutual', 'disabled', 'not_found', 'not_found'])
+        self.assertEqual(result[0]['reason'], '')
+        self.assertEqual([r['reason'] for r in result[1:]], ['disabled', 'not_found', 'not_found', 'unavailable'])
         self.assertTrue(all(r['can_send'] is False for r in result[1:]))
 
     def test_pair_key_is_order_independent(self):

@@ -10,6 +10,7 @@ from urllib.parse import quote
 import uuid
 
 import httpx
+import logging
 
 from .api import APIError
 
@@ -55,6 +56,22 @@ def managed_upload_config(flag: str) -> CloudinaryConfig:
     if os.getenv(flag, 'false').strip().lower() != 'true':
         raise APIError('O envio de imagens para este recurso ainda não está ativado.')
     return provider_config()
+
+
+logger = logging.getLogger(__name__)
+
+
+def _log_rejection(response) -> None:
+    """Registra no log do servidor por que o Cloudinary recusou (status e mensagem do
+    provedor), sem credenciais, assinatura ou conteúdo, para diagnosticar o ambiente."""
+    try:
+        body = response.json()
+        error = body.get('error') if isinstance(body, dict) else None
+        message = str(error.get('message', '') if isinstance(error, dict) else (error or ''))[:160]
+    except ValueError:
+        message = ''
+    message = re.sub(r'String to sign - .*', 'String to sign - [omitido]', message)
+    logger.warning('cloudinary_upload_rejected status=%s message=%s', response.status_code, message)
 
 
 def provider_config() -> CloudinaryConfig:
@@ -144,6 +161,7 @@ async def upload_post_image(*, owner_id: int, content: bytes, mime: str,
     except httpx.RequestError:
         raise APIError('Não foi possível enviar a imagem. Tente novamente.') from None
     if not response.is_success:
+        _log_rejection(response)
         raise APIError('O serviço de imagens não aceitou o envio. Tente novamente mais tarde.')
     try:
         return _read_image(response.json(), config, public_id)
@@ -173,6 +191,7 @@ async def _upload_managed_image(*, flag: str, public_id: str, content: bytes, mi
     except httpx.RequestError:
         raise APIError('Não foi possível enviar a imagem. Tente novamente.') from None
     if not response.is_success:
+        _log_rejection(response)
         raise APIError('O serviço de imagens não aceitou o envio. Tente novamente mais tarde.')
     try:
         return _read_image(response.json(), config, public_id)

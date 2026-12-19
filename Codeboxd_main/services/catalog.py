@@ -3,6 +3,7 @@ import asyncio
 import copy
 import hashlib
 import json
+import math
 import logging
 import time
 from collections import OrderedDict
@@ -137,8 +138,19 @@ def title_score(query: str, item: dict) -> float:
     return best
 
 
+def relevance(query: str, item: dict) -> float:
+    """Casamento com o título (exato 3, frase 2, todas as palavras 1) somado à
+    popularidade da fonte em escala log (TMDB ~0-3,5; Kitsu e Open Library na mesma
+    faixa). Uma obra muito conhecida que contém o termo ("Avengers: Doomsday")
+    passa à frente de um título idêntico e obscuro, sem esconder obras menores."""
+    score = title_score(query, item)
+    if score <= 0:
+        return 0.0
+    return score + math.log10(1 + _popularity(item.get('popularity')))
+
+
 def relevant_results(query: str, items: list[dict]) -> list[dict]:
-    scored = [(title_score(query, item), item) for item in items]
+    scored = [(relevance(query, item), item) for item in items]
     result, seen_anime = [], set()
     for score, item in sorted(scored, key=lambda pair: pair[0], reverse=True):
         if score <= 0: continue
@@ -166,7 +178,16 @@ def media(source: str, kind: str, identifier: str, title: str, **extra) -> dict:
                 external_id=str(identifier), media_type=kind, title=title or 'Sem título',
                 description=str(extra.get('description') or ''), cover_url=safe_url(extra.get('cover_url')),
                 year=int(extra.get('year') or 0), details=extra.get('details') or {},
-                backdrop_url=safe_url(extra.get('backdrop_url')), search_titles=extra.get('search_titles') or [])
+                backdrop_url=safe_url(extra.get('backdrop_url')), search_titles=extra.get('search_titles') or [],
+                popularity=_popularity(extra.get('popularity')))
+
+
+def _popularity(value: Any) -> float:
+    try:
+        number = float(value or 0)
+    except (TypeError, ValueError):
+        return 0.0
+    return number if math.isfinite(number) and number > 0 else 0.0
 
 
 async def _public_result_cache_get(namespace: str, key: Any, ttl: float, loader):
@@ -319,7 +340,9 @@ def tmdb_item(item: dict, kind: str) -> dict:
                  search_titles=[item.get('original_title') or item.get('original_name') or ''],
                  description=item.get('overview'), year=year(item.get('release_date') or item.get('first_air_date')),
                  cover_url=('https://image.tmdb.org/t/p/w500'+item['poster_path']) if item.get('poster_path') else '',
-                 details=details, backdrop_url=('https://image.tmdb.org/t/p/w1280'+item['backdrop_path']) if item.get('backdrop_path') else '')
+                 details=details, backdrop_url=('https://image.tmdb.org/t/p/w1280'+item['backdrop_path']) if item.get('backdrop_path') else '',
+                 # Tendência atual (popularity) mais um peso pequeno para obras com muitos votos.
+                 popularity=_popularity(item.get('popularity')) + _popularity(item.get('vote_count')) / 100)
 
 
 async def kitsu_fetch(path: str, **params) -> dict:
@@ -372,7 +395,8 @@ def kitsu_item(item: dict, included: list[dict] | None = None) -> dict:
         description=attrs.get('synopsis') or attrs.get('description'), year=year(attrs.get('startDate')),
         search_titles=[value for value in [*titles.values(), *(attrs.get('abbreviatedTitles') or [])] if value],
         cover_url=(attrs.get('posterImage') or {}).get('large') or (attrs.get('posterImage') or {}).get('original'),
-        backdrop_url=(attrs.get('coverImage') or {}).get('large'), details=details)
+        backdrop_url=(attrs.get('coverImage') or {}).get('large'), details=details,
+        popularity=_popularity(attrs.get('userCount')) / 100)
 
 
 def kitsu_items(payload: dict) -> list[dict]:
@@ -515,6 +539,7 @@ def book_item(item: dict) -> dict:
     cover_url = f"https://covers.openlibrary.org/b/id/{cover_id}-M.jpg" if cover_id else ''
     return media('openlibrary', 'book', identifier, title,
         year=item.get('first_publish_year'), search_titles=search_titles, cover_url=cover_url,
+        popularity=_popularity(item.get('edition_count')) * 2,
         details={'Autores': ', '.join(str(author) for author in authors if author),
                  'Páginas': str(item.get('number_of_pages_median') or 'Não informado')})
 
@@ -574,7 +599,7 @@ async def search_one(query: str, kind: str, page: int = 1) -> list[dict]:
         return kitsu_items(payload)
     payload = await fetch('https://openlibrary.org/search.json',params={
         **({'title':query} if query else {'q':'fiction'}), 'lang':'pt',
-        'page':page,'limit':12,'fields':'key,title,author_name,first_publish_year,cover_i,number_of_pages_median,editions,editions.title'},cache=True)
+        'page':page,'limit':12,'fields':'key,title,author_name,first_publish_year,cover_i,number_of_pages_median,edition_count,editions,editions.title'},cache=True)
     docs = payload.get('docs')
     if not isinstance(docs, list) or any(not isinstance(doc, dict) for doc in docs):
         raise APIError('Open Library: resposta de pesquisa em formato inválido.')

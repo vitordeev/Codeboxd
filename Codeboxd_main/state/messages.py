@@ -24,7 +24,9 @@ EMPTY_CONVERSATION = {
 }
 BLOCKED_REASONS = {
     'disabled': 'Esta conta está desativada. O histórico continua disponível, mas não é possível enviar mensagens.',
-    'not_mutual': 'Vocês não se seguem mutuamente. O histórico continua disponível, mas novas mensagens estão bloqueadas.',
+    'unavailable': 'Não é possível enviar mensagens para este membro. O histórico continua disponível.',
+    # Motivo da regra antiga (seguir mútuo, até 18/12/2026), mantido para respostas antigas.
+    'not_mutual': 'Não é possível enviar mensagens para este membro. O histórico continua disponível.',
     'not_found': 'Este membro não está mais disponível.',
 }
 MESSAGE_IMAGE_UPLOAD = 'message_image_upload'
@@ -600,7 +602,7 @@ class MessagesState(SessionState):
             self.open_error_user = uid
             self.open_error = {
                 400: 'Você não pode conversar consigo mesmo.',
-                403: 'Para conversar, vocês precisam se seguir mutuamente e as duas contas devem estar ativas.',
+                403: 'Não é possível conversar com este membro.',
                 404: 'Membro não encontrado.',
             }.get(exc.status, str(exc) or 'Não foi possível abrir a conversa.')
             return

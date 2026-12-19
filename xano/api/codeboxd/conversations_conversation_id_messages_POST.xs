@@ -97,16 +97,12 @@ query "conversations/{conversation_id}/messages" verb=POST {
               error = "Esta conta está desativada."
             }
 
-            // Bloqueio em qualquer sentido: mesma recusa genérica do seguir mútuo.
+            // Bloqueio em qualquer sentido: recusa genérica, sem revelar o bloqueio.
             precondition ($eligibility.blocked == false) {
               error_type = "accessdenied"
-              error = "Vocês precisam se seguir mutuamente para enviar mensagens."
+              error = "Não é possível conversar com este membro."
             }
 
-            precondition ($eligibility.mutual) {
-              error_type = "accessdenied"
-              error = "Vocês precisam se seguir mutuamente para enviar mensagens."
-            }
 
             // Filtros de data não funcionam dentro do where: calcular antes.
             var $window_start { value = now|add_secs_to_timestamp:-60 }

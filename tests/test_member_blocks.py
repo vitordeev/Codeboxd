@@ -141,18 +141,15 @@ class BlockLambdaTests(unittest.TestCase):
         code = lambdas('function/messages/eligibility.xs')[0]
         active = {'id': 9, 'account_status': 'active'}
 
-        def case(blocks, a=1, b=1):
-            return {'input': {'actor_id': 7, 'other_id': 9},
-                    'var': {'other': active, 'actor_follows': a, 'other_follows': b, 'blocks': blocks}}
-        free, blocked, blocked_no_follow = run_lambda(code, [case(0), case(1), case(1, a=0, b=0)])
+        def case(blocks):
+            return {'input': {'actor_id': 7, 'other_id': 9}, 'var': {'other': active, 'blocks': blocks}}
+        free, blocked = run_lambda(code, [case(0), case(1)])
         self.assertTrue(free['can_send'])
         self.assertFalse(free['blocked'])
-        for result in (blocked, blocked_no_follow):
-            self.assertTrue(result['blocked'])
-            self.assertFalse(result['can_send'])
-            self.assertFalse(result['mutual'])
-            # Mesmo motivo de quem não se segue: o bloqueado não descobre o bloqueio.
-            self.assertEqual(result['reason'], 'not_mutual')
+        self.assertTrue(blocked['blocked'])
+        self.assertFalse(blocked['can_send'])
+        # Motivo genérico: o bloqueado não descobre o bloqueio.
+        self.assertEqual(blocked['reason'], 'unavailable')
 
     def test_block_list_returns_only_positive_ids(self):
         code = lambdas('api/codeboxd/blocks_GET.xs')[0]

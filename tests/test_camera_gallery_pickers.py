@@ -46,8 +46,11 @@ class SourceTests(unittest.TestCase):
 
     def test_staging_buttons_still_read_the_same_uploads(self):
         social, admin = source('social.py'), source('admin.py')
-        self.assertIn("S.stage_profile_banner(rx.upload_files(upload_id='profile_banner_upload'))", social)
-        self.assertIn("S.stage_profile_avatar(rx.upload_files(upload_id='profile_avatar_upload'))", social)
+        # Desde 18/12 (corrigir-testes-colaborador-deploy) o perfil prepara a foto ao escolher.
+        self.assertIn("image_picker('profile_banner_upload',S.stage_profile_banner,", social)
+        self.assertIn("image_picker('profile_avatar_upload',S.stage_profile_avatar,", social)
+        self.assertNotIn('Preparar foto', social)
+        self.assertNotIn('Preparar banner', social)
         self.assertIn("image_picker('post_image_upload',S.stage_post_image)", social)
         for mode in ('create', 'edit'):
             self.assertIn(f'rx.upload_files(upload_id="catalog_cover_{mode}_upload"), "{mode}")', admin)
@@ -63,10 +66,10 @@ class RenderTests(unittest.TestCase):
         page = rendered(profile_page())
         for upload_id in ('profile_banner_upload', 'profile_avatar_upload'):
             self.assertIn(f'#{upload_id}-picker input[type=file]', page)
-            self.assertIn(f'filesById["{upload_id}"]', page)
+        # A foto é preparada ao escolher (corrigir-testes-colaborador-deploy).
+        self.assertNotIn('Preparar foto', page)
         self.assertIn('"aria-label":"Tirar foto"', page)
         self.assertIn('"aria-label":"Escolher da galeria"', page)
-        self.assertIn('Arquivo escolhido: ', page)
         self.assertNotIn('arrast', page.lower())
 
     def test_post_picker_still_stages_on_selection(self):
@@ -84,11 +87,11 @@ class RenderTests(unittest.TestCase):
         self.assertNotIn('Selecionar capa', page)
 
     def test_picker_without_handler_has_no_drop_staging(self):
-        """Perfil e admin preparam pelo botão; o seletor só guarda o arquivo."""
+        """Sem handler (admin), o seletor só guarda o arquivo para o envio do formulário."""
         field = image_picker('profile_avatar_upload', label='Foto de perfil', show_selected=True)
         dropzone = field.children[1].children[0].children[0]
         hooks = ' '.join(h for prop in dropzone.special_props for h in (prop._var_data.hooks if prop._var_data else ()))
-        # Sem handler, o upload só guarda a seleção (preparada depois pelo botão "Preparar foto").
+        # Sem handler, o upload só guarda a seleção (lida depois pelo formulário).
         self.assertIn('updatedFilesById["profile_avatar_upload"] = e', hooks)
         self.assertNotIn('stage_', hooks)
         with_handler = post_image_picker().children[1].children[0].children[0]
@@ -102,3 +105,16 @@ class RenderTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class ProfileAutoStageTests(unittest.TestCase):
+    """corrigir-testes-colaborador-deploy: escolher a foto já a prepara (sem "Preparar")."""
+
+    def test_profile_pickers_stage_on_selection(self):
+        from Codeboxd_main.state.social import SocialState
+        for upload_id, handler, name in (('profile_avatar_upload', SocialState.stage_profile_avatar, 'stage_profile_avatar'),
+                                         ('profile_banner_upload', SocialState.stage_profile_banner, 'stage_profile_banner')):
+            field = image_picker(upload_id, handler, label='x')
+            dropzone = field.children[1].children[0].children[0]
+            hooks = ' '.join(h for prop in dropzone.special_props for h in (prop._var_data.hooks if prop._var_data else ()))
+            self.assertIn(name, hooks)

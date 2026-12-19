@@ -71,14 +71,10 @@ query "conversations" verb=POST {
               error_type = "accessdenied"
               error = "Esta conta está desativada."
             }
-            // Bloqueio em qualquer sentido: mesma recusa genérica do seguir mútuo.
+            // Bloqueio em qualquer sentido: recusa genérica, sem revelar o bloqueio.
             precondition ($eligibility.blocked == false) {
               error_type = "accessdenied"
-              error = "Vocês precisam se seguir mutuamente para conversar."
-            }
-            precondition ($eligibility.mutual) {
-              error_type = "accessdenied"
-              error = "Vocês precisam se seguir mutuamente para conversar."
+              error = "Não é possível conversar com este membro."
             }
             db.add conversation {
               data = {user_low_id: $pair.low, user_high_id: $pair.high, pair_key: $pair.key, last_activity_at: now, last_message_id: 0, last_sender_id: 0, last_message_preview: ""}

@@ -512,7 +512,8 @@ def community_page():
 
 def profile_page():
     banner_uploader=rx.cond(S.owns_profile,rx.el.div(
-        image_picker('profile_banner_upload',label='Imagem do banner',show_selected=True),
+        # A foto escolhida é preparada na hora (sem botão "Preparar"); sobe ao salvar o perfil.
+        image_picker('profile_banner_upload',S.stage_profile_banner,label='Imagem do banner'),
         rx.cond(S.profile_banner_filename!='',rx.el.p('Banner selecionado: '+S.profile_banner_filename,class_name='text-sm text-gray-400')),
         rx.el.div(
             rx.cond(
@@ -520,11 +521,10 @@ def profile_page():
                 button('Remover seleção',S.remove_staged_profile_banner),
                 button(rx.cond(S.profile_banner_remove_requested,'Manter banner atual','Remover banner atual'),
                     S.request_profile_banner_removal,disabled=S.profile['banner_url']=='')),
-            button('Preparar banner',S.stage_profile_banner(rx.upload_files(upload_id='profile_banner_upload'))),
             class_name='profile-edit-actions'),
         class_name='profile-banner-editor'),rx.fragment())
     avatar_uploader=rx.cond(S.owns_profile,rx.el.div(
-        image_picker('profile_avatar_upload',label='Foto de perfil',show_selected=True),
+        image_picker('profile_avatar_upload',S.stage_profile_avatar,label='Foto de perfil'),
         rx.cond(S.profile_avatar_filename!='',rx.el.p('Selecionada: '+S.profile_avatar_filename,class_name='text-sm text-gray-400')),
         rx.el.div(
             rx.cond(
@@ -532,7 +532,6 @@ def profile_page():
                 button('Remover seleção',S.remove_staged_profile_avatar),
                 button(rx.cond(S.profile_avatar_remove_requested,'Manter foto atual','Remover foto atual'),
                     S.request_profile_avatar_removal,disabled=S.profile['avatar_url']=='')),
-            button('Preparar foto',S.stage_profile_avatar(rx.upload_files(upload_id='profile_avatar_upload'))),
             class_name='profile-edit-actions'),
         class_name='profile-banner-editor'),rx.fragment())
     profile_form=rx.el.form(field('Nome de usuário','username',S.profile['username'],required=True,pattern='[a-z0-9_]{3,30}',max_length=30),
