@@ -114,11 +114,9 @@ Detalhes em [PLANO.md](PLANO.md). Em resumo:
 
 - **`verificacoes-pos-lancamento`** (0/9): mensagens com muitas páginas e acessibilidade; denúncia de mensagem chegando ao admin; câmera e galeria em celular real; seletores de imagem em 390 px; fechar o diálogo de bloqueio ao trocar de página; foto de perfil gravada como link de página que não carrega; decisão sobre o plano do Xano e ajuste fino do limitador.
 - **`otimizar-performance-pos-lancamento`** (0/8): Home ainda entre 2,3 e 4,7 s em produção; picos isolados; telas de admin não medidas; paginação de biblioteca, listas e feed.
-- **`corrigir-testes-colaborador-deploy`**: falta conferir no site publicado as variáveis do Cloudinary no Render, foto, banner, imagem no feed e listas.
 
 ## Divergências entre código e specs (18/12/2026)
 
-- `openspec/specs/private-messaging/spec.md` ainda exige que os dois membros se sigam mutuamente. O código (`xano/function/messages/eligibility.xs`) já permite qualquer membro ativo desde o PR #68. O delta está em `openspec/changes/corrigir-testes-colaborador-deploy/specs/` (junto com os de `user-profile`, foto e banner preparados ao escolher, e `media-discovery`, relevância com popularidade) e só entra nas specs principais quando essa change for arquivada com sync.
 - `verificacoes-pos-lancamento` 3.2 pede validar links de foto de perfil no editor, mas o editor já não tem campo de link e o Xano só aceita URL nova do Cloudinary do próprio usuário. O problema restante são fotos antigas gravadas antes dessa regra.
 - O papel `moderator` existe na tabela `user`, mas nenhum endpoint dá permissões a ele.
 

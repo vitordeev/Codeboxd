@@ -123,7 +123,7 @@ Todo trabalho que altera arquivos precisa de uma change ativa em `openspec/chang
 | Um processo no Render + limitador em memória | O plano do Xano recusa acima de ~10 pedidos/20 s | `2026-12-18-reduzir-429-xano-producao` |
 | Imagens no Cloudinary, só a URL no Xano | O armazenamento do Xano marcava as imagens e não guardava o banner | `2026-12-17-hospedar-avatar-e-capas-manuais-cloudinary`, `2026-12-17-persistir-banner-perfil-cloudinary` |
 | Fila de limpeza de imagens antigas (`post_image_asset`) | Nunca apagar no Cloudinary sem registro e reivindicação | `registrar-pacote-publicacao-xano-cloudinary` (ativa) |
-| Mensagens entre quaisquer membros ativos | Pedido do usuário após o teste do colaborador | `corrigir-testes-colaborador-deploy` (ativa) |
+| Mensagens entre quaisquer membros ativos | Pedido do usuário após o teste do colaborador | `corrigir-testes-colaborador-deploy` (arquivada em 18/12) |
 | Sem tempo real nas mensagens | Manter o escopo do primeiro ciclo | `2026-12-18-implementar-mensagens-privadas` |
 | Bloqueio com motivo genérico | Não revelar a quem foi bloqueado | `2026-12-18-bloquear-membros-menu-perfil` |
 | Câmera ou galeria em todos os uploads | Facilitar o uso no celular | `2026-12-18-trocar-upload-por-camera-galeria` |

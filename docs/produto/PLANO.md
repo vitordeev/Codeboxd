@@ -32,7 +32,7 @@ Resumo das changes arquivadas em `openspec/changes/archive/2026-12-17-*` e `2026
 | `consolidar-base-limpeza`, `normalizar-base-projeto`, `reativar-pendencias-release`, `arquivar-changes-encerradas`, `consolidar-changes-pos-merge-banner`, `registrar-aceites-navegador` | Organização das branches, do OpenSpec e dos aceites. |
 | `documentar-manual-uso-readme`, `atualizar-relatorio-agente` | README como manual de uso e relatório de passagem. |
 
-### Correções de 18/12 após o teste do colaborador (`corrigir-testes-colaborador-deploy`, PR #68, ainda ativa)
+### Correções de 18/12 após o teste do colaborador (`corrigir-testes-colaborador-deploy`, PR #68; validada no site publicado e arquivada em 18/12, PR #69)
 - Mensagens entre quaisquer membros ativos, sem exigir seguir.
 - Foto e banner salvos ao escolher e clicar em Salvar (sem o passo "Preparar").
 - Log da recusa do Cloudinary no backend, sem credenciais. Causa dos uploads falhando no site: variáveis do Cloudinary no Render diferentes das do ambiente local (correção feita pelo dono no painel).
@@ -42,7 +42,6 @@ Resumo das changes arquivadas em `openspec/changes/archive/2026-12-17-*` e `2026
 
 | Change ativa | Situação | O que falta |
 | --- | --- | --- |
-| `corrigir-testes-colaborador-deploy` | 7/10 | Conferir no site publicado: foto, banner, imagem no feed, listas e os cenários do colaborador. |
 | `verificacoes-pos-lancamento` | 0/9 | Mensagens com muitas páginas e acessibilidade em 1440/390 px; denúncia de mensagem na fila do admin; câmera e galeria em celular real; seletores em 390 px; fechar diálogo de bloqueio ao trocar de página; foto de perfil antiga gravada como link de página; decidir o plano do Xano; ajuste do limitador (folga de 22 s) e leituras repetidas logo após o login. |
 | `otimizar-performance-pos-lancamento` | 0/8 | Home ≤ 1,5 s / 0,8 s; picos isolados; medir telas de admin; cadastro e recuperação sob lentidão; paginação de biblioteca, listas e feed; jornada completa. |
 | `registrar-pacote-publicacao-xano-cloudinary` | 10/11 | Testar a reivindicação de limpeza com uma imagem descartável antes de qualquer limpeza real (3.4). |
@@ -69,7 +68,6 @@ Resumo das changes arquivadas em `openspec/changes/archive/2026-12-17-*` e `2026
 | Textos legais são modelo | Risco jurídico | Revisão por profissional |
 | CSP só em modo relatório | Proteção parcial contra scripts injetados | Ativar na auditoria de segurança |
 | Contratos do Xano publicados fora do Git | O Xano pode divergir de `xano/` | Publicar só com backup, prévia e leitura de volta |
-| Specs principais atrasadas em relação ao código | Decisões erradas baseadas em spec antiga | Arquivar `corrigir-testes-colaborador-deploy` com sync dos deltas |
 
 ---
 Fontes: `openspec/changes/archive/2026-12-17-*`, `2026-12-18-*` (proposal.md de cada uma), `openspec/changes/*/tasks.md` das changes ativas, `openspec/PENDENCIAS.md`, `docs/SEGURANCA.md`, `rxconfig.py`, `render.yaml`.
