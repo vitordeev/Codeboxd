@@ -28,6 +28,8 @@ _cors = cors_allowed_origins()
 
 config = rx.Config(
     app_name="Codeboxd_main",
+    # O selo fixo "Built with Reflex" cobria conteúdo no celular (corrigir-ux-urgente-publico).
+    show_built_with_reflex=False,
     plugins=[
         rx.plugins.SitemapPlugin(),
         rx.plugins.TailwindV4Plugin(),

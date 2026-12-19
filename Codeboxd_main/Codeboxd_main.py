@@ -14,7 +14,7 @@ from .services.api import api_connection_pool
 from .pages.messages import inbox_page, conversation_page
 from .pages.legal import terms_page, privacy_page
 from .state.messages import MessagesState
-from .pages.social import discovery_page, media_page, library_page, community_page, profile_page, feed_page, lists_page
+from .pages.social import discovery_page, media_page, library_page, community_page, profile_page, feed_page, lists_page, not_found_page
 
 
 class State(rx.State):
@@ -39,6 +39,7 @@ app.add_page(discovery_page, route="/", on_load=SocialState.visit('home'))
 # load_relations: bloqueios (e seguir, quando o menu da foto precisa) para o menu
 # de ações da foto de perfil (bloquear-membros-menu-perfil, 18/12/2026).
 app.add_page(login_page, route="/login")
+app.add_page(not_found_page, route="404", title="Página não encontrada | Codeboxd")
 app.add_page(admin_login_page, route="/admin/login", title="Acesso administrativo | Codeboxd",
              on_load=AuthState.guard_admin_login)
 app.add_page(signup_page, route="/cadastro")

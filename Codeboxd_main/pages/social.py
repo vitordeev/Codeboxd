@@ -253,7 +253,7 @@ def discovery_page():
             rx.el.p(S.home_notice,role='status',class_name='rounded-xl border border-amber-400/25 bg-amber-400/10 p-4')),
         rx.el.form(
             rx.el.div(rx.icon('search', size=24),
-                rx.el.input(name='query',placeholder='Pesquisar filmes, séries, animes e livros',aria_label='Buscar título',max_length=200,value=S.search_term,on_change=S.update_search_term),
+                rx.el.input(name='query',placeholder='Pesquisar filmes, séries, animes e livros',aria_label='Buscar título',max_length=200,default_value=S.search_term,key=S.search_term),
                 rx.el.button('Buscar',type='submit',disabled=S.busy,class_name=BUTTON),class_name='search-box'),
             on_submit=S.search,class_name='space-y-7'),
         rx.el.div(*[rx.el.button(label,type='button',on_click=S.browse_category(value),
@@ -362,7 +362,7 @@ def media_page():
                     rx.el.h2(S.selected['title'],class_name='media-detail-title'),
                     rx.el.p(rx.cond(S.selected['description']!='',S.selected['description'],'Descrição ainda não disponível.'),class_name='media-detail-description'),
                     class_name='media-detail-copy'),class_name='media-detail-hero'),
-            rx.cond(S.is_authenticated,button('Denunciar obra',S.open_report('media',S.selected['id']))),
+            rx.cond(S.is_authenticated,rx.el.button('Denunciar obra',type='button',on_click=S.open_report('media',S.selected['id']),class_name='quiet-button report-link')),
             rx.el.section(rx.el.h2('Ficha da obra',class_name='section-title'),
                 rx.el.p(rx.cond(S.selected['details']!='',S.selected['details']+'  ·  '+S.selected['kind']+'  ·  '+S.selected['year'],
                     S.selected['kind']+'  ·  '+S.selected['year']),class_name='media-facts'),class_name='space-y-3'),
@@ -373,7 +373,7 @@ def media_page():
                             rx.el.span(provider['name']), href=provider['url'], target='_blank',
                             rel='noopener noreferrer', class_name='availability-chip')),
                             class_name='availability-list'),
-                        rx.el.p('Nenhum servico de distribuicao foi informado para o Brasil.',class_name='text-sm text-gray-400')),
+                        rx.el.p('Nenhum serviço de streaming informado para o Brasil.',class_name='text-sm text-gray-400')),
                 rx.fragment())),
             rx.cond(S.trailers.length()>0,rx.el.section(rx.el.h2('Trailers',class_name='section-title'),
                 rx.el.div(rx.foreach(S.trailers,lambda trailer:rx.el.article(
@@ -572,7 +572,7 @@ def profile_page():
             rx.cond((M.open_error!='') & (M.open_error_user==S.profile['user_id']),
                 rx.el.p(M.open_error,role='alert',class_name='text-sm text-red-400')),
             class_name='profile-message-action')),
-        rx.cond(S.profile['user_id']!=S.user_id.to_string(),button('Denunciar perfil',S.open_report('profile',S.profile['user_id']))),
+        rx.cond(S.is_authenticated & (S.profile['user_id']!=S.user_id.to_string()),rx.el.button('Denunciar perfil',type='button',on_click=S.open_report('profile',S.profile['user_id']),class_name='quiet-button report-link')),
         rx.el.div(*[rx.el.a(rx.el.strong(count),rx.el.span(label),href=href,class_name='profile-stat') for count,label,href in
             [(S.profile_counts['followers'],'Seguidores','#seguidores'),(S.profile_counts['following'],'Seguindo','#seguindo'),
              (S.profile_counts['activities'],'Obras registradas','#atividades')]],class_name='profile-statistics'),
@@ -598,7 +598,7 @@ def post_media_picker():
     return rx.el.section(
         rx.el.p('Obra associada',class_name='block text-sm text-gray-300'),
         rx.el.div(rx.el.input(type='search',value=S.post_media_query,on_change=S.update_post_media_query,
-            placeholder='Pesquisar filme, serie, anime ou livro',class_name=INPUT),
+            placeholder='Pesquisar filme, série, anime ou livro',class_name=INPUT),
             button(rx.cond(S.post_media_searching,'Pesquisando...','Pesquisar obra'),S.search_post_media),
             class_name='post-media-search'),
         rx.cond((S.post_media_selected['id']!='') | (S.post_media_selected['key']!=''),rx.el.div(
@@ -612,13 +612,13 @@ def post_media_picker():
                 rx.el.span(item['kind']+' · '+item['year'],class_name='text-xs text-gray-400'),
                 on_click=S.select_post_media(item['key']),type='button',class_name='post-media-result')),
             class_name='post-media-results'),rx.fragment()),
-        rx.cond(S.post_media_searching,rx.el.p('Buscando no catalogo...',class_name='text-sm text-gray-400'),rx.fragment()),
+        rx.cond(S.post_media_searching,rx.el.p('Buscando no catálogo…',class_name='text-sm text-gray-400'),rx.fragment()),
         class_name='post-media-picker')
 
 
 def post_image_picker():
     return rx.el.section(
-        rx.el.p('Imagem da publicacao (opcional)',class_name='block text-sm text-gray-300'),
+        rx.el.p('Imagem da publicação (opcional)',class_name='block text-sm text-gray-300'),
         image_picker('post_image_upload',S.stage_post_image),
         rx.el.p('PNG, JPG, WEBP ou GIF de até 5 MB.',class_name='text-sm text-gray-400'),
         rx.cond(rx.selected_files('post_image_upload').length()>0,
@@ -628,13 +628,13 @@ def post_image_picker():
                         on_click=rx.clear_selected_files('post_image_upload'),class_name='quiet-button')),
                 class_name='post-image-upload-actions'),rx.fragment()),
         rx.cond(S.post_image_filename!='',rx.el.div(
-            rx.el.img(src=rx.get_upload_url(S.post_image_filename),alt='Previa da imagem enviada',
+            rx.el.img(src=rx.get_upload_url(S.post_image_filename),alt='Prévia da imagem enviada',
                 class_name='post-image-preview'),button('Remover imagem',S.remove_post_image),class_name='space-y-2'),
               rx.cond(S.post_existing_image_url!='',rx.el.div(
                   rx.cond(S.post_image_remove_requested,
                       rx.el.p('A imagem será removida ao salvar. O texto e os comentários serão preservados.',role='status'),
                       CoverImage.create(src=S.post_existing_image_url,
-                          alt='Imagem atual da publicacao',on_error=S.cover_failed(S.post_existing_image_url),
+                          alt='Imagem atual da publicação',on_error=S.cover_failed(S.post_existing_image_url),
                           class_name='post-image-preview')),
                   rx.cond(S.post_existing_image_provider=='cloudinary',
                       rx.el.button(rx.cond(S.post_image_remove_requested,'Manter imagem','Remover imagem atual'),
@@ -742,7 +742,7 @@ def report_dialog():
                     placeholder='Inclua somente o contexto necessário para a análise.',class_name=INPUT),
                 rx.el.div(
                     rx.el.button('Cancelar',type='button',on_click=S.close_report,disabled=S.report_sending,class_name='quiet-button'),
-                    rx.el.button(rx.cond(S.report_sending,'Enviando…','Enviar report'),type='submit',disabled=S.report_sending,class_name=BUTTON),
+                    rx.el.button(rx.cond(S.report_sending,'Enviando…','Enviar denúncia'),type='submit',disabled=S.report_sending,class_name=BUTTON),
                     class_name='flex justify-end gap-3'),
                 on_submit=S.submit_report,class_name='space-y-3'),
             class_name='report-dialog-card',role='dialog',aria_modal='true',aria_label='Denunciar conteúdo'),
@@ -842,3 +842,15 @@ def lists_page():
             rx.cond(S.owns_list,list_media_search()),
             rx.cond(S.list_items.length()>0,rx.el.div(rx.foreach(S.list_items,list_item),class_name='catalog-grid'),
                 rx.el.p('Esta lista ainda não tem obras.',class_name='empty-state')),class_name='space-y-5')))
+
+
+def not_found_page():
+    """404 própria, no visual do site (corrigir-ux-urgente-publico)."""
+    return shell('Esta página não existe.', 'O endereço pode estar errado ou a página foi removida.',
+        rx.el.div(
+            rx.el.img(src='/mascot.png', alt='', class_name='not-found-mascot'),
+            rx.el.div(
+                rx.el.a('Ir para o início', href='/', class_name=BUTTON),
+                rx.el.a('Buscar uma obra', href='/', class_name='quiet-button'),
+                class_name='flex flex-wrap gap-3'),
+            class_name='not-found'))
