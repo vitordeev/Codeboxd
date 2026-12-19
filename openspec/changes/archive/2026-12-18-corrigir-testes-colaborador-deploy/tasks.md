@@ -11,14 +11,14 @@
 
 - [x] 3.1 Perfil prepara foto e banner ao escolher, sem "Preparar"; teste dos hooks do seletor.
 - [x] 3.2 Log da recusa do Cloudinary sem credenciais; testes `tests/test_cloudinary_rejection_log.py`.
-- [ ] 3.3 O usuário confere as três variáveis do Cloudinary no Render; depois, no site publicado: trocar foto de perfil, adicionar banner, publicar imagem no feed e recarregar a página.
+- [x] 3.3 O usuário confere as três variáveis do Cloudinary no Render; depois, no site publicado: trocar foto de perfil, adicionar banner, publicar imagem no feed e recarregar a página. Feito em 18/12/2026 depois da correção no Render: perfil, banner e feed com imagem persistem após recarregar. [Evidência](validation/investigacao-2026-12-18.md).
 
 ## 4. Busca
 
 - [x] 4.1 Popularidade por fonte e relevância combinada; testes `tests/test_search_popularity.py`; conferido com resultados reais ("Doomsday" traz "Vingadores: Doutor Destino" / *Avengers: Doomsday* em 1º).
-- [ ] 4.2 Conferir no site publicado depois do deploy.
+- [x] 4.2 Conferir no site publicado depois do deploy. 18/12/2026: "Doomsday" traz Vingadores: Doutor Destino antes de Juízo Final.
 
 ## 5. Fechamento
 
 - [x] 5.1 Suíte completa (1017 OK) e `reflex compile` aprovados; listas sem mudança (testes de listas aprovados).
-- [ ] 5.2 Depois do deploy: criar lista e adicionar obra no site publicado, e repetir os cenários do colaborador.
+- [x] 5.2 Depois do deploy: criar lista e adicionar obra no site publicado, e repetir os cenários do colaborador. 18/12/2026: todos aprovados (perfil, banner, feed, mensagem para conta offline, busca e listas).
