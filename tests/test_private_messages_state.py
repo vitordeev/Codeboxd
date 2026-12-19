@@ -307,7 +307,7 @@ class MessagesStateTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.state.draft, 'ainda aqui')
 
     async def test_blocked_or_disabled_conversation_never_calls_send(self):
-        for reason, status in (('not_mutual', 'active'), ('disabled', 'disabled')):
+        for reason, status in (('unavailable', 'active'), ('not_mutual', 'active'), ('disabled', 'disabled')):
             self.state._enter_conversation('')
             await self.open_conversation(can_send=False, blocked_reason=reason, other_status=status)
             self.state.set_draft('olá')
@@ -378,10 +378,11 @@ class MessagesStateTests(unittest.IsolatedAsyncioTestCase):
             self.assertTrue(self.state.open_error)
         opener.assert_not_awaited()
 
-    async def test_start_conversation_explains_mutual_follow_requirement(self):
+    async def test_start_conversation_refusal_does_not_mention_follow_or_online(self):
         self.patch_api('open_conversation', AsyncMock(side_effect=APIError('negado', 403)))
         await drain(self.state.start_conversation(str(OTHER)))
-        self.assertIn('seguir mutuamente', self.state.open_error)
+        self.assertEqual(self.state.open_error, 'Não é possível conversar com este membro.')
+        self.assertNotIn('ativas', self.state.open_error)
         self.assertEqual(self.state.open_error_user, str(OTHER))
 
     async def test_visitor_start_conversation_redirects(self):
