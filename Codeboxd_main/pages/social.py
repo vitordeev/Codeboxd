@@ -10,6 +10,7 @@ class CoverImage(Img):
 from ..state.social import SocialState as S
 from ..state.messages import MessagesState as M
 from ..services.catalog import HOME_COLLECTIONS
+from ..components.image_picker import image_picker
 from .login import _logo_icon
 
 INPUT = 'w-full rounded-xl border border-white/15 bg-[#151719] px-4 py-3 text-white'
@@ -511,12 +512,7 @@ def community_page():
 
 def profile_page():
     banner_uploader=rx.cond(S.owns_profile,rx.el.div(
-        rx.upload(rx.el.div(rx.icon('image-up',size=18),rx.el.span('Escolher ou arrastar uma imagem para o banner'),
-            class_name='profile-upload-prompt'),id='profile_banner_upload',accept={'image/png':['.png'],'image/jpeg':['.jpg','.jpeg'],
-                'image/webp':['.webp'],'image/gif':['.gif']},max_files=1,max_size=5*1024*1024,
-            class_name='profile-upload-dropzone'),
-        rx.cond(rx.selected_files('profile_banner_upload').length()>0,
-            rx.el.p(rx.selected_files('profile_banner_upload')[0],class_name='text-sm text-gray-400')),
+        image_picker('profile_banner_upload',label='Imagem do banner',show_selected=True),
         rx.cond(S.profile_banner_filename!='',rx.el.p('Banner selecionado: '+S.profile_banner_filename,class_name='text-sm text-gray-400')),
         rx.el.div(
             rx.cond(
@@ -528,10 +524,7 @@ def profile_page():
             class_name='profile-edit-actions'),
         class_name='profile-banner-editor'),rx.fragment())
     avatar_uploader=rx.cond(S.owns_profile,rx.el.div(
-        rx.upload(rx.el.div(rx.icon('image-up',size=18),rx.el.span('Escolher foto de perfil'),
-            class_name='profile-upload-prompt'),id='profile_avatar_upload',accept={'image/png':['.png'],'image/jpeg':['.jpg','.jpeg'],
-                'image/webp':['.webp'],'image/gif':['.gif']},max_files=1,max_size=5*1024*1024,
-            class_name='profile-upload-dropzone'),
+        image_picker('profile_avatar_upload',label='Foto de perfil',show_selected=True),
         rx.cond(S.profile_avatar_filename!='',rx.el.p('Selecionada: '+S.profile_avatar_filename,class_name='text-sm text-gray-400')),
         rx.el.div(
             rx.cond(
@@ -627,13 +620,8 @@ def post_media_picker():
 def post_image_picker():
     return rx.el.section(
         rx.el.p('Imagem da publicacao (opcional)',class_name='block text-sm text-gray-300'),
-        rx.upload(rx.el.div(rx.icon('image-up',size=22),
-            rx.el.span('Escolha ou arraste uma imagem (ate 5 MB)',class_name='text-sm'),
-            class_name='post-image-upload-prompt'),id='post_image_upload',
-            accept={'image/png':['.png'],'image/jpeg':['.jpg','.jpeg'],'image/webp':['.webp'],
-                'image/gif':['.gif']},max_files=1,max_size=5*1024*1024,
-            on_drop=S.stage_post_image(rx.upload_files(upload_id='post_image_upload')),
-            class_name='post-image-dropzone'),
+        image_picker('post_image_upload',S.stage_post_image),
+        rx.el.p('PNG, JPG, WEBP ou GIF de até 5 MB.',class_name='text-sm text-gray-400'),
         rx.cond(rx.selected_files('post_image_upload').length()>0,
             rx.el.div(rx.el.span(rx.selected_files('post_image_upload')[0],class_name='post-image-filename'),
                 rx.cond(S.post_image_staging,rx.el.span('Carregando imagem...',role='status'),

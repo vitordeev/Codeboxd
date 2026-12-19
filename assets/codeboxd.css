@@ -624,3 +624,9 @@ button:disabled { cursor: wait; }
 .message-attachment-remove { display: inline-flex; flex-shrink: 0; align-items: center; justify-content: center; width: 28px; height: 28px; border: 0; border-radius: 50%; background: #2a2a2f; color: #ddd; cursor: pointer; }
 .message-attachment-remove:hover:not(:disabled) { background: #3a3a40; color: #ff8a80; }
 @media(max-width: 760px) { .message-attachment { margin-left: 0; margin-right: 0; } .message-image { width: min(240px, 100%); } }
+
+/* trocar-upload-por-camera-galeria (18/12/2026): seletor com câmera e galeria no perfil, post e admin */
+.image-picker-field { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.image-picker-field .image-picker { flex-wrap: wrap; }
+.image-picker-label { font-size: 14px; color: #d1d0d5; }
+.image-picker-selected { font-size: 13px; color: #a9a6b0; word-break: break-all; }

@@ -7,6 +7,10 @@ no computador, os dois botões abrem o seletor de arquivos.
 
 Uso: `image_picker('meu_upload', State.handler, disabled=..., compact=True)`,
 em que `State.handler(files: list[rx.UploadFile])` recebe a foto escolhida.
+Com `on_select=None` a foto só fica selecionada no `rx.upload` (mesmo id) e a
+tela a prepara depois com `rx.upload_files(upload_id=...)`, como no perfil e no
+admin. A versão normal (não compacta) mostra um rótulo opcional e o nome do
+arquivo selecionado (`show_selected`).
 """
 import json
 
@@ -38,16 +42,28 @@ def _button(label: str, aria_label: str, icon: str, script: str, disabled, compa
         class_name='image-picker-button compact' if compact else 'image-picker-button')
 
 
-def image_picker(upload_id: str, on_select, *, disabled=False, compact: bool = False) -> rx.Component:
+def image_picker(upload_id: str, on_select=None, *, disabled=False, compact: bool = False,
+                 label: str = '', show_selected: bool = False, accept: dict | None = None,
+                 max_size: int = MAX_IMAGE_BYTES) -> rx.Component:
     """Dois botões (câmera e galeria) ligados a um `rx.upload` oculto com o mesmo id."""
-    hidden_upload = rx.upload(
-        id=upload_id, accept=IMAGE_ACCEPT, max_files=1, max_size=MAX_IMAGE_BYTES, multiple=False,
-        no_drag=True, no_click=True, no_keyboard=True, disabled=disabled,
-        on_drop=on_select(rx.upload_files(upload_id=upload_id)),
-        class_name='image-picker-input')
-    return rx.el.div(
-        hidden_upload,
+    upload_props = dict(
+        id=upload_id, accept=accept or IMAGE_ACCEPT, max_files=1, max_size=max_size, multiple=False,
+        no_drag=True, no_click=True, no_keyboard=True, disabled=disabled, class_name='image-picker-input')
+    if on_select is not None:
+        upload_props['on_drop'] = on_select(rx.upload_files(upload_id=upload_id))
+    buttons = rx.el.div(
+        rx.upload(**upload_props),
         _button('Tirar foto', 'Tirar foto', 'camera', _open_script(upload_id, True), disabled, compact),
         _button('Galeria', 'Escolher da galeria', 'image', _open_script(upload_id, False), disabled, compact),
-        id=f'{upload_id}-picker', role='group', aria_label='Anexar foto',
+        id=f'{upload_id}-picker', role='group', aria_label=label or 'Anexar foto',
         class_name='image-picker compact' if compact else 'image-picker')
+    if compact or not (label or show_selected):
+        return buttons
+    selected = rx.selected_files(upload_id)
+    return rx.el.div(
+        rx.el.span(label, class_name='image-picker-label') if label else rx.fragment(),
+        buttons,
+        rx.cond(selected.length() > 0,
+                rx.el.p('Arquivo escolhido: ', selected[0], class_name='image-picker-selected'),
+                rx.fragment()) if show_selected else rx.fragment(),
+        class_name='image-picker-field')
