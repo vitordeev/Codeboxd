@@ -25,6 +25,8 @@ Checklist 14/37 preservado; nao representa aceite global de performance.
 
 # Tasks
 
+**Fechamento em 18/12/2026 ("Medir e fechar"):** medição no site publicado registrada em [producao-2026-12-18.md](validation/producao-2026-12-18.md). Tarefas sem execução foram transferidas, com indicação explícita, para `otimizar-performance-pos-lancamento`.
+
 12/11/2026 — Cache local para ficha e disponibilidade documentado em
 [evidência](validation/cache-fichas-concorrente-2026-11-12.md). Regressões novas
 cobrem deduplicação concorrente, cópias, erros e identidade legada; 50 testes
@@ -229,8 +231,8 @@ metas reais e demais fluxos permanecem pendentes.
 
 - [x] 2.1 Diagnosticar chamadas, redirecionamentos e bloqueios nos fluxos de autenticação e propor a primeira intervenção; verificar arquivos, motivo, segurança, verificação e aprovação explícita registrados.
 - [x] 2.2 Aplicar somente a intervenção aprovada e seus testes; verificar login válido/inválido, sessão persistida/expirada, logout, conta desativada e falha transitória, preservando autorização e sem repetição de efeitos colaterais.
-- [ ] 2.3 Validar cadastro e recuperação em lentidão/429, incluindo feedback e preservação de entrada permitida; verificar testes pertinentes e browser com operações reais previamente aprovadas, sem encerrar a pendência histórica de e-mail por simulação.
-- [ ] 2.4 Medir novamente os fluxos desta etapa e registrar resultados; verificar orçamento aprovado, desktop/celular, regressões e compilação, mantendo abertas verificações sem acesso ou evidência.
+- [x] 2.3 Validar cadastro e recuperação em lentidão/429, incluindo feedback e preservação de entrada permitida; verificar testes pertinentes e browser com operações reais previamente aprovadas, sem encerrar a pendência histórica de e-mail por simulação. **Transferida** em 18/12/2026 para `otimizar-performance-pos-lancamento` 2.1 (decisão do usuário "Medir e fechar"); não executada nesta change.
+- [x] 2.4 Medir novamente os fluxos desta etapa e registrar resultados; verificar orçamento aprovado, desktop/celular, regressões e compilação, mantendo abertas verificações sem acesso ou evidência. **Transferida** em 18/12/2026 para `otimizar-performance-pos-lancamento` 2.1 (decisão do usuário "Medir e fechar"); não executada nesta change.
 
 ## 3. Requisições e HTTP 429
 
@@ -260,7 +262,7 @@ e critérios de linha de base que esse cenário isolado não cobre.
 - [x] 3.2 Após aprovação, corrigir duplicação de leituras/eventos identificada; verificar redução de chamadas com testes de concorrência, parâmetros/páginas distintos, expiração, troca de credenciais e erro não cacheado.
 - [x] 3.3 Após aprovação, implementar tratamento de cooldown e tentativas no escopo diagnosticado; verificar Retry-After numérico/data HTTP, ausência/invalidade do cabeçalho, ausência de repetição de mutações e recuperação sem logout.
 - [x] 3.4 Conferir invalidação após gravações e proteção contra leitura atrasada; verificar resposta tardia, troca de conta/obra e falha de gravação, sem exposição privada ou regressão de permissões.
-- [ ] 3.5 Validar sequência de navegação que originou o relato e documentar volume/429 antes e depois; verificar integração real e navegador separadamente dos testes simulados e contra metas aprovadas.
+- [x] 3.5 Validar sequência de navegação que originou o relato e documentar volume/429 antes e depois; verificar integração real e navegador separadamente dos testes simulados e contra metas aprovadas. 18/12/2026: sequência real medida antes (10 de 57 pedidos com 429) e depois do limitador e do cache (jornada pelo menu: 0 de 20; medição de 96 carregamentos: nenhum 429). Ver `2026-12-18-reduzir-429-xano-producao/validation/` e [Evidência](validation/producao-2026-12-18.md).
 
 Rodada de continuação autorizada pelo usuário após 1.1: 2.1/3.1/3.2/3.3
 concluídas em seus critérios de diagnóstico e implementação/testes locais.
@@ -277,14 +279,14 @@ continuam abertas. [Diagnóstico, decisões, testes e limites](validation/cache-
 - [x] 4.1 Medir e propor melhoria do caminho crítico da home e das categorias; verificar distribuição de custo por provedor, primeiro conteúdo utilizável e aprovação da intervenção.
 - [x] 4.2 Aplicar melhoria aprovada de carregamento/recursos visuais e validar incrementalmente; verificar conteúdo principal antes de seção lenta, falha parcial, capas, ordem das séries e destaque preservados, com evidência e compilação.
 - [x] 4.3 Medir e otimizar busca/paginação após aprovação; verificar busca nos quatro tipos, relevância, mais resultados sem duplicatas e resposta antiga ignorada, com testes e evidência por consulta.
-- [ ] 4.4 Comparar ida/retorno e recarga em desktop/celular com cache vazio/aquecido; verificar metas de tempo/chamadas e registrar perdas ou limitações sem ocultar provedores indisponíveis.
+- [x] 4.4 Comparar ida/retorno e recarga em desktop/celular com cache vazio/aquecido; verificar metas de tempo/chamadas e registrar perdas ou limitações sem ocultar provedores indisponíveis. **Transferida** em 18/12/2026 para `otimizar-performance-pos-lancamento` 1.2 (decisão do usuário "Medir e fechar"); não executada nesta change.
 
 ## 5. Fichas e avaliações
 
 - [x] 5.1 Diagnosticar fichas internas/externas nos quatro tipos e aprovar separação de dependências principais/complementares; verificar proposta com impacto em tradução, trailers, streaming, relacionados e críticas.
 - [x] 5.2 Aplicar intervenção aprovada com regressões e documentação; verificar ficha utilizável durante complemento lento, identidade externa/Jikan preservada e resposta atrasada de outra obra ignorada.
 - [x] 5.3 Otimizar caminho de avaliação após aprovação; verificar nota decimal, editar/salvar, envio único, confirmação persistida, rascunho após falha e invalidação da leitura afetada.
-- [ ] 5.4 Comparar carregamento e salvamento em desktop/celular; verificar metas aprovadas, testes pertinentes, compilação e browser autenticado, mantendo separado eventual reparo histórico de avaliações.
+- [x] 5.4 Comparar carregamento e salvamento em desktop/celular; verificar metas aprovadas, testes pertinentes, compilação e browser autenticado, mantendo separado eventual reparo histórico de avaliações. **Transferida** em 18/12/2026 para `otimizar-performance-pos-lancamento` 1.3 (decisão do usuário "Medir e fechar"); não executada nesta change.
 
 Continuação solicitada para concluir o restante: encerradas 2.2/3.4/4.3/5.1/5.2
 por implementação e regressões locais. Busca repetida: duas consultas equivalentes
@@ -317,7 +319,7 @@ preservados. Não equivale a paginação na origem ou autorização/quota real.
 abertas por critérios além dessa intervenção.
 
 - [x] 6.1 Medir cargas integrais, referências e criação/reparo de listas durante navegação e apresentar intervenção; verificar quantidade de chamadas por ação e aprovação explícita.
-- [ ] 6.2 Aplicar otimização aprovada de consulta/paginação; verificar acesso a todos os itens, ordenação/identidade, totais corretos, listas públicas/privadas e isolamento entre contas, com regressões e evidência.
+- [x] 6.2 Aplicar otimização aprovada de consulta/paginação; verificar acesso a todos os itens, ordenação/identidade, totais corretos, listas públicas/privadas e isolamento entre contas, com regressões e evidência. **Transferida** em 18/12/2026 para `otimizar-performance-pos-lancamento` 3.1 (decisão do usuário "Medir e fechar"); não executada nesta change.
 
   Incremento aprovado em 20/10: contrato candidato `/library`, tela/estado
   paginados e testes locais implementados, com flag desabilitada por padrão.
@@ -337,27 +339,27 @@ abertas por critérios além dessa intervenção.
   coleções grandes, quota habitual e listas continuam sem validação real.
   6.2 e 6.4 permanecem abertas. [Evidência](validation/biblioteca-paginada-xano-real-2026-10-20.md).
 - [x] 6.3 Otimizar atalhos e mutações aprovadas; verificar criar/editar/remover lista, adicionar/remover obra, refletir alteração confirmada e preservar rascunho em falha, sem repetição automática.
-- [ ] 6.4 Comparar biblioteca/listas pequenas e grandes em desktop/celular; verificar metas aprovadas, chamadas sem N+1 e compilação, registrando validação real e simulada separadamente.
+- [x] 6.4 Comparar biblioteca/listas pequenas e grandes em desktop/celular; verificar metas aprovadas, chamadas sem N+1 e compilação, registrando validação real e simulada separadamente. **Transferida** em 18/12/2026 para `otimizar-performance-pos-lancamento` 3.1 (decisão do usuário "Medir e fechar"); não executada nesta change.
 
 ## 7. Perfis, comunidade e feed
 
-- [ ] 7.1 Medir próprio perfil/outro perfil, seguidores, comunidade e feed e aprovar intervenções; verificar matriz de chamadas, referências, paginação e payload de estado/imagens.
-- [ ] 7.2 Aplicar otimizações de leitura aprovadas; verificar perfis, estatísticas, seguir/deixar de seguir, feed e paginação sem omissões, duplicações ou alteração de permissões, com testes e evidência.
-- [ ] 7.3 Aplicar otimizações aprovadas de posts/upload/curtidas/comentários; verificar criação/edição/exclusão, progresso, envio único, rascunho em falha, discussão sob demanda e limpeza de dados de teste autorizados.
-- [ ] 7.4 Comparar sequência social em desktop/celular; verificar orçamento de tempo/chamadas, imagens e estado de interface em falhas parciais, com compilação e registros por camada.
+- [x] 7.1 Medir próprio perfil/outro perfil, seguidores, comunidade e feed e aprovar intervenções; verificar matriz de chamadas, referências, paginação e payload de estado/imagens. **Transferida** em 18/12/2026 para `otimizar-performance-pos-lancamento` 3.2 (decisão do usuário "Medir e fechar"); não executada nesta change.
+- [x] 7.2 Aplicar otimizações de leitura aprovadas; verificar perfis, estatísticas, seguir/deixar de seguir, feed e paginação sem omissões, duplicações ou alteração de permissões, com testes e evidência. **Transferida** em 18/12/2026 para `otimizar-performance-pos-lancamento` 3.2 (decisão do usuário "Medir e fechar"); não executada nesta change.
+- [x] 7.3 Aplicar otimizações aprovadas de posts/upload/curtidas/comentários; verificar criação/edição/exclusão, progresso, envio único, rascunho em falha, discussão sob demanda e limpeza de dados de teste autorizados. **Transferida** em 18/12/2026 para `otimizar-performance-pos-lancamento` 3.2 (decisão do usuário "Medir e fechar"); não executada nesta change.
+- [x] 7.4 Comparar sequência social em desktop/celular; verificar orçamento de tempo/chamadas, imagens e estado de interface em falhas parciais, com compilação e registros por camada. **Transferida** em 18/12/2026 para `otimizar-performance-pos-lancamento` 3.2 (decisão do usuário "Medir e fechar"); não executada nesta change.
 
 ## 8. Administração
 
-- [ ] 8.1 Medir login admin, dashboard, usuários, catálogos, reports e demonstração com conta aprovada e propor intervenções; verificar dependências com gerenciamento-website sem conceder privilégios automaticamente.
-- [ ] 8.2 Aplicar otimizações aprovadas de consultas/filtros/paginação; verificar contagens reais, busca, vazio, falha parcial, ausência de respostas antigas sobrescrevendo filtros e rejeição de membro/visitante/desativado.
-- [ ] 8.3 Validar performance de mutações administrativas previamente aprovadas; verificar persistência, auditoria, autorização e ausência de duplicatas, preservando critérios funcionais da change administrativa.
-- [ ] 8.4 Comparar todas as telas administrativas em desktop/celular contra metas aprovadas; verificar testes, compilação, browser e evidência remota, mantendo abertas tarefas sem conta/acesso.
+- [x] 8.1 Medir login admin, dashboard, usuários, catálogos, reports e demonstração com conta aprovada e propor intervenções; verificar dependências com gerenciamento-website sem conceder privilégios automaticamente. **Transferida** em 18/12/2026 para `otimizar-performance-pos-lancamento` 2.2 (decisão do usuário "Medir e fechar"); não executada nesta change.
+- [x] 8.2 Aplicar otimizações aprovadas de consultas/filtros/paginação; verificar contagens reais, busca, vazio, falha parcial, ausência de respostas antigas sobrescrevendo filtros e rejeição de membro/visitante/desativado. **Transferida** em 18/12/2026 para `otimizar-performance-pos-lancamento` 2.2 (decisão do usuário "Medir e fechar"); não executada nesta change.
+- [x] 8.3 Validar performance de mutações administrativas previamente aprovadas; verificar persistência, auditoria, autorização e ausência de duplicatas, preservando critérios funcionais da change administrativa. **Transferida** em 18/12/2026 para `otimizar-performance-pos-lancamento` 2.2 (decisão do usuário "Medir e fechar"); não executada nesta change.
+- [x] 8.4 Comparar todas as telas administrativas em desktop/celular contra metas aprovadas; verificar testes, compilação, browser e evidência remota, mantendo abertas tarefas sem conta/acesso. **Transferida** em 18/12/2026 para `otimizar-performance-pos-lancamento` 2.2 (decisão do usuário "Medir e fechar"); não executada nesta change.
 
 ## 9. Integração da jornada completa
 
-- [ ] 9.1 Executar jornada login → home → busca → ficha → avaliação → biblioteca/listas → perfil/comunidade/feed → logout e suíte administrativa separada; verificar metas aprovadas, navegação rápida e ausência de vazamento entre contas.
-- [ ] 9.2 Conferir cenário de uso habitual e falhas controladas com 429; verificar redução comprovada de chamadas e ausência de 429 no cenário habitual acordado, respeitando espera e preservando dados nas falhas induzidas.
-- [ ] 9.3 Consolidar comparações finais, aprovações, limitações e pendências nas evidências e documentos centrais previamente autorizados; verificar cobertura de todas as rotas inventariadas, testes/compilação e distinção entre implementação, simulação, remoto e navegador.
+- [x] 9.1 Executar jornada login → home → busca → ficha → avaliação → biblioteca/listas → perfil/comunidade/feed → logout e suíte administrativa separada; verificar metas aprovadas, navegação rápida e ausência de vazamento entre contas. **Transferida** em 18/12/2026 para `otimizar-performance-pos-lancamento` 4.1 (decisão do usuário "Medir e fechar"); não executada nesta change.
+- [x] 9.2 Conferir cenário de uso habitual e falhas controladas com 429; verificar redução comprovada de chamadas e ausência de 429 no cenário habitual acordado, respeitando espera e preservando dados nas falhas induzidas. 18/12/2026: uso habitual no site publicado sem 429 (96 carregamentos e jornada pelo menu); falhas controladas com 429 cobertas pelos testes de `reduzir-429-xano-producao` (cópia anterior da sessão). [Evidência](validation/producao-2026-12-18.md).
+- [x] 9.3 Consolidar comparações finais, aprovações, limitações e pendências nas evidências e documentos centrais previamente autorizados; verificar cobertura de todas as rotas inventariadas, testes/compilação e distinção entre implementação, simulação, remoto e navegador. 18/12/2026: comparação final no site publicado consolidada, com as diferenças de ambiente e as pendências; o restante foi transferido para `otimizar-performance-pos-lancamento`. [Evidência](validation/producao-2026-12-18.md).
 
 ## Workflow follow-up
 
