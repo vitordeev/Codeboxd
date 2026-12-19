@@ -38,3 +38,18 @@ Antes da correção, títulos exatos ganhavam 3 pontos e "Avengers: Doomsday" ga
 | Naruto | Naruto (2002), anime | Naruto: Shippuuden | Naruto (2002), série |
 | Homem Aranha | Homem-Aranha (2002) | Homem-Aranha: Um Novo Dia | Sem Volta Para Casa |
 | Harry Potter | livros da série | — | — |
+
+## Validação no site publicado depois do merge (#68) e da correção das variáveis no Render
+
+O usuário recopiou as três variáveis do Cloudinary no Render. Conta de teste A (1440 px), exceto onde indicado.
+
+- **Perfil:** o botão "Preparar" não existe mais.
+  - Escolher a foto e o banner mostrou "Selecionada" e "Banner selecionado". Ao salvar: dois `POST /_upload` com 200 e a mensagem "Perfil atualizado".
+  - Depois de recarregar, o perfil mostra as duas imagens no Cloudinary (`codeboxd/avatars/u62/…` e `codeboxd/banners/u62/…`).
+- **Feed:** a publicação com imagem foi criada sem erro.
+  - Depois de recarregar, o post continua com a imagem do Cloudinary. Foi apagado em seguida, como limpeza.
+- **Mensagens pela tela:**
+  - A, que não segue C, clicou em "Mensagem" no perfil de C e enviou sem erro.
+  - C entrou depois, a 390 px, e leu a mensagem.
+- **Busca "Doomsday":** "Vingadores: Doutor Destino" (*Avengers: Doomsday*) aparece antes de "Juízo Final".
+- **Listas:** criar lista, buscar "Duna", adicionar a obra e excluir a lista funcionaram. A lista foi excluída como limpeza.
