@@ -17,3 +17,4 @@
 ## 4. Limite de requisições
 
 - [ ] 4.1 Avaliar o limite de requisições do plano do Xano (429 frequentes em testes seguidos) e o impacto no uso real. 18/12: limite medido (10 pedidos por 20 s, `Retry-After: 20`); limitador e cache em `reduzir-429-xano-producao`. Falta decidir se o plano do Xano será trocado quando houver mais usuários.
+- [ ] 4.2 Limitador do Xano: folga na janela (o Xano recusou pedidos feitos 20 s depois; testar 22 s) e remover as leituras repetidas (`/auth/me`, `/profiles/{id}`, `/profiles`) na recarga completa logo após o login. Ver `reduzir-429-xano-producao/validation/producao-2026-12-18.md`.

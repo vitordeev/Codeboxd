@@ -1,0 +1,1186 @@
+[
+ {
+  "jornada": "home-anonima",
+  "viewport": "desktop",
+  "cache": "vazio",
+  "ms": 4922,
+  "pronto": true,
+  "aviso": false,
+  "requests": {
+   "app": 51,
+   "outros": 1,
+   "tmdb": 24
+  }
+ },
+ {
+  "jornada": "home-anonima",
+  "viewport": "desktop",
+  "cache": "vazio",
+  "ms": 4672,
+  "pronto": true,
+  "aviso": false,
+  "requests": {
+   "app": 51,
+   "outros": 1,
+   "tmdb": 24
+  }
+ },
+ {
+  "jornada": "home-anonima",
+  "viewport": "desktop",
+  "cache": "vazio",
+  "ms": 4568,
+  "pronto": true,
+  "aviso": false,
+  "requests": {
+   "app": 51,
+   "outros": 1,
+   "tmdb": 24
+  }
+ },
+ {
+  "jornada": "home-anonima",
+  "viewport": "desktop",
+  "cache": "aquecido",
+  "ms": 3215,
+  "pronto": true,
+  "aviso": false,
+  "requests": {
+   "app": 51,
+   "outros": 1,
+   "tmdb": 24
+  }
+ },
+ {
+  "jornada": "home-anonima",
+  "viewport": "desktop",
+  "cache": "aquecido",
+  "ms": 3600,
+  "pronto": true,
+  "aviso": false,
+  "requests": {
+   "app": 51,
+   "outros": 1,
+   "tmdb": 24
+  }
+ },
+ {
+  "jornada": "home-anonima",
+  "viewport": "desktop",
+  "cache": "aquecido",
+  "ms": 2958,
+  "pronto": true,
+  "aviso": false,
+  "requests": {
+   "app": 51,
+   "outros": 1,
+   "tmdb": 24
+  }
+ },
+ {
+  "jornada": "home",
+  "viewport": "desktop",
+  "cache": "vazio",
+  "ms": 2725,
+  "pronto": true,
+  "aviso": false,
+  "requests": {
+   "app": 51,
+   "outros": 1
+  }
+ },
+ {
+  "jornada": "home",
+  "viewport": "desktop",
+  "cache": "vazio",
+  "ms": 3494,
+  "pronto": true,
+  "aviso": false,
+  "requests": {
+   "app": 51,
+   "outros": 1,
+   "tmdb": 24
+  }
+ },
+ {
+  "jornada": "home",
+  "viewport": "desktop",
+  "cache": "vazio",
+  "ms": 4005,
+  "pronto": true,
+  "aviso": false,
+  "requests": {
+   "app": 51,
+   "outros": 1,
+   "tmdb": 24
+  }
+ },
+ {
+  "jornada": "home",
+  "viewport": "desktop",
+  "cache": "aquecido",
+  "ms": 4249,
+  "pronto": true,
+  "aviso": false,
+  "requests": {
+   "app": 51,
+   "outros": 1,
+   "tmdb": 24
+  }
+ },
+ {
+  "jornada": "home",
+  "viewport": "desktop",
+  "cache": "aquecido",
+  "ms": 7021,
+  "pronto": true,
+  "aviso": false,
+  "requests": {
+   "app": 51,
+   "outros": 1,
+   "tmdb": 24
+  }
+ },
+ {
+  "jornada": "home",
+  "viewport": "desktop",
+  "cache": "aquecido",
+  "ms": 3845,
+  "pronto": true,
+  "aviso": false,
+  "requests": {
+   "app": 51,
+   "outros": 1,
+   "tmdb": 24
+  }
+ },
+ {
+  "jornada": "ficha-obra",
+  "viewport": "desktop",
+  "cache": "vazio",
+  "ms": 4157,
+  "pronto": true,
+  "aviso": false,
+  "requests": {
+   "app": 45,
+   "outros": 1
+  }
+ },
+ {
+  "jornada": "ficha-obra",
+  "viewport": "desktop",
+  "cache": "vazio",
+  "ms": 891,
+  "pronto": true,
+  "aviso": false,
+  "requests": {
+   "app": 44,
+   "outros": 1
+  }
+ },
+ {
+  "jornada": "ficha-obra",
+  "viewport": "desktop",
+  "cache": "vazio",
+  "ms": 915,
+  "pronto": true,
+  "aviso": false,
+  "requests": {
+   "app": 45,
+   "outros": 1
+  }
+ },
+ {
+  "jornada": "ficha-obra",
+  "viewport": "desktop",
+  "cache": "aquecido",
+  "ms": 7641,
+  "pronto": true,
+  "aviso": false,
+  "requests": {
+   "app": 45,
+   "cloudinary": 2,
+   "outros": 1
+  }
+ },
+ {
+  "jornada": "ficha-obra",
+  "viewport": "desktop",
+  "cache": "aquecido",
+  "ms": 1643,
+  "pronto": true,
+  "aviso": false,
+  "requests": {
+   "app": 45,
+   "outros": 1
+  }
+ },
+ {
+  "jornada": "ficha-obra",
+  "viewport": "desktop",
+  "cache": "aquecido",
+  "ms": 1154,
+  "pronto": true,
+  "aviso": false,
+  "requests": {
+   "app": 45,
+   "cloudinary": 1,
+   "outros": 1
+  }
+ },
+ {
+  "jornada": "feed",
+  "viewport": "desktop",
+  "cache": "vazio",
+  "ms": 911,
+  "pronto": true,
+  "aviso": false,
+  "requests": {
+   "app": 42,
+   "outros": 1
+  }
+ },
+ {
+  "jornada": "feed",
+  "viewport": "desktop",
+  "cache": "vazio",
+  "ms": 334,
+  "pronto": true,
+  "aviso": false,
+  "requests": {
+   "app": 42,
+   "outros": 1
+  }
+ },
+ {
+  "jornada": "feed",
+  "viewport": "desktop",
+  "cache": "vazio",
+  "ms": 607,
+  "pronto": true,
+  "aviso": false,
+  "requests": {
+   "app": 41,
+   "outros": 1
+  }
+ },
+ {
+  "jornada": "feed",
+  "viewport": "desktop",
+  "cache": "aquecido",
+  "ms": 280,
+  "pronto": true,
+  "aviso": false,
+  "requests": {
+   "app": 47,
+   "outros": 2
+  }
+ },
+ {
+  "jornada": "feed",
+  "viewport": "desktop",
+  "cache": "aquecido",
+  "ms": 344,
+  "pronto": true,
+  "aviso": false,
+  "requests": {
+   "app": 42,
+   "outros": 1
+  }
+ },
+ {
+  "jornada": "feed",
+  "viewport": "desktop",
+  "cache": "aquecido",
+  "ms": 859,
+  "pronto": true,
+  "aviso": false,
+  "requests": {
+   "app": 47,
+   "outros": 2
+  }
+ },
+ {
+  "jornada": "biblioteca",
+  "viewport": "desktop",
+  "cache": "vazio",
+  "ms": 666,
+  "pronto": true,
+  "aviso": false,
+  "requests": {
+   "app": 40,
+   "outros": 1
+  }
+ },
+ {
+  "jornada": "biblioteca",
+  "viewport": "desktop",
+  "cache": "vazio",
+  "ms": 160,
+  "pronto": true,
+  "aviso": false,
+  "requests": {
+   "app": 39,
+   "outros": 1
+  }
+ },
+ {
+  "jornada": "biblioteca",
+  "viewport": "desktop",
+  "cache": "vazio",
+  "ms": 689,
+  "pronto": true,
+  "aviso": false,
+  "requests": {
+   "app": 39,
+   "outros": 1
+  }
+ },
+ {
+  "jornada": "biblioteca",
+  "viewport": "desktop",
+  "cache": "aquecido",
+  "ms": 879,
+  "pronto": true,
+  "aviso": false,
+  "requests": {
+   "app": 51,
+   "outros": 1
+  }
+ },
+ {
+  "jornada": "biblioteca",
+  "viewport": "desktop",
+  "cache": "aquecido",
+  "ms": 239,
+  "pronto": true,
+  "aviso": false,
+  "requests": {
+   "app": 39,
+   "outros": 1
+  }
+ },
+ {
+  "jornada": "biblioteca",
+  "viewport": "desktop",
+  "cache": "aquecido",
+  "ms": 452,
+  "pronto": true,
+  "aviso": false,
+  "requests": {
+   "app": 46,
+   "outros": 1
+  }
+ },
+ {
+  "jornada": "listas",
+  "viewport": "desktop",
+  "cache": "vazio",
+  "ms": 679,
+  "pronto": true,
+  "aviso": false,
+  "requests": {
+   "app": 39,
+   "outros": 1
+  }
+ },
+ {
+  "jornada": "listas",
+  "viewport": "desktop",
+  "cache": "vazio",
+  "ms": 573,
+  "pronto": true,
+  "aviso": false,
+  "requests": {
+   "app": 39,
+   "outros": 1
+  }
+ },
+ {
+  "jornada": "listas",
+  "viewport": "desktop",
+  "cache": "vazio",
+  "ms": 424,
+  "pronto": true,
+  "aviso": false,
+  "requests": {
+   "app": 39,
+   "outros": 1
+  }
+ },
+ {
+  "jornada": "listas",
+  "viewport": "desktop",
+  "cache": "aquecido",
+  "ms": 3987,
+  "pronto": true,
+  "aviso": false,
+  "requests": {
+   "app": 49,
+   "outros": 1
+  }
+ },
+ {
+  "jornada": "listas",
+  "viewport": "desktop",
+  "cache": "aquecido",
+  "ms": 279,
+  "pronto": true,
+  "aviso": false,
+  "requests": {
+   "app": 39,
+   "outros": 1
+  }
+ },
+ {
+  "jornada": "listas",
+  "viewport": "desktop",
+  "cache": "aquecido",
+  "ms": 469,
+  "pronto": true,
+  "aviso": false,
+  "requests": {
+   "app": 51,
+   "outros": 1
+  }
+ },
+ {
+  "jornada": "perfil",
+  "viewport": "desktop",
+  "cache": "vazio",
+  "ms": 565,
+  "pronto": true,
+  "aviso": false,
+  "requests": {
+   "app": 40,
+   "outros": 1
+  }
+ },
+ {
+  "jornada": "perfil",
+  "viewport": "desktop",
+  "cache": "vazio",
+  "ms": 252,
+  "pronto": true,
+  "aviso": false,
+  "requests": {
+   "app": 40,
+   "outros": 1
+  }
+ },
+ {
+  "jornada": "perfil",
+  "viewport": "desktop",
+  "cache": "vazio",
+  "ms": 283,
+  "pronto": true,
+  "aviso": false,
+  "requests": {
+   "app": 40,
+   "outros": 1
+  }
+ },
+ {
+  "jornada": "perfil",
+  "viewport": "desktop",
+  "cache": "aquecido",
+  "ms": 483,
+  "pronto": true,
+  "aviso": false,
+  "requests": {
+   "app": 52,
+   "outros": 1
+  }
+ },
+ {
+  "jornada": "perfil",
+  "viewport": "desktop",
+  "cache": "aquecido",
+  "ms": 267,
+  "pronto": true,
+  "aviso": false,
+  "requests": {
+   "app": 40,
+   "outros": 1
+  }
+ },
+ {
+  "jornada": "perfil",
+  "viewport": "desktop",
+  "cache": "aquecido",
+  "ms": 456,
+  "pronto": true,
+  "aviso": false,
+  "requests": {
+   "app": 45,
+   "outros": 1
+  }
+ },
+ {
+  "jornada": "comunidade",
+  "viewport": "desktop",
+  "cache": "vazio",
+  "ms": 609,
+  "pronto": true,
+  "aviso": false,
+  "requests": {
+   "app": 39,
+   "outros": 1
+  }
+ },
+ {
+  "jornada": "comunidade",
+  "viewport": "desktop",
+  "cache": "vazio",
+  "ms": 192,
+  "pronto": true,
+  "aviso": false,
+  "requests": {
+   "app": 39,
+   "outros": 1
+  }
+ },
+ {
+  "jornada": "comunidade",
+  "viewport": "desktop",
+  "cache": "vazio",
+  "ms": 162,
+  "pronto": true,
+  "aviso": false,
+  "requests": {
+   "app": 39,
+   "outros": 1
+  }
+ },
+ {
+  "jornada": "comunidade",
+  "viewport": "desktop",
+  "cache": "aquecido",
+  "ms": 671,
+  "pronto": true,
+  "aviso": false,
+  "requests": {
+   "app": 46,
+   "cloudinary": 1,
+   "outros": 4
+  }
+ },
+ {
+  "jornada": "comunidade",
+  "viewport": "desktop",
+  "cache": "aquecido",
+  "ms": 199,
+  "pronto": true,
+  "aviso": false,
+  "requests": {
+   "app": 39,
+   "cloudinary": 1,
+   "outros": 4
+  }
+ },
+ {
+  "jornada": "comunidade",
+  "viewport": "desktop",
+  "cache": "aquecido",
+  "ms": 206,
+  "pronto": true,
+  "aviso": false,
+  "requests": {
+   "app": 45,
+   "cloudinary": 1,
+   "outros": 4
+  }
+ },
+ {
+  "jornada": "home-anonima",
+  "viewport": "celular",
+  "cache": "vazio",
+  "ms": 30214,
+  "pronto": true,
+  "aviso": false,
+  "requests": {
+   "app": 51,
+   "outros": 1
+  }
+ },
+ {
+  "jornada": "home-anonima",
+  "viewport": "celular",
+  "cache": "vazio",
+  "ms": 2939,
+  "pronto": true,
+  "aviso": false,
+  "requests": {
+   "app": 50,
+   "outros": 1,
+   "tmdb": 16
+  }
+ },
+ {
+  "jornada": "home-anonima",
+  "viewport": "celular",
+  "cache": "vazio",
+  "ms": 2338,
+  "pronto": true,
+  "aviso": false,
+  "requests": {
+   "app": 51,
+   "outros": 1,
+   "tmdb": 16
+  }
+ },
+ {
+  "jornada": "home-anonima",
+  "viewport": "celular",
+  "cache": "aquecido",
+  "ms": 11416,
+  "pronto": true,
+  "aviso": false,
+  "requests": {
+   "app": 51,
+   "outros": 1,
+   "tmdb": 16
+  }
+ },
+ {
+  "jornada": "home-anonima",
+  "viewport": "celular",
+  "cache": "aquecido",
+  "ms": 2261,
+  "pronto": true,
+  "aviso": false,
+  "requests": {
+   "app": 50,
+   "outros": 1,
+   "tmdb": 16
+  }
+ },
+ {
+  "jornada": "home-anonima",
+  "viewport": "celular",
+  "cache": "aquecido",
+  "ms": 2163,
+  "pronto": true,
+  "aviso": false,
+  "requests": {
+   "app": 50,
+   "outros": 1,
+   "tmdb": 16
+  }
+ },
+ {
+  "jornada": "home",
+  "viewport": "celular",
+  "cache": "vazio",
+  "ms": 2586,
+  "pronto": true,
+  "aviso": false,
+  "requests": {
+   "app": 50,
+   "outros": 1,
+   "tmdb": 16
+  }
+ },
+ {
+  "jornada": "home",
+  "viewport": "celular",
+  "cache": "vazio",
+  "ms": 2432,
+  "pronto": true,
+  "aviso": false,
+  "requests": {
+   "app": 51,
+   "outros": 1,
+   "tmdb": 16
+  }
+ },
+ {
+  "jornada": "home",
+  "viewport": "celular",
+  "cache": "vazio",
+  "ms": 2656,
+  "pronto": true,
+  "aviso": false,
+  "requests": {
+   "app": 51,
+   "outros": 1,
+   "tmdb": 16
+  }
+ },
+ {
+  "jornada": "home",
+  "viewport": "celular",
+  "cache": "aquecido",
+  "ms": 2846,
+  "pronto": true,
+  "aviso": false,
+  "requests": {
+   "app": 51,
+   "outros": 1,
+   "tmdb": 16
+  }
+ },
+ {
+  "jornada": "home",
+  "viewport": "celular",
+  "cache": "aquecido",
+  "ms": 2444,
+  "pronto": true,
+  "aviso": false,
+  "requests": {
+   "app": 51,
+   "outros": 1,
+   "tmdb": 16
+  }
+ },
+ {
+  "jornada": "home",
+  "viewport": "celular",
+  "cache": "aquecido",
+  "ms": 2267,
+  "pronto": true,
+  "aviso": false,
+  "requests": {
+   "app": 51,
+   "outros": 1,
+   "tmdb": 16
+  }
+ },
+ {
+  "jornada": "ficha-obra",
+  "viewport": "celular",
+  "cache": "vazio",
+  "ms": 1038,
+  "pronto": true,
+  "aviso": false,
+  "requests": {
+   "app": 45,
+   "outros": 1
+  }
+ },
+ {
+  "jornada": "ficha-obra",
+  "viewport": "celular",
+  "cache": "vazio",
+  "ms": 596,
+  "pronto": true,
+  "aviso": false,
+  "requests": {
+   "app": 45,
+   "outros": 1
+  }
+ },
+ {
+  "jornada": "ficha-obra",
+  "viewport": "celular",
+  "cache": "vazio",
+  "ms": 332,
+  "pronto": true,
+  "aviso": false,
+  "requests": {
+   "app": 45,
+   "outros": 1
+  }
+ },
+ {
+  "jornada": "ficha-obra",
+  "viewport": "celular",
+  "cache": "aquecido",
+  "ms": 449,
+  "pronto": true,
+  "aviso": false,
+  "requests": {
+   "app": 45,
+   "cloudinary": 1,
+   "outros": 1
+  }
+ },
+ {
+  "jornada": "ficha-obra",
+  "viewport": "celular",
+  "cache": "aquecido",
+  "ms": 369,
+  "pronto": true,
+  "aviso": false,
+  "requests": {
+   "app": 44,
+   "cloudinary": 1,
+   "outros": 1
+  }
+ },
+ {
+  "jornada": "ficha-obra",
+  "viewport": "celular",
+  "cache": "aquecido",
+  "ms": 370,
+  "pronto": true,
+  "aviso": false,
+  "requests": {
+   "app": 45,
+   "cloudinary": 1,
+   "outros": 1
+  }
+ },
+ {
+  "jornada": "feed",
+  "viewport": "celular",
+  "cache": "vazio",
+  "ms": 591,
+  "pronto": true,
+  "aviso": false,
+  "requests": {
+   "app": 42,
+   "outros": 1
+  }
+ },
+ {
+  "jornada": "feed",
+  "viewport": "celular",
+  "cache": "vazio",
+  "ms": 146,
+  "pronto": true,
+  "aviso": false,
+  "requests": {
+   "app": 41,
+   "outros": 1
+  }
+ },
+ {
+  "jornada": "feed",
+  "viewport": "celular",
+  "cache": "vazio",
+  "ms": 107,
+  "pronto": true,
+  "aviso": false,
+  "requests": {
+   "app": 41,
+   "outros": 1
+  }
+ },
+ {
+  "jornada": "feed",
+  "viewport": "celular",
+  "cache": "aquecido",
+  "ms": 259,
+  "pronto": true,
+  "aviso": false,
+  "requests": {
+   "app": 52,
+   "outros": 2
+  }
+ },
+ {
+  "jornada": "feed",
+  "viewport": "celular",
+  "cache": "aquecido",
+  "ms": 174,
+  "pronto": true,
+  "aviso": false,
+  "requests": {
+   "app": 41,
+   "outros": 2
+  }
+ },
+ {
+  "jornada": "feed",
+  "viewport": "celular",
+  "cache": "aquecido",
+  "ms": 178,
+  "pronto": true,
+  "aviso": false,
+  "requests": {
+   "app": 48,
+   "outros": 2
+  }
+ },
+ {
+  "jornada": "biblioteca",
+  "viewport": "celular",
+  "cache": "vazio",
+  "ms": 458,
+  "pronto": true,
+  "aviso": false,
+  "requests": {
+   "app": 39,
+   "outros": 1
+  }
+ },
+ {
+  "jornada": "biblioteca",
+  "viewport": "celular",
+  "cache": "vazio",
+  "ms": 127,
+  "pronto": true,
+  "aviso": false,
+  "requests": {
+   "app": 39,
+   "outros": 1
+  }
+ },
+ {
+  "jornada": "biblioteca",
+  "viewport": "celular",
+  "cache": "vazio",
+  "ms": 256,
+  "pronto": true,
+  "aviso": false,
+  "requests": {
+   "app": 40,
+   "outros": 1
+  }
+ },
+ {
+  "jornada": "biblioteca",
+  "viewport": "celular",
+  "cache": "aquecido",
+  "ms": 202,
+  "pronto": true,
+  "aviso": false,
+  "requests": {
+   "app": 40,
+   "outros": 1
+  }
+ },
+ {
+  "jornada": "biblioteca",
+  "viewport": "celular",
+  "cache": "aquecido",
+  "ms": 209,
+  "pronto": true,
+  "aviso": false,
+  "requests": {
+   "app": 44,
+   "outros": 1
+  }
+ },
+ {
+  "jornada": "biblioteca",
+  "viewport": "celular",
+  "cache": "aquecido",
+  "ms": 170,
+  "pronto": true,
+  "aviso": false,
+  "requests": {
+   "app": 39,
+   "outros": 1
+  }
+ },
+ {
+  "jornada": "listas",
+  "viewport": "celular",
+  "cache": "vazio",
+  "ms": 453,
+  "pronto": true,
+  "aviso": false,
+  "requests": {
+   "app": 39,
+   "outros": 1
+  }
+ },
+ {
+  "jornada": "listas",
+  "viewport": "celular",
+  "cache": "vazio",
+  "ms": 174,
+  "pronto": true,
+  "aviso": false,
+  "requests": {
+   "app": 39,
+   "outros": 1
+  }
+ },
+ {
+  "jornada": "listas",
+  "viewport": "celular",
+  "cache": "vazio",
+  "ms": 107,
+  "pronto": true,
+  "aviso": false,
+  "requests": {
+   "app": 39,
+   "outros": 1
+  }
+ },
+ {
+  "jornada": "listas",
+  "viewport": "celular",
+  "cache": "aquecido",
+  "ms": 187,
+  "pronto": true,
+  "aviso": false,
+  "requests": {
+   "app": 44,
+   "outros": 1
+  }
+ },
+ {
+  "jornada": "listas",
+  "viewport": "celular",
+  "cache": "aquecido",
+  "ms": 579,
+  "pronto": true,
+  "aviso": false,
+  "requests": {
+   "app": 51,
+   "outros": 1
+  }
+ },
+ {
+  "jornada": "listas",
+  "viewport": "celular",
+  "cache": "aquecido",
+  "ms": 245,
+  "pronto": true,
+  "aviso": false,
+  "requests": {
+   "app": 40,
+   "outros": 1
+  }
+ },
+ {
+  "jornada": "perfil",
+  "viewport": "celular",
+  "cache": "vazio",
+  "ms": 791,
+  "pronto": true,
+  "aviso": false,
+  "requests": {
+   "app": 41,
+   "outros": 1
+  }
+ },
+ {
+  "jornada": "perfil",
+  "viewport": "celular",
+  "cache": "vazio",
+  "ms": 304,
+  "pronto": true,
+  "aviso": false,
+  "requests": {
+   "app": 41,
+   "outros": 1
+  }
+ },
+ {
+  "jornada": "perfil",
+  "viewport": "celular",
+  "cache": "vazio",
+  "ms": 111,
+  "pronto": true,
+  "aviso": false,
+  "requests": {
+   "app": 40,
+   "outros": 1
+  }
+ },
+ {
+  "jornada": "perfil",
+  "viewport": "celular",
+  "cache": "aquecido",
+  "ms": 322,
+  "pronto": true,
+  "aviso": false,
+  "requests": {
+   "app": 48,
+   "outros": 1
+  }
+ },
+ {
+  "jornada": "perfil",
+  "viewport": "celular",
+  "cache": "aquecido",
+  "ms": 253,
+  "pronto": true,
+  "aviso": false,
+  "requests": {
+   "app": 41,
+   "outros": 1
+  }
+ },
+ {
+  "jornada": "perfil",
+  "viewport": "celular",
+  "cache": "aquecido",
+  "ms": 294,
+  "pronto": true,
+  "aviso": false,
+  "requests": {
+   "app": 41,
+   "outros": 1
+  }
+ },
+ {
+  "jornada": "comunidade",
+  "viewport": "celular",
+  "cache": "vazio",
+  "ms": 623,
+  "pronto": true,
+  "aviso": false,
+  "requests": {
+   "app": 39,
+   "outros": 1
+  }
+ },
+ {
+  "jornada": "comunidade",
+  "viewport": "celular",
+  "cache": "vazio",
+  "ms": 107,
+  "pronto": true,
+  "aviso": false,
+  "requests": {
+   "app": 39,
+   "outros": 1
+  }
+ },
+ {
+  "jornada": "comunidade",
+  "viewport": "celular",
+  "cache": "vazio",
+  "ms": 395,
+  "pronto": true,
+  "aviso": false,
+  "requests": {
+   "app": 39,
+   "outros": 1
+  }
+ },
+ {
+  "jornada": "comunidade",
+  "viewport": "celular",
+  "cache": "aquecido",
+  "ms": 935,
+  "pronto": true,
+  "aviso": false,
+  "requests": {
+   "app": 46,
+   "cloudinary": 1,
+   "outros": 4
+  }
+ },
+ {
+  "jornada": "comunidade",
+  "viewport": "celular",
+  "cache": "aquecido",
+  "ms": 193,
+  "pronto": true,
+  "aviso": false,
+  "requests": {
+   "app": 39,
+   "cloudinary": 1,
+   "outros": 4
+  }
+ },
+ {
+  "jornada": "comunidade",
+  "viewport": "celular",
+  "cache": "aquecido",
+  "ms": 928,
+  "pronto": true,
+  "aviso": false,
+  "requests": {
+   "app": 39,
+   "outros": 3
+  }
+ }
+]
