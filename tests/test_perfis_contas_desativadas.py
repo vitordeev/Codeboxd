@@ -25,7 +25,7 @@ class ProfilesRouteContractTests(unittest.TestCase):
         self.single = (API / 'profiles_user_id_GET.xs').read_text(encoding='utf-8')
 
     def test_listing_queries_disabled_users_and_returns_only_visible(self):
-        self.assertIn('$db.user.account_status == "disabled"', self.listing)
+        self.assertIn('$db.user.account_status != "disabled"', self.listing)  # ocultar-perfis-orfaos
         self.assertIn('var.update $result { value = $visible_rows }', self.listing)
         self.assertIn('items: $visible_items, total: $visible_total', self.listing)
         self.assertNotIn('value = $rows }', self.listing)
@@ -42,14 +42,15 @@ class ProfilesRouteContractTests(unittest.TestCase):
             self.skipTest('node indisponível')
         ls = lambdas(self.listing)
         ids, rows, visible, total = ls[0], ls[1], ls[4], ls[5]
-        disabled = run_js(ids, {'disabled_rows': [{'id': 7}, {'id': 43}, {'id': 'x'}]})
-        self.assertEqual(disabled, [7, 43])
-        perfis = [{'user_id': 7}, {'user_id': 14}, {'user_id': 43}, {'user_id': 70}]
-        self.assertEqual(run_js(rows, {'rows': perfis, 'disabled_ids': disabled}), [{'user_id': 14}, {'user_id': 70}])
+        # Usuários ativos 14 e 70; 7 e 43 desativados (fora da consulta); 13 é perfil órfão.
+        shown = run_js(ids, {'visible_user_rows': [{'id': 14}, {'id': 70}, {'id': 'x'}]})
+        self.assertEqual(shown, [14, 70])
+        perfis = [{'user_id': 7}, {'user_id': 13}, {'user_id': 14}, {'user_id': 43}, {'user_id': 70}]
+        self.assertEqual(run_js(rows, {'rows': perfis, 'visible_ids': shown}), [{'user_id': 14}, {'user_id': 70}])
         found = {'items': perfis, 'itemsTotal': 10}
-        vis = run_js(visible, {'found': found, 'disabled_ids': disabled})
+        vis = run_js(visible, {'found': found, 'visible_ids': shown})
         self.assertEqual(vis, [{'user_id': 14}, {'user_id': 70}])
-        self.assertEqual(run_js(total, {'found': found, 'visible_items': vis}), 8)
+        self.assertEqual(run_js(total, {'found': found, 'visible_items': vis}), 7)
 
 
 if __name__ == '__main__':

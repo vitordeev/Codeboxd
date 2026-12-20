@@ -8,15 +8,16 @@ int per_page?=100 filters=min:1|max:100
  }
  stack {
 var $result { value = null }
-// ocultar-contas-desativadas-comunidade: contas desativadas não aparecem para o público.
+// ocultar-contas-desativadas-comunidade e ocultar-perfis-orfaos: só aparecem perfis
+// cujo usuário existe e não está desativado.
 db.query user {
- where = $db.user.account_status == "disabled"
+ where = $db.user.account_status != "disabled"
  output = ["id"]
  return = {type: "list"}
-} as $disabled_rows
+} as $visible_user_rows
 api.lambda {
- code = "const rows = Array.isArray($var.disabled_rows) ? $var.disabled_rows : []; return rows.map(r => r.id).filter(id => Number.isInteger(id) && id > 0);"
-} as $disabled_ids
+ code = "const rows = Array.isArray($var.visible_user_rows) ? $var.visible_user_rows : []; return rows.map(r => r.id).filter(id => Number.isInteger(id) && id > 0);"
+} as $visible_ids
 conditional {
  if ($input.q == null) {
 db.query profile {
@@ -24,7 +25,7 @@ db.query profile {
  return = {type: "list", paging: {page: $input.page, per_page: $input.per_page, metadata: false}}
 } as $rows
 api.lambda {
- code = "const rows = Array.isArray($var.rows) ? $var.rows : []; const hidden = new Set($var.disabled_ids); return rows.filter(r => !hidden.has(r.user_id));"
+ code = "const rows = Array.isArray($var.rows) ? $var.rows : []; const shown = new Set($var.visible_ids); return rows.filter(r => shown.has(r.user_id));"
 } as $visible_rows
 var.update $result { value = $visible_rows }
  }
@@ -42,7 +43,7 @@ var.update $result { value = $visible_rows }
    return = {type: "list", paging: {page: $input.page, per_page: $limit, totals: true, metadata: true}}
   } as $found
   api.lambda {
-   code = "const items = Array.isArray($var.found.items) ? $var.found.items : []; const hidden = new Set($var.disabled_ids); return items.filter(r => !hidden.has(r.user_id));"
+   code = "const items = Array.isArray($var.found.items) ? $var.found.items : []; const shown = new Set($var.visible_ids); return items.filter(r => shown.has(r.user_id));"
   } as $visible_items
   api.lambda {
    code = "const items = Array.isArray($var.found.items) ? $var.found.items : []; return Math.max(0, ($var.found.itemsTotal ?? 0) - (items.length - $var.visible_items.length));"
