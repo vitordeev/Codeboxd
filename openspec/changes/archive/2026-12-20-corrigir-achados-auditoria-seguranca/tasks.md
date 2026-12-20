@@ -17,8 +17,8 @@
 ## 4. Fechamento
 
 - [x] 4.1 Suíte completa (1024 OK) e `reflex compile` aprovados.
-- [ ] 4.2 Depois do deploy: `secure:!0` no bundle publicado e o fluxo de login funcionando no site.
+- [x] 4.2 Depois do deploy: `secure:!0` no bundle publicado e o fluxo de login funcionando no site. **20/12/2026:** o bundle publicado `assets/context-*.js` define o cookie `codeboxd_auth` com `secure:!0` e `sameSite:lax`; o login administrativo em `/admin/login` no site publicado criou sessão nova, aceita depois pelas rotas administrativas do Xano.
 
 ## 5. Achado durante a execução (fora do escopo, aguarda change própria)
 
-- [ ] 5.1 A função `Quick Start/enforce_role`, do modelo inicial do Xano, não recusou um membro comum no teste publicado. As rotas legadas `titulos` PATCH/DELETE dependem dela; o app não usa esse grupo.
+- [x] 5.1 A função `Quick Start/enforce_role`, do modelo inicial do Xano, não recusou um membro comum no teste publicado. As rotas legadas `titulos` PATCH/DELETE dependem dela; o app não usa esse grupo. **20/12/2026: resolvido na change própria `proteger-rotas-legadas-titulos`** (checagem explícita de admin ativo; membro 403 e sem login 401 nas 4 rotas publicadas).

@@ -163,3 +163,21 @@ Uma administradora autorizada MUST poder cadastrar filme, série, anime ou livro
 #### Scenario: Cadastro manual com dados inválidos ou sem autorização
 - **WHEN** o título, ano, URL da capa ou permissão administrativa não atende às regras
 - **THEN** o backend rejeita o pedido sem criar uma obra
+
+### Requirement: Rotas legadas de títulos exigem administração ativa
+O backend MUST recusar criação, edição e exclusão na tabela legada `titulos` para quem não for administrador com conta ativa, antes de qualquer gravação.
+
+#### Scenario: Membro comum tenta apagar um título
+- **WHEN** um membro logado chama DELETE em `titulos/{id}`
+- **THEN** a resposta é 403 e nenhum registro é alterado
+
+#### Scenario: Visitante sem login
+- **WHEN** um cliente sem sessão chama uma rota de escrita de `titulos`
+- **THEN** a resposta é 401
+
+### Requirement: Preparar capa exige administração
+O backend MUST conferir a sessão de administração antes de ler ou gravar a capa preparada de uma obra manual.
+
+#### Scenario: Visitante sem login
+- **WHEN** um cliente sem sessão de admin chama a preparação de capa
+- **THEN** nenhum arquivo é lido ou gravado
