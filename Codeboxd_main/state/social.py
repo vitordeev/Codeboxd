@@ -234,6 +234,11 @@ class SocialState(SessionState):
     _profile_banner_uploaded_url: str = ''
     profile_banner_remove_requested: bool = False
     profile_editor_open: bool = False
+    # carregamento-fotos-perfil: círculo de carregamento no lugar de avisos sobre o envio.
+    profile_avatar_staging: bool = False
+    profile_banner_staging: bool = False
+    profile_saving: bool = False
+    profile_avatar_preview: str = ''
     profile_stats: str = ''
     profile_activity_loading: bool = False
     profile_people_loading: bool = False
@@ -1773,7 +1778,18 @@ class SocialState(SessionState):
         self.profile_editor_open=bool(value)
 
     @rx.event
+    def start_profile_saving(self, form: dict):
+        """Liga o carregamento do botão antes de `save_profile` (mesmo `on_submit`)."""
+        self.profile_saving=True
+
+    @rx.event
     async def save_profile(self, form: dict):
+        try:
+            return await self._save_profile(form)
+        finally:
+            self.profile_saving=False
+
+    async def _save_profile(self, form: dict):
         if not await self._require_user(): return rx.redirect('/login')
         username=str(form.get('username','')).strip().lower()
         if not re.fullmatch(r'[a-z0-9_]{3,30}',username): self.notice='Nome de usuário inválido.'; return
@@ -1813,7 +1829,21 @@ class SocialState(SessionState):
         except APIError as exc: self._failure(exc)
 
     @rx.event
+    def start_profile_avatar_staging(self):
+        self.profile_avatar_staging=True; self.notice=''
+
+    @rx.event
+    def start_profile_banner_staging(self):
+        self.profile_banner_staging=True; self.notice=''
+
+    @rx.event
     async def stage_profile_avatar(self, files: list[rx.UploadFile]):
+        try:
+            return await self._stage_profile_avatar(files)
+        finally:
+            self.profile_avatar_staging=False
+
+    async def _stage_profile_avatar(self, files: list[rx.UploadFile]):
         if not await self._require_user(): return rx.redirect('/login')
         if not self.owns_profile:
             self.notice='Somente o dono do perfil pode trocar a foto.'; return
@@ -1833,13 +1863,14 @@ class SocialState(SessionState):
         path=rx.get_upload_dir()/relative
         path.parent.mkdir(parents=True,exist_ok=True); path.write_bytes(content)
         self._profile_avatar_path=str(path); self.profile_avatar_filename=path.name; self.profile_avatar_mime=mime
-        self.notice='Foto selecionada. Ela será enviada ao Cloudinary ao salvar o perfil.'
+        self.profile_avatar_preview=relative
+        self.notice=''
         return rx.clear_selected_files('profile_avatar_upload')
 
     def _discard_profile_avatar(self):
         if self._profile_avatar_path: Path(self._profile_avatar_path).unlink(missing_ok=True)
         self._profile_avatar_path=''; self.profile_avatar_filename=''; self.profile_avatar_mime=''
-        self._profile_avatar_uploaded_url=''
+        self._profile_avatar_uploaded_url=''; self.profile_avatar_preview=''
 
     @rx.event
     def remove_staged_profile_avatar(self):
@@ -1877,6 +1908,12 @@ class SocialState(SessionState):
     @rx.event
     async def stage_profile_banner(self, files: list[rx.UploadFile]):
         """Valida e prepara o banner em memória; o envio ao Cloudinary ocorre ao salvar."""
+        try:
+            return await self._stage_profile_banner(files)
+        finally:
+            self.profile_banner_staging=False
+
+    async def _stage_profile_banner(self, files: list[rx.UploadFile]):
         if not await self._require_user(): return rx.redirect('/login')
         if not self.owns_profile:
             self.notice='Somente o dono do perfil pode trocar o banner.'; return
@@ -1896,7 +1933,7 @@ class SocialState(SessionState):
         self._profile_banner_content=content
         self.profile_banner_filename=name or f'banner.{extension}'
         self.profile_banner_mime=mime
-        self.notice='Banner selecionado. Ele será enviado ao Cloudinary ao salvar o perfil.'
+        self.notice=''
         return rx.clear_selected_files('profile_banner_upload')
 
     def _discard_profile_banner(self):

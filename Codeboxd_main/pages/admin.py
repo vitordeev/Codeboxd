@@ -601,7 +601,7 @@ def admin_catalog_page(media_type: str) -> rx.Component:
                         rx.cond(
                             AdminState.catalog_create_source == "manual",
                             rx.el.div(
-                                image_picker("catalog_cover_create_upload", label="Capa para Cloudinary", show_selected=True),
+                                image_picker("catalog_cover_create_upload", label="Capa", show_selected=True),
                                 rx.cond(AdminState.catalog_create_cover_filename != "",
                                     rx.el.p("Selecionada: " + AdminState.catalog_create_cover_filename,
                                         class_name="admin-page-description")),
@@ -697,7 +697,7 @@ def admin_catalog_page(media_type: str) -> rx.Component:
                         rx.el.div(
                             rx.el.p("A capa atual será mantida se nenhuma nova imagem for selecionada.",
                                 class_name="admin-dialog-copy"),
-                            image_picker("catalog_cover_edit_upload", label="Nova capa para Cloudinary", show_selected=True),
+                            image_picker("catalog_cover_edit_upload", label="Nova capa", show_selected=True),
                             rx.cond(AdminState.catalog_edit_cover_filename != "",
                                 rx.el.p("Selecionada: " + AdminState.catalog_edit_cover_filename,
                                     class_name="admin-dialog-copy")),
