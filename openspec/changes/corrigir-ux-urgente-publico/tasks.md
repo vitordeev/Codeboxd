@@ -9,5 +9,5 @@
 ## 2. Validação
 
 - [x] 2.1 Suíte completa (1029 OK), `reflex compile` e `reflex export --frontend-only` aprovados. Servidor local imitando a Netlify, em 1440 e 390: 404 em português, sem texto em inglês nem selo; `/obra/123` nunca mostrou a 404 durante o carregamento; digitar "Duna" mantém "Duna". [Evidência](validation/execucao-2026-12-18.md).
-- [ ] 2.2 Depois do deploy: no site publicado, conferir a busca digitando "Duna" com o backend real, a 404, `/obra/<id>` aberto direto, o perfil público sem "Denunciar" para visitante e a ausência do selo.
+- [x] 2.2 Depois do deploy: no site publicado, conferir a busca digitando "Duna" com o backend real, a 404, `/obra/<id>` aberto direto, o perfil público sem "Denunciar" para visitante e a ausência do selo. **20/12/2026, site publicado após o PR #72:** "Duna" digitada letra a letra fica inteira em 1440 e 390, e a busca com o backend real traz Duna; rota inexistente mostra "Esta página não existe." sem texto em inglês e sem selo (1440 e 390); `/obra/1` e `/obra/5` abertos direto carregam a obra, sem 404 e sem "Denunciar obra" para visitante; `/perfil/62` sem "Denunciar" para visitante; `/mensagens` sem o texto antigo de seguir mútuo.
 - [ ] 2.3 Conferir a busca à mão num celular real (pedido do diagnóstico).
