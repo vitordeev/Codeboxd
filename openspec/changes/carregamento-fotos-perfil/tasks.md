@@ -6,4 +6,4 @@
 
 ## 2. Publicação
 
-- [ ] 2.1 Depois do deploy, trocar foto e banner de uma conta de teste no site publicado e conferir o círculo, a prévia e a ausência do aviso.
+- [x] 2.1 Depois do deploy, trocar foto e banner de uma conta de teste no site publicado e conferir o círculo, a prévia e a ausência do aviso. [Evidência](validation/producao-2026-12-20.md).

@@ -10,4 +10,4 @@
 
 ## 3. Publicação
 
-- [ ] 3.1 Depois do merge e deploy, conferir no site publicado as cenas e o logo.
+- [x] 3.1 Depois do merge e deploy, conferir no site publicado as cenas e o logo. [Evidência](validation/producao-2026-12-20.md).

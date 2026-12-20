@@ -14,6 +14,16 @@ precondition ($profile != null) {
   error_type = "notfound"
   error = "Perfil não encontrado."
 }
+// ocultar-contas-desativadas-comunidade: conta desativada responde como perfil inexistente.
+db.get user {
+ field_name = "id"
+ field_value = $input.user_id
+ output = ["id", "account_status"]
+} as $owner
+precondition ($owner != null && $owner.account_status != "disabled") {
+  error_type = "notfound"
+  error = "Perfil não encontrado."
+}
 db.query user_media_interaction {
  where = $db.user_media_interaction.user_id == $input.user_id
  sort = {user_media_interaction.id: "asc"}
