@@ -6,5 +6,5 @@
 
 ## 2. Publicação
 
-- [ ] 2.1 Backup, prévia, aplicação e conferência no Xano (só as 2 rotas alteradas).
-- [ ] 2.2 No site publicado: a comunidade não mostra as contas 7, 8, 9, 12 e 43 a 49, e `/perfil/7` mostra "não encontrado".
+- [x] 2.1 Backup, prévia, aplicação e conferência no Xano (só as 2 rotas alteradas). [Evidência](validation/execucao-2026-12-20.md).
+- [x] 2.2 No site publicado: a comunidade não mostra as contas 7, 8, 9, 12 e 43 a 49, e `/perfil/7` mostra "não encontrado". [Evidência](validation/execucao-2026-12-20.md).
