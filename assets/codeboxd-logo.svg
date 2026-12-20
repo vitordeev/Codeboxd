@@ -1,8 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="44" height="50" viewBox="0 0 44 50" fill="none">
-  <g stroke="#f5c810" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M22 2 41 13v24L22 48 3 37V13Z"/>
-    <path d="m3 13 19 11 19-11M22 24v24M22 2v12"/>
-    <path d="m10 27-4 4 4 4m5-5 4 4-4 4"/>
-    <path d="m28 28 9 5-9 6Z" fill="#f5c810"/>
-  </g>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 50" width="48" height="50"><polygon points="24.00,3.00 43.00,14.00 24.00,25.00 5.00,14.00" fill="#f5c810"/><polygon points="5.00,14.00 24.00,25.00 24.00,47.00 5.00,36.00" fill="#c99d0b"/><polygon points="24.00,25.00 43.00,14.00 43.00,36.00 24.00,47.00" fill="#1b1a1f"/><polyline points="14.50,8.50 33.50,19.50" stroke="#1b1a1f" stroke-opacity=".35" stroke-width="1.6" stroke-linecap="round"/><polyline points="11.84,24.12 7.66,26.54 11.84,33.80" fill="none" stroke="#1b1a1f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><polyline points="17.16,27.20 21.34,34.46 17.16,36.88" fill="none" stroke="#1b1a1f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><polygon points="30.46,27.42 30.46,37.98 38.06,28.30" fill="#f5c810" stroke="#f5c810" stroke-width="1.2" stroke-linejoin="round"/><polygon points="24.00,25.00 43.00,14.00 43.00,36.00 24.00,47.00" fill="none" stroke="#f5c810" stroke-width="1.6" stroke-linejoin="round"/><polygon points="5,14 24,3 43,14 43,36 24,47 5,36" fill="none" stroke="#f5c810" stroke-width="1.6" stroke-linejoin="round"/><polyline points="5,14 24,25 43,14" fill="none" stroke="#060608" stroke-opacity=".5" stroke-width="1"/></svg>

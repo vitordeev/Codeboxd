@@ -636,3 +636,8 @@ button:disabled { cursor: wait; }
 .report-link:hover { border-color: #38383c; color: #e4e2dc; }
 .not-found { display: flex; flex-direction: column; align-items: flex-start; gap: 24px; padding: 24px 0 48px; }
 .not-found-mascot { width: min(220px, 60vw); height: auto; }
+
+/* renovar-robos-logo-readme: cenas do robô nos estados vazios */
+.empty-robo { width: 168px; height: auto; display: block; }
+.empty-robo-sm { width: 112px; justify-self: center; margin: 0 auto; }
+@media (max-width: 640px) { .empty-robo { width: 136px; } .empty-robo-sm { width: 96px; } }
