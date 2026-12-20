@@ -144,3 +144,10 @@ A listagem pública de perfis e o perfil individual MUST NOT expor contas com st
 #### Scenario: Link direto para um perfil desativado
 - **WHEN** alguém abre `/perfil/{id}` de uma conta desativada
 - **THEN** recebe "Perfil não encontrado."
+
+### Requirement: Perfis sem usuário ativo ficam ocultos
+A listagem pública de perfis MUST incluir apenas perfis cujo usuário existe e não está desativado.
+
+#### Scenario: Perfil cujo usuário foi apagado
+- **WHEN** a tabela de perfis tem uma linha cujo `user_id` não corresponde a nenhum usuário
+- **THEN** essa linha não aparece na comunidade

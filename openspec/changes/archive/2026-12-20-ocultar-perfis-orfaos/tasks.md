@@ -5,5 +5,5 @@
 
 ## 2. Publicação
 
-- [ ] 2.1 Backup, prévia, aplicação e conferência no Xano (só a rota `profiles GET`).
-- [ ] 2.2 No site publicado, a comunidade não mostra 13, 15, 59 e 60 (órfãos) nem 18, 42, 52, 61 e 67 (desativadas em 20/12).
+- [x] 2.1 Backup, prévia, aplicação e conferência no Xano (só a rota `profiles GET`). [Evidência](validation/execucao-2026-12-20.md).
+- [x] 2.2 No site publicado, a comunidade não mostra 13, 15, 59 e 60 (órfãos) nem 18, 42, 52, 61 e 67 (desativadas em 20/12). [Evidência](validation/execucao-2026-12-20.md).
