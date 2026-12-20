@@ -35,7 +35,7 @@ class PublicSearchContractTests(unittest.TestCase):
 
     def test_literal_search_escapes_sql_wildcards_without_changing_normal_text(self):
         for endpoint in ('profiles_GET.xs', 'lists_public_GET.xs'):
-            code = self.lambdas(self.source('api/codeboxd/' + endpoint))[0]
+            code = next(c for c in self.lambdas(self.source('api/codeboxd/' + endpoint)) if '.replace(/[' in c)
             for query, expected in [('joana', 'joana'), ('50%_\\', '50\\%\\_\\\\'),
                                     ('ficção', 'ficção'), ("a'b", "a'b")]:
                 self.assertEqual(self.evaluate(code, {'q': query}), expected)
@@ -43,12 +43,13 @@ class PublicSearchContractTests(unittest.TestCase):
     def test_search_page_limit_is_bounded_independently_of_legacy_limit(self):
         for endpoint in ('profiles_GET.xs', 'lists_public_GET.xs'):
             source = self.source('api/codeboxd/' + endpoint)
-            code = self.lambdas(source)[1]
+            code = next(c for c in self.lambdas(source) if 'Math.min($input.per_page' in c)
             self.assertEqual(self.evaluate(code, {'per_page': 100}), 50)
             self.assertEqual(self.evaluate(code, {'per_page': 20}), 20)
             self.assertIn('metadata: false', source)
             self.assertIn('if ($input.q == null', source)
-            self.assertIn('var.update $result { value = $rows }', source)
+            # profiles_GET devolve só perfis visíveis (ocultar-contas-desativadas-comunidade).
+            self.assertRegex(source, r'var\.update \$result \{ value = \$(rows|visible_rows) \}')
 
     def test_public_list_filter_is_applied_in_query_before_pagination_and_totals(self):
         source = self.source('api/codeboxd/lists_public_GET.xs')
