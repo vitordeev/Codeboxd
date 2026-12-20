@@ -11,7 +11,7 @@ from ..state.social import SocialState as S
 from ..state.messages import MessagesState as M
 from ..services.catalog import HOME_COLLECTIONS
 from ..components.image_picker import image_picker
-from .login import _logo_icon
+from .login import _logo_icon, robo
 
 INPUT = 'w-full rounded-xl border border-white/15 bg-[#151719] px-4 py-3 text-white'
 BUTTON = 'action-button'
@@ -287,7 +287,7 @@ def discovery_page():
                     rx.el.p('Descubra novas histórias, organize sua biblioteca e compartilhe o que você achou.',class_name='hero-description'),
                     rx.el.a(rx.cond(S.is_authenticated,'Minha biblioteca','Criar minha conta'),
                         href=rx.cond(S.is_authenticated,'/biblioteca','/cadastro'),class_name=BUTTON),class_name='hero-content'),
-                rx.el.img(src='/mascot.png',alt='Mascote Codeboxd com uma lupa e um rolo de filme',class_name='hero-mascot'),
+                robo('busca',classe='hero-mascot'),
                 class_name='discovery-hero'))),
         rx.cond(~S.search_active,rx.fragment(
             rx.el.nav(rx.el.span('ESCOLHA SEU UNIVERSO',class_name='catalog-jump-label'),
@@ -315,7 +315,7 @@ def discovery_page():
                   rx.el.a('Conhecer pessoas →',href='/comunidade',class_name='text-sm brand-yellow'),class_name='flex items-center justify-between gap-4'),
         rx.cond(S.catalog_items.length()>0,
             rx.el.div(rx.foreach(S.catalog_items,lambda m:media_card(m)),class_name='catalog-grid'),
-            rx.el.div(rx.icon('library',size=32),rx.el.p('Sua próxima descoberta começa com uma busca.'),
+            rx.el.div(robo('vazio'),rx.el.p('Sua próxima descoberta começa com uma busca.'),
                 rx.el.p('Pesquise uma obra e salve sua primeira experiência.',class_name='text-sm text-gray-400'),class_name='empty-state')))))
 
 
@@ -765,7 +765,7 @@ def feed_page():
             rx.cond(S.feed_warning!='',rx.el.p(S.feed_warning,role='status')),
             rx.cond(S.feed_loading,rx.el.p('Carregando publicações…',role='status'),
                 rx.cond(S.feed_error!='',rx.el.div(rx.el.p(S.feed_error,role='alert'),button('Tentar novamente',S.load_feed)),
-                    rx.cond(S.posts.length()>0,rx.foreach(S.visible_posts,post),rx.el.div(rx.icon('messages-square',size=36),
+                    rx.cond(S.posts.length()>0,rx.foreach(S.visible_posts,post),rx.el.div(robo('feed'),
                         rx.el.p('Ainda não há publicações no seu feed.'),rx.el.a('Encontrar pessoas',href='/comunidade',class_name='brand-yellow'),class_name='empty-state')))),
             rx.cond(S.posts.length()>S.visible_count,button('Mostrar mais',S.show_more)),
             class_name='feed-stream'),
@@ -831,8 +831,8 @@ def lists_page():
             rx.cond(S.is_authenticated & (S.list_scope=='own'),
                 rx.el.div(rx.foreach(S.visible_lists,list_card),class_name='list-directory'),
                 rx.el.div(rx.foreach(S.public_list_groups,public_list_group),class_name='public-list-groups')),
-            rx.el.p(rx.cond(S.is_authenticated & (S.list_scope=='own'),
-                'Você ainda não tem listas. Crie sua primeira coleção.','Nenhuma lista pública disponível.'),class_name='empty-state')),
+            rx.el.div(robo('listas'),rx.el.p(rx.cond(S.is_authenticated & (S.list_scope=='own'),
+                'Você ainda não tem listas. Crie sua primeira coleção.','Nenhuma lista pública disponível.')),class_name='empty-state')),
         rx.cond(S.lists.length()>S.visible_count,button('Mostrar mais',S.show_more)),
         rx.cond(S.selected_list['id']!='',rx.el.section(
             rx.el.div(rx.el.div(rx.el.h2(S.selected_list['title'],class_name='section-title'),rx.el.p(S.selected_list['description'])),
@@ -848,7 +848,7 @@ def not_found_page():
     """404 própria, no visual do site (corrigir-ux-urgente-publico)."""
     return shell('Esta página não existe.', 'O endereço pode estar errado ou a página foi removida.',
         rx.el.div(
-            rx.el.img(src='/mascot.png', alt='', class_name='not-found-mascot'),
+            robo('erro-404', classe='not-found-mascot'),
             rx.el.div(
                 rx.el.a('Ir para o início', href='/', class_name=BUTTON),
                 rx.el.a('Buscar uma obra', href='/', class_name='quiet-button'),

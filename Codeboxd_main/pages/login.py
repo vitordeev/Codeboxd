@@ -105,15 +105,26 @@ HEAD_COMPONENTS = [
 # Ilustração dos mascotes (SVG original, convertido 1:1)
 # ---------------------------------------------------------------------------
 
+ROBOS = ("busca", "boas-vindas", "cadastro", "feed", "mensagens", "listas",
+         "perfil", "curtir", "vazio", "erro-404", "admin")
+
+
+def robo(cena: str, *, classe: str = "empty-robo") -> rx.Component:
+    """Cena decorativa do robô (renovar-robos-logo-readme): SVG com espaço reservado."""
+    if cena not in ROBOS:
+        raise ValueError(f"cena de robô desconhecida: {cena}")
+    return rx.el.img(
+        src=f"/robos/robo-{cena}.svg",
+        alt="",
+        aria_hidden=True,
+        custom_attrs={"width": "256", "height": "262"},
+        class_name=classe,
+    )
+
+
 def auth_mascot(*, login: bool = False) -> rx.Component:
     """Render the shared decorative mascot for authentication pages."""
-    return rx.el.img(
-        src="/mascot-login.png" if login else "/mascot.png",
-        alt="",
-        width="1224" if login else "280",
-        height="1285" if login else "294",
-        class_name="w-[215px] max-w-full h-auto",
-    )
+    return robo("boas-vindas" if login else "cadastro", classe="w-[215px] max-w-full h-auto")
 
 
 def _logo_icon() -> rx.Component:

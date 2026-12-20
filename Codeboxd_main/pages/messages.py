@@ -5,6 +5,7 @@ from ..components.image_picker import image_picker
 from ..services.messages import MAX_BODY_CHARS
 from ..state.messages import MESSAGE_IMAGE_UPLOAD, MessagesState as M
 from ..state.social import SocialState as S
+from .login import robo
 from .social import BUTTON, INPUT, avatar, block_confirm_dialog, profile_actions, shell
 
 
@@ -57,6 +58,7 @@ def _inbox_panel():
                                          disabled=M.inbox_more_loading, class_name='quiet-button message-more-button')),
                     class_name='message-sidebar-scroll'),
                 rx.el.div(
+                    robo('mensagens', classe='empty-robo empty-robo-sm'),
                     rx.el.p('Você ainda não tem conversas.', class_name='text-gray-300'),
                     rx.el.p('Abra o perfil de qualquer membro e use "Enviar mensagem".',
                             class_name='text-sm text-gray-400'),

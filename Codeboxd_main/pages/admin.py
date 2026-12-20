@@ -4,7 +4,7 @@ from reflex_components_core.el.elements.media import Img
 
 from ..state.auth_state import AuthState
 from ..state.admin import AdminState
-from .login import _logo_icon
+from .login import _logo_icon, robo
 from ..components.image_picker import image_picker
 
 
@@ -317,7 +317,7 @@ def admin_dashboard_page() -> rx.Component:
                     rx.cond(
                         AdminState.pending_reports.length() > 0,
                         rx.el.ul(rx.foreach(AdminState.pending_reports, _pending_report), class_name="admin-activity-list"),
-                        rx.el.div(rx.icon("inbox", size=24), rx.el.p("Nenhum report pendente."), class_name="admin-activity-empty"),
+                        rx.el.div(robo("admin", classe="empty-robo empty-robo-sm"), rx.el.p("Nenhum report pendente."), class_name="admin-activity-empty"),
                     ),
                     class_name="admin-activity-card",
                 ),
