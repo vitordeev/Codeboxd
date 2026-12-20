@@ -58,7 +58,7 @@ def _inbox_panel():
                     class_name='message-sidebar-scroll'),
                 rx.el.div(
                     rx.el.p('Você ainda não tem conversas.', class_name='text-gray-300'),
-                    rx.el.p('Abra o perfil de alguém que vocês dois seguem e use "Enviar mensagem".',
+                    rx.el.p('Abra o perfil de qualquer membro e use "Enviar mensagem".',
                             class_name='text-sm text-gray-400'),
                     class_name='message-sidebar-note'))))
     return rx.el.aside(
@@ -78,7 +78,7 @@ def inbox_page():
             rx.el.p('As mensagens são visíveis só para vocês dois.', class_name='message-placeholder-copy'),
             class_name='message-placeholder'),
         class_name='message-pane')
-    return shell('Mensagens', 'Conversas privadas com quem você segue e te segue.',
+    return shell('Mensagens', 'Conversas privadas com outros membros.',
                  rx.cond(M.is_authenticated, _app('is-inbox', placeholder), _login_prompt()))
 
 
@@ -239,6 +239,6 @@ def conversation_page():
             _composer())),
         class_name='message-pane message-thread')
     return rx.fragment(
-        shell('Mensagens', 'Conversas privadas com quem você segue e te segue.',
+        shell('Mensagens', 'Conversas privadas com outros membros.',
               rx.cond(M.is_authenticated, _app('is-thread', pane), _login_prompt())),
         _message_report_dialog(), block_confirm_dialog())
