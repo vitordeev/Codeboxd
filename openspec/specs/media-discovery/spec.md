@@ -207,3 +207,10 @@ O sistema SHALL ordenar os resultados da busca combinando o casamento com o tít
 #### Scenario: Popularidade parecida
 - **WHEN** duas obras têm popularidade parecida e só uma tem o título exato
 - **THEN** a de título exato aparece primeiro
+
+### Requirement: Campo de busca estável durante a digitação
+O campo de busca principal SHALL manter exatamente o que o membro digita, sem depender de resposta do servidor a cada tecla, e SHALL usar o termo digitado ao enviar a busca.
+
+#### Scenario: Digitação rápida
+- **WHEN** o visitante digita "Duna" no campo de busca
+- **THEN** o campo mostra "Duna" e a busca enviada usa "Duna"
