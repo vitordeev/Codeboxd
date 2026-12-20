@@ -21,4 +21,4 @@
 
 ## 5. Achado durante a execução (fora do escopo, aguarda change própria)
 
-- [ ] 5.1 A função `Quick Start/enforce_role`, do modelo inicial do Xano, não recusou um membro comum no teste publicado. As rotas legadas `titulos` PATCH/DELETE dependem dela; o app não usa esse grupo.
+- [x] 5.1 A função `Quick Start/enforce_role`, do modelo inicial do Xano, não recusou um membro comum no teste publicado. As rotas legadas `titulos` PATCH/DELETE dependem dela; o app não usa esse grupo. **20/12/2026: resolvido na change própria `proteger-rotas-legadas-titulos`** (checagem explícita de admin ativo; membro 403 e sem login 401 nas 4 rotas publicadas).
