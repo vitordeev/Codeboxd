@@ -82,8 +82,9 @@ class RenderTests(unittest.TestCase):
         page = rendered(admin_catalog_page('movie'))
         for mode in ('create', 'edit'):
             self.assertIn(f'#catalog_cover_{mode}_upload-picker input[type=file]', page)
-        self.assertIn('Capa para Cloudinary', page)
-        self.assertIn('Nova capa para Cloudinary', page)
+        self.assertIn('"Capa"', page)  # carregamento-fotos-perfil: rótulo sem citar o provedor
+        self.assertIn('"Nova capa"', page)
+        self.assertNotIn('Cloudinary', page)
         self.assertNotIn('Selecionar capa', page)
 
     def test_picker_without_handler_has_no_drop_staging(self):

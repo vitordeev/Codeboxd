@@ -513,8 +513,11 @@ def community_page():
 def profile_page():
     banner_uploader=rx.cond(S.owns_profile,rx.el.div(
         # A foto escolhida é preparada na hora (sem botão "Preparar"); sobe ao salvar o perfil.
-        image_picker('profile_banner_upload',S.stage_profile_banner,label='Imagem do banner'),
-        rx.cond(S.profile_banner_filename!='',rx.el.p('Banner selecionado: '+S.profile_banner_filename,class_name='text-sm text-gray-400')),
+        image_picker('profile_banner_upload',S.stage_profile_banner,label='Imagem do banner',
+            on_start=S.start_profile_banner_staging),
+        rx.cond(S.profile_banner_staging,
+            rx.el.div(class_name='image-loading-frame profile-banner-staging',role='status',aria_label='Carregando o banner'),
+            rx.cond(S.profile_banner_filename!='',rx.el.p('Banner selecionado: '+S.profile_banner_filename,class_name='text-sm text-gray-400'))),
         rx.el.div(
             rx.cond(
                 S.profile_banner_filename!='',
@@ -524,8 +527,14 @@ def profile_page():
             class_name='profile-edit-actions'),
         class_name='profile-banner-editor'),rx.fragment())
     avatar_uploader=rx.cond(S.owns_profile,rx.el.div(
-        image_picker('profile_avatar_upload',S.stage_profile_avatar,label='Foto de perfil'),
-        rx.cond(S.profile_avatar_filename!='',rx.el.p('Selecionada: '+S.profile_avatar_filename,class_name='text-sm text-gray-400')),
+        image_picker('profile_avatar_upload',S.stage_profile_avatar,label='Foto de perfil',
+            on_start=S.start_profile_avatar_staging),
+        rx.cond(S.profile_avatar_staging | (S.profile_avatar_preview!=''),
+            rx.el.div(rx.cond(~S.profile_avatar_staging & (S.profile_avatar_preview!=''),
+                    rx.el.img(src=rx.get_upload_url(S.profile_avatar_preview),alt='Prévia da nova foto de perfil',
+                        class_name='profile-avatar-preview')),
+                class_name='image-loading-frame profile-avatar-preview-frame',
+                role='status',aria_label=rx.cond(S.profile_avatar_staging,'Carregando a foto','Nova foto de perfil'))),
         rx.el.div(
             rx.cond(
                 S.profile_avatar_filename!='',
@@ -539,11 +548,14 @@ def profile_page():
         textarea('Bio','bio',S.profile['bio'],max_length=1000),avatar_uploader,
         rx.el.div(
             rx.dialog.close(rx.el.button('Fechar',type='button',class_name='quiet-button')),
-            submit('Salvar perfil'),class_name='profile-edit-actions profile-edit-footer'),
-        on_submit=S.save_profile,key=S.profile['username'],class_name='editor-form')
+            submit(rx.cond(S.profile_saving,rx.fragment(rx.el.span(class_name='button-spinner',aria_hidden=True),'Salvando…'),'Salvar perfil'),
+                disabled=S.profile_saving | S.profile_avatar_staging | S.profile_banner_staging),
+            class_name='profile-edit-actions profile-edit-footer'),
+        on_submit=[S.start_profile_saving,S.save_profile],key=S.profile['username'],class_name='editor-form')
     return rx.fragment(shell('Perfil','Histórias, conexões e experiências.',
-        rx.el.section(rx.el.div(rx.cond(S.profile_banner_src!='',image_with_fallback(
-                S.profile_banner_src,'Banner de '+S.profile['display_name'],'profile-banner-image','image'),rx.fragment()),
+        rx.el.section(rx.el.div(rx.cond(S.profile_banner_src!='',rx.el.div(image_with_fallback(
+                S.profile_banner_src,'Banner de '+S.profile['display_name'],'profile-banner-image','image'),
+                key=S.profile_banner_src,class_name='image-loading-frame profile-banner-frame'),rx.fragment()),
                 class_name='profile-banner'),
             rx.el.div(profile_actions(S.profile['user_id'],S.profile['display_name'],
                     avatar(S.profile['avatar_url'],S.profile['display_name']),'profile-header',
