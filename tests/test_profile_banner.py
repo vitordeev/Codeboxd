@@ -141,7 +141,8 @@ class ProfileBannerStateTests(unittest.IsolatedAsyncioTestCase):
         upload.assert_not_awaited()
         self.assertEqual(self.state.profile_banner_filename, 'meu-banner.png')
         self.assertEqual(self.state.profile_banner_mime, 'image/png')
-        self.assertIn('ao salvar', self.state.notice)
+        self.assertEqual(self.state.notice, '')  # carregamento-fotos-perfil: sem aviso citando o provedor
+        self.assertFalse(self.state.profile_banner_staging)
 
     async def test_invalid_type_or_size_is_not_staged(self):
         for content in (b'<svg/>', b'', b'\x89PNG\r\n\x1a\n' + b'x' * (5 * 1024 * 1024)):

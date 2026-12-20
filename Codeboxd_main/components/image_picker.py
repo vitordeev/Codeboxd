@@ -44,13 +44,15 @@ def _button(label: str, aria_label: str, icon: str, script: str, disabled, compa
 
 def image_picker(upload_id: str, on_select=None, *, disabled=False, compact: bool = False,
                  label: str = '', show_selected: bool = False, accept: dict | None = None,
-                 max_size: int = MAX_IMAGE_BYTES) -> rx.Component:
+                 max_size: int = MAX_IMAGE_BYTES, on_start=None) -> rx.Component:
     """Dois botões (câmera e galeria) ligados a um `rx.upload` oculto com o mesmo id."""
     upload_props = dict(
         id=upload_id, accept=accept or IMAGE_ACCEPT, max_files=1, max_size=max_size, multiple=False,
         no_drag=True, no_click=True, no_keyboard=True, disabled=disabled, class_name='image-picker-input')
     if on_select is not None:
-        upload_props['on_drop'] = on_select(rx.upload_files(upload_id=upload_id))
+        upload = on_select(rx.upload_files(upload_id=upload_id))
+        # `on_start` liga um indicador de carregamento antes de o arquivo subir.
+        upload_props['on_drop'] = [on_start, upload] if on_start is not None else upload
     buttons = rx.el.div(
         rx.upload(**upload_props),
         _button('Tirar foto', 'Tirar foto', 'camera', _open_script(upload_id, True), disabled, compact),
